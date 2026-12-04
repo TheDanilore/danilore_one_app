@@ -1,0 +1,21 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:injectable/injectable.dart';
+import 'package:danilore_one_app/core/errors/failure.dart';
+import 'package:danilore_one_app/features/loyalty/domain/repositories/loyalty_repository.dart';
+
+@lazySingleton
+class ClaimDailyCheckinUC {
+  final LoyaltyRepository repository;
+
+  ClaimDailyCheckinUC(this.repository);
+
+  Future<Either<Failure, void>> call({
+    required String profileId,
+    required String actionByProfileId,
+  }) async {
+    return await repository.claimDailyCheckin(
+      profileId: profileId,
+      actionByProfileId: actionByProfileId,
+    );
+  }
+}

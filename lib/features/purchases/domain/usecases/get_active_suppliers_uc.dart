@@ -1,0 +1,16 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:injectable/injectable.dart';
+import 'package:danilore_one_app/core/errors/failure.dart';
+import 'package:danilore_one_app/features/purchases/domain/entities/supplier_entity.dart';
+import 'package:danilore_one_app/features/purchases/domain/repositories/suppliers_repository.dart';
+
+@lazySingleton
+class GetActiveSuppliersUseCase {
+  final SuppliersRepository repository;
+
+  GetActiveSuppliersUseCase(this.repository);
+
+  Future<Either<Failure, List<SupplierEntity>>> call() {
+    return repository.getActiveSuppliers();
+  }
+}
