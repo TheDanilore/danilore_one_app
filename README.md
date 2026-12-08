@@ -12,7 +12,7 @@
 
 </div>
 
-**Danilore One** es una plataforma integral de gestión empresarial (**ERP**), punto de venta de alta velocidad (**POS**) y tienda digital omnicanal (**E-commerce**) desarrollada en **Flutter**. Diseñada para ofrecer fluidez de 60 FPS y bajo consumo de RAM/VRAM en móviles Android/iOS (incluidos gama baja), terminales táctiles de mostrador y navegadores Web como **PWA compilada a WebAssembly (SkWasm)**, con arquitectura limpia, reactividad en tiempo real y soporte avanzado de hardware.
+**Danilore One** es una plataforma integral de gestión empresarial (**ERP**) y punto de venta de alta velocidad (**POS**) desarrollada en **Flutter**. Diseñada para ofrecer fluidez de 60 FPS y bajo consumo de RAM/VRAM en móviles Android/iOS (incluidos gama baja), terminales táctiles de mostrador y navegadores Web como **PWA compilada a WebAssembly (SkWasm)**, con arquitectura limpia, reactividad en tiempo real y soporte avanzado de hardware.
 
 ---
 
@@ -21,7 +21,6 @@
 - [Características Principales](#-características-principales)
   - [Módulo ERP & Administración](#-módulo-erp--administración)
   - [Punto de Venta (POS Pro) & Hardware](#-punto-de-venta-pos-pro--hardware)
-  - [Módulo de Clientes (E-commerce Omnicanal)](#-módulo-de-clientes-e-commerce-omnicanal)
 - [Arquitectura de Software](#-arquitectura-de-software)
 - [Estructura del Proyecto](#-estructura-del-proyecto)
 - [Stack Tecnológico](#-stack-tecnológico)
@@ -37,7 +36,7 @@
 
 ## 🚀 Características Principales
 
-El sistema implementa una segmentación segura por roles (`admin` / `customer`) con interfaces, permisos y flujos de navegación optimizados para cada perfil.
+El sistema implementa control de acceso basado en roles y permisos granulares (**RBAC**) con interfaces y flujos de navegación optimizados para operación administrativa, caja/POS y almacén.
 
 ### 🛠️ Módulo ERP & Administración
 
@@ -50,7 +49,7 @@ El sistema implementa una segmentación segura por roles (`admin` / `customer`) 
   - Exportación de kardex e informes en formatos **PDF**, **Excel** y **CSV**.
 - **Compras & Proveedores:** Emisión y control de órdenes de compra, control de estados (*DRAFT*, *SENT*, *RECEIVED*, *CANCELLED*), cuentas por pagar y recepción parcial o total de mercancías.
 - **Tesorería & Finanzas:** Gestión de cuentas financieras (caja chica, cuentas bancarias, billeteras digitales), registro categorizado de ingresos y egresos, transferencias entre cuentas y balance en tiempo real.
-- **CRM & Clientes:** Fichas integrales de clientes, historial transaccional, líneas de crédito comercial con amortizaciones, estados de cuenta y lista de deseos sincronizada.
+- **CRM & Clientes:** Fichas integrales de clientes, historial transaccional, líneas de crédito comercial con amortizaciones, estados de cuenta, ubicaciones interactivas con mapa/geolocalización (`flutter_map`) y programa de fidelización VIP (puntos y ruleta de premios).
 - **Control de Acceso (RBAC):** Administración de roles y permisos granulares a nivel de pantalla y acción.
 - **Configuración Empresarial:** Identidad corporativa (nombre comercial, RUC/NIT, dirección fiscal, logo), configuraciones de fidelización y parámetros del sistema.
 
@@ -63,15 +62,6 @@ El sistema implementa una segmentación segura por roles (`admin` / `customer`) 
   - **OCR Inteligente de Etiquetas:** Reconocimiento de texto en tiempo real con Google ML Kit para leer etiquetas complejas, marcas y selección automática de variantes.
 - **Gestión de Turnos y Cajas:** Apertura, control de saldo inicial, registro de arqueos, desglose por métodos de pago y cierre ciego con comprobante impreso.
 - **Venta Rápida & Métodos de Pago Mixtos:** Efectivo con cálculo de cambio, transferencias digitales, tarjetas bancarias y cargos a línea de crédito del cliente.
-
-### 🛍️ Módulo de Clientes (E-commerce Omnicanal)
-
-- **Catálogo Interactivo:** Navegación por categorías con chips animados, búsqueda instantánea y paginación incremental.
-- **Detalle de Producto:** Galería con zoom, selección de variantes dinámicas, visualización de precios mayoristas escalonados y reseñas.
-- **Carrito de Compras Persistente:** Cálculo automático de impuestos, totales y verificación de disponibilidad.
-- **Seguimiento de Órdenes:** Historial de compras con línea de tiempo del estado del pedido.
-- **Geolocalización & Direcciones:** Selección de punto de entrega interactivo con mapas OpenStreetMap (`flutter_map`) y geolocalización satelital.
-- **Programa de Fidelización (Loyalty Club):** Acumulación de puntos por compras y ruleta de la suerte interactiva (*Fortune Wheel*) con recompensas canjeables.
 
 ---
 
@@ -101,7 +91,7 @@ feature_name/
 1. **BLoC / Cubit:** Gestión reactiva del estado visual, separando la lógica de presentación del renderizado de widgets.
 2. **Programación Funcional (`fpdart`):** Manejo consistente de errores sin excepciones no controladas mediante el tipo `Either<Failure, T>`.
 3. **Inyección de Dependencias (`get_it` + `injectable`):** Registro e inyección automatizada de dependencias mediante generador de código (`build_runner`).
-4. **Enrutamiento Declarativo (`go_router`):** Shell routes por perfil, control de guards de autenticación, preservación de estado en pestañas y navegación profunda (*deep linking*).
+4. **Enrutamiento Declarativo (`go_router`):** Shell routes de administración, control de guards de autenticación y permisos RBAC, preservación de estado en pestañas y navegación profunda (*deep linking*).
 
 ---
 
@@ -127,14 +117,14 @@ lib/
 ├── features/
 │   ├── app_config/      # Parámetros del negocio, logo, moneda y ajustes de escáner
 │   ├── auth/            # Autenticación, sesión activa, recuperación y AuthCubit
-│   ├── cart/            # Carrito de compras global y checkout
+│   ├── cart/            # Carrito de venta POS y cálculo de totales en caja
 │   ├── catalog/         # Catálogo de productos, variantes, marcas, categorías y stock
 │   ├── customers/       # CRM de clientes, crédito comercial y domicilios
 │   ├── dashboard/       # Analítica gerencial, bento grid y metas del negocio
 │   ├── financial/       # Cuentas bancarias, caja general y movimientos contables
 │   ├── inventory/       # Kardex, movimientos de entrada/salida, lotes y vencimientos
 │   ├── loyalty/         # Puntos de fidelización, wallet y ruleta interactiva
-│   ├── main_navigation/ # Layout maestro de administración (AdminShellLayout) y cliente
+│   ├── main_navigation/ # Layout maestro de administración (AdminShellLayout), sidebar y notificaciones
 │   ├── orders/          # Gestión de pedidos, facturación y estados de despacho
 │   ├── pos/             # Punto de venta, visor de cámara, OCR, turnos de caja
 │   ├── purchases/       # Órdenes de compra a proveedores y recepción de mercancía
@@ -171,7 +161,7 @@ vercel.json              # Headers COOP/COEP para SkWasm y Cache-Control immutab
 | **Documentos & Reportes** | `pdf` + `printing` | `^3.13.0` / `^5.15.0` | Maquetación e impresión de reportes y tickets térmicos |
 | **Exportación de Datos** | `excel_plus` + `csv` | `^2.28.0` / `^8.0.0` | Exportación de inventarios y finanzas para auditorías |
 | **Mapas & Geodatos** | `flutter_map` + `latlong2` | `^8.3.1` / `^0.10.1` | Mapas interactivos vectoriales OpenStreetMap |
-| **Geolocalización** | `geolocator` | `^14.0.3` | Coordenadas GPS en tiempo real para entrega de pedidos |
+| **Geolocalización** | `geolocator` | `^14.0.3` | Coordenadas GPS en tiempo real para registro de direcciones y ubicaciones de clientes |
 | **Generación de Códigos** | `barcode_widget` + `qr_flutter` | `^2.0.4` / `^4.1.0` | Renderizado dinámico de códigos EAN, Code128 y QR |
 
 ---
