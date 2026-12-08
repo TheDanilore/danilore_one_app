@@ -7,11 +7,12 @@
 ![Supabase](https://img.shields.io/badge/Supabase-Database%20%26%20Auth-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
 ![BLoC](https://img.shields.io/badge/BLoC%20%2F%20Cubit-State%20Management-FF6B35?style=for-the-badge&logo=flutter&logoColor=white)
 ![Clean Architecture](https://img.shields.io/badge/Clean%20Architecture-Enterprise%20Ready-blueviolet?style=for-the-badge)
-![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20Web%20%7C%20Desktop-4CAF50?style=for-the-badge)
+![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20Web%20(PWA%20%2B%20Wasm)-4CAF50?style=for-the-badge)
+![WebAssembly](https://img.shields.io/badge/WebAssembly-SkWasm%20Ready-654FF0?style=for-the-badge&logo=webassembly&logoColor=white)
 
 </div>
 
-**Danilore One** es una plataforma integral de gestión empresarial (**ERP**), punto de venta de alta velocidad (**POS**) y tienda digital omnicanal (**E-commerce**) desarrollada en **Flutter**. Diseñada para ofrecer rendimiento nativo en dispositivos móviles (Android / iOS), tablets, terminales táctiles de mostrador y navegadores web, con arquitectura limpia, reactividad en tiempo real y soporte avanzado de hardware.
+**Danilore One** es una plataforma integral de gestión empresarial (**ERP**), punto de venta de alta velocidad (**POS**) y tienda digital omnicanal (**E-commerce**) desarrollada en **Flutter**. Diseñada para ofrecer fluidez de 60 FPS y bajo consumo de RAM/VRAM en móviles Android/iOS (incluidos gama baja), terminales táctiles de mostrador y navegadores Web como **PWA compilada a WebAssembly (SkWasm)**, con arquitectura limpia, reactividad en tiempo real y soporte avanzado de hardware.
 
 ---
 
@@ -24,6 +25,7 @@
 - [Arquitectura de Software](#-arquitectura-de-software)
 - [Estructura del Proyecto](#-estructura-del-proyecto)
 - [Stack Tecnológico](#-stack-tecnológico)
+- [Rendimiento, Memoria y WebAssembly (SkWasm)](#-rendimiento-memoria-y-webassembly-skwasm)
 - [Servicio de Retroalimentación de Hardware (`AppFeedbackService`)](#-servicio-de-retroalimentación-de-hardware-appfeedbackservice)
 - [Requisitos Previos y Entorno](#-requisitos-previos-y-entorno)
 - [Instalación y Puesta en Marcha](#-instalación-y-puesta-en-marcha)
@@ -80,17 +82,18 @@ El proyecto implementa los principios de **Clean Architecture** (Arquitectura Li
 ```
 feature_name/
 ├── data/
-│   ├── datasources/     # Comunicación con APIs externas y Supabase client
-│   ├── models/          # Modelos de datos y serializadores JSON (fromJson / toJson)
-│   └── repositories/    # Implementación concreta de los contratos de dominio
+│   ├── cache/               # Cachés LRU L1 acotadas en RAM
+│   ├── datasources/         # Comunicación con APIs externas y Supabase client
+│   ├── models/              # Modelos de datos y serializadores JSON (fromJson / toJson)
+│   └── repositories_impl/   # Implementación concreta de los contratos de dominio
 ├── domain/
-│   ├── entities/        # Objetos puros de negocio (inmutables con Equatable)
-│   ├── repositories/    # Interfaces abstractas del repositorio
-│   └── usecases/        # Casos de uso atómicos (retornan Either<Failure, T>)
+│   ├── entities/            # Objetos puros de negocio (inmutables con Equatable)
+│   ├── repositories/        # Interfaces abstractas del repositorio
+│   └── usecases/            # Casos de uso atómicos (retornan Either<Failure, T>)
 └── presentation/
-    ├── bloc/ (o cubit/) # Gestión de estados y eventos de la UI
-    ├── screens/         # Vistas principales y páginas de la aplicación
-    └── widgets/         # Componentes y bloques visuales modulares
+    ├── bloc/ (o cubit/)     # Gestión de estados y eventos de la UI
+    ├── screens/             # Vistas principales y páginas de la aplicación
+    └── widgets/             # Componentes y bloques visuales modulares
 ```
 
 ### Principios y Patrones Aplicados
@@ -107,17 +110,19 @@ feature_name/
 ```text
 lib/
 ├── core/
+│   ├── config/          # EnvConfig y PerformanceConfig (banderas gráficas Web/Low-Power)
 │   ├── constants/       # Permisos del sistema, roles y configuraciones estáticas
 │   ├── di/              # Inyección de dependencias (GetIt + Injectable config)
 │   ├── enums/           # Enumeradores globales (ViewState, etc.)
 │   ├── errors/          # Jerarquía de fallos y excepciones (ServerFailure, NetworkFailure)
+│   ├── localization/    # AppLocalizations y recursos de idioma
 │   ├── network/         # Monitor de conectividad y reconexión automática
 │   ├── router/          # Configuración de GoRouter y guards de navegación
-│   ├── services/        # Servicios globales (AppFeedbackService, BarcodeScanner, Logging)
+│   ├── services/        # Servicios globales (AppFeedbackService, MemoryPressureManager, BarcodeScanner, Logging)
 │   ├── theme/           # Paleta de colores (AppColors), tipografías y tema claro/oscuro
 │   ├── usecases/        # Contrato genérico base UseCase<Type, Params>
 │   ├── utils/           # Extensiones de Dart, formateadores y detectores de teclado
-│   └── widgets/         # Componentes transversales (AdaptiveDialog, ProTable, Shimmer)
+│   └── widgets/         # Componentes transversales (AdaptiveDialog, AdminProTable, AppShimmer, DeferredWidgetLoader)
 │
 ├── features/
 │   ├── app_config/      # Parámetros del negocio, logo, moneda y ajustes de escáner
@@ -129,13 +134,20 @@ lib/
 │   ├── financial/       # Cuentas bancarias, caja general y movimientos contables
 │   ├── inventory/       # Kardex, movimientos de entrada/salida, lotes y vencimientos
 │   ├── loyalty/         # Puntos de fidelización, wallet y ruleta interactiva
-│   ├── main_navigation/# Layout maestro de administración (AdminLayout) y cliente
+│   ├── main_navigation/ # Layout maestro de administración (AdminShellLayout) y cliente
 │   ├── orders/          # Gestión de pedidos, facturación y estados de despacho
 │   ├── pos/             # Punto de venta, visor de cámara, OCR, turnos de caja
 │   ├── purchases/       # Órdenes de compra a proveedores y recepción de mercancía
+│   ├── roles/           # Administración de roles y permisos granulares RBAC
 │   └── users/           # Administración de colaboradores y asignación de roles
 │
-└── main.dart            # Entrada principal, inicialización de servicios y arranque
+└── main.dart            # Entrada principal, límites de imageCache y arranque
+
+web/
+├── index.html           # PWA shell con #app-splash HTML/CSS inmediato
+└── manifest.json        # Manifiesto PWA instalable
+
+vercel.json              # Headers COOP/COEP para SkWasm y Cache-Control immutable
 ```
 
 ---
@@ -144,22 +156,34 @@ lib/
 
 | Dominio | Paquete | Versión | Propósito |
 |---|---|---|---|
-| **Framework Base** | `flutter` | `>=3.47.0` (Canal Stable) | Framework UI multiplataforma de Google |
-| **Lenguaje** | `dart` | `^3.13.0` | Lenguaje orientado a objetos fuertemente tipado |
+| **Framework Base** | `flutter` | `>=3.47.7` (Canal Stable) | Framework UI multiplataforma de Google |
+| **Lenguaje** | `dart` | `^3.7.2` (SDK `3.13.5`) | Lenguaje orientado a objetos fuertemente tipado |
 | **Backend & Cloud** | `supabase_flutter` | `^2.16.0` | Base de datos PostgreSQL, Auth, Storage y RLS |
 | **Estado** | `flutter_bloc` | `^9.1.1` | Patrón BLoC / Cubit para flujos de datos unidireccionales |
-| **Inyección de Dependencias** | `get_it` + `injectable` | `^9.2.1` | Service Locator declarativo y modular |
+| **Inyección de Dependencias** | `get_it` + `injectable` | `^9.2.1` / `^3.0.0` | Service Locator declarativo y modular |
 | **Programación Funcional** | `fpdart` | `^1.2.0` | Tipos monádicos `Either` y `Option` para control de errores |
 | **Enrutamiento** | `go_router` | `^18.0.0` | Enrutamiento declarativo con soporte para web y deep links |
+| **Web & Wasm Interop** | `web` + `dart:js_interop` | `^1.1.0` | Interoperabilidad DOM moderna sin `dart:html` (compatible con `--wasm`) |
 | **Hardware & Vibración** | `vibration` | `^3.2.0` | Control del actuador físico/háptico nativo en Android/iOS |
 | **Audio de Hardware** | `audioplayers` | `^6.8.1` | Reproducción de sonidos táctiles y tonos de escáner POS |
 | **Escaneo de Cámara** | `mobile_scanner` | `^7.4.2` | Lector de códigos de barra 1D y QR de alta velocidad |
 | **Visión Artificial (OCR)** | `google_mlkit_text_recognition` | `^0.17.1` | Reconocimiento óptico de etiquetas y empaques en tiempo real |
-| **Documentos & Reportes** | `pdf` + `printing` | `^3.13.0` | Maquetación e impresión de reportes y tickets térmicos |
-| **Exportación de Datos** | `excel` + `csv` | `^4.0.6` | Exportación de inventarios y finanzas para auditorías |
-| **Mapas & Geodatos** | `flutter_map` + `latlong2` | `^8.3.1` | Mapas interactivos vectoriales OpenStreetMap |
+| **Documentos & Reportes** | `pdf` + `printing` | `^3.13.0` / `^5.15.0` | Maquetación e impresión de reportes y tickets térmicos |
+| **Exportación de Datos** | `excel_plus` + `csv` | `^2.28.0` / `^8.0.0` | Exportación de inventarios y finanzas para auditorías |
+| **Mapas & Geodatos** | `flutter_map` + `latlong2` | `^8.3.1` / `^0.10.1` | Mapas interactivos vectoriales OpenStreetMap |
 | **Geolocalización** | `geolocator` | `^14.0.3` | Coordenadas GPS en tiempo real para entrega de pedidos |
-| **Generación de Códigos** | `barcode_widget` + `qr_flutter`| `^2.0.4` | Renderizado dinámico de códigos EAN, Code128 y QR |
+| **Generación de Códigos** | `barcode_widget` + `qr_flutter` | `^2.0.4` / `^4.1.0` | Renderizado dinámico de códigos EAN, Code128 y QR |
+
+---
+
+## ⚡ Rendimiento, Memoria y WebAssembly (SkWasm)
+
+El proyecto está optimizado para ejecutarse con fluidez en **Flutter Web (`SkWasm`)** y dispositivos Android/PC de bajos recursos:
+
+- **Pipeline gráfico ligero (`PerformanceConfig`):** cero `BackdropFilter` en tiempo real (`enableBlur = false`); uso de superficies definidas con borde de 1px y sombras mínimas `const` para evitar pases costosos de `saveLayer` en GPU.
+- **Animaciones y tickers acotados:** `AppShimmer` comparte un único `Ticker` por conteo de referencias entre todas las celdas activas y respeta `MediaQuery.disableAnimationsOf(context)`; las filas de `AdminProTable` usan `RepaintBoundary` y listas/tarjetas virtualizadas (`CustomScrollView` / `ListView.separated`), con `OverlayPortal` montado únicamente cuando existe selección activa.
+- **Control estricto de RAM/VRAM:** límite global en `PaintingBinding.instance.imageCache` (`15 MB / 40` imágenes en Web, `20 MB / 50` en móvil), decodificación acotada con `memCacheWidth`/`memCacheHeight`, purga automática ante presión de memoria o segundo plano mediante `MemoryPressureManager`, carga diferida bajo demanda tras el login y cachés LRU L1 acotadas.
+- **WebAssembly y caché HTTP en Vercel:** código Web libre de `dart:html` mediante `package:web` + `dart:js_interop`, splash HTML/CSS instantáneo (`#app-splash`), división de módulos pesados con `deferred as` (importación masiva, exportadores PDF/Excel, mapas y ruleta) y headers en `vercel.json` con `COOP: same-origin`, `COEP: credentialless` y `Cache-Control: immutable` para `/canvaskit/`, `/assets/`, `.wasm` y `.mjs`.
 
 ---
 
@@ -179,8 +203,8 @@ Para superar los problemas comunes en Android donde `HapticFeedback` nativo es s
 
 ## ⚙️ Requisitos Previos y Entorno
 
-1. **Flutter SDK:** Versión `>=3.47.0` (o superior en canal stable) instalada y configurada en el `PATH`.
-2. **Dart SDK:** Versión `^3.13.0`.
+1. **Flutter SDK:** Versión `>=3.47.7` (o superior en canal stable) instalada y configurada en el `PATH`.
+2. **Dart SDK:** Versión `^3.7.2` (compilado con `3.13.5`).
 3. **Instancia de Supabase:** Proyecto activo con el esquema relacional, funciones RPC y políticas RLS configuradas.
 4. **Archivo de Credenciales:** Crea un archivo `env.json` en la raíz del proyecto basándote en la plantilla:
 
@@ -224,7 +248,10 @@ Para superar los problemas comunes en Android donde `HapticFeedback` nativo es s
 
 ## 📦 Compilación y Despliegue
 
-Sigue el flujo ordenado para construir instalables de producción:
+> [!NOTE]
+> El target Desktop de Windows fue retirado; el proyecto se enfoca exclusivamente en **Web PWA (WebAssembly / SkWasm)** y **Android / iOS**.
+
+Sigue el flujo ordenado para validar y construir instalables de producción:
 
 ```bash
 # 1. Limpieza de artefactos previos y descarga de paquetes
@@ -234,7 +261,11 @@ flutter pub get
 # 2. Generación de código inyectable
 dart run build_runner build --delete-conflicting-outputs
 
-# 3. Compilación para Android:
+# 3. Verificación estática y pruebas
+dart analyze
+flutter test
+
+# 4. Compilación para Android:
 # APK para pruebas rápidas en dispositivo (Debug)
 flutter build apk --debug --dart-define-from-file=env.json
 
@@ -247,25 +278,37 @@ flutter build apk --split-per-abi --release --dart-define-from-file=env.json
 # Android App Bundle para publicación en Google Play Console
 flutter build appbundle --release --dart-define-from-file=env.json
 
-# 4. Compilación para la Web:
-flutter build web --release --dart-define-from-file=env.json
+# 5. Compilación para la Web con WebAssembly (SkWasm):
+# Local
+flutter build web --release --wasm --dart-define-from-file=env.json
+
+# Producción en Vercel (Output Directory: build/web, headers servidos desde vercel.json)
+flutter build web --release --wasm --dart-define=SUPABASE_URL=$SUPABASE_URL --dart-define=SUPABASE_KEY=$SUPABASE_KEY
 ```
 
 ---
 
 ## ⌨️ Atajos de Teclado para Terminales POS y Almacén
 
-Para agilizar el flujo de trabajo en cajas registradoras y terminales táctiles de almacén, el sistema cuenta con integración de atajos de teclado globales:
+Para agilizar el flujo de trabajo en cajas registradoras y pantallas administrativas, el sistema integra atajos de teclado globales (silenciados automáticamente cuando hay foco en campos de texto):
+
+> [!NOTE]
+> La aplicación **no intercepta atajos con `Ctrl` ni `Cmd`**, preservando de forma nativa las combinaciones del navegador (`Ctrl+C`, `Ctrl+V`, `Ctrl+X`, `Ctrl+R`, etc.). Los atajos de la app utilizan teclas directas (fuera de inputs) o el modificador `Alt`.
 
 | Atajo | Módulo | Acción |
 |---|---|---|
-| <kbd>F2</kbd> / <kbd>Ctrl</kbd> + <kbd>B</kbd> | Global | Enfocar barra de búsqueda de productos / escaneo |
-| <kbd>F4</kbd> | POS | Abrir visor de cámara / escáner de códigos |
-| <kbd>Ctrl</kbd> + <kbd>K</kbd> | Dashboard / Admin | Abrir paleta rápida de comandos ejecutivos |
-| <kbd>R</kbd> | Dashboard | Recargar métricas y estadísticas en tiempo real |
-| <kbd>1</kbd> - <kbd>4</kbd> | Filtros | Alternar períodos de tiempo (Hoy, 7 días, Mes, Año) |
-| <kbd>Esc</kbd> | Modales | Cerrar paneles flotantes, hojas de edición o cancelar acción |
-| <kbd>Enter</kbd> | Formularios | Confirmar adición de producto o validar entrada de inventario |
+| <kbd>/</kbd> o <kbd>Alt</kbd> + <kbd>K</kbd> | Global / Admin / POS | Enfocar barra de búsqueda o lector de código |
+| <kbd>F2</kbd> o <kbd>Alt</kbd> + <kbd>Enter</kbd> | POS | Iniciar cobro inmediato de la venta |
+| <kbd>F3</kbd> / <kbd>Alt</kbd> + <kbd>E</kbd> / <kbd>Alt</kbd> + <kbd>S</kbd> | POS | Abrir visor de cámara / escáner de códigos |
+| <kbd>Alt</kbd> + <kbd>1</kbd> – <kbd>4</kbd> (o <kbd>V</kbd>, <kbd>L</kbd>, <kbd>H</kbd>, <kbd>T</kbd>) | POS | Cambiar pestaña (Venta, Lotes, Historial, Turnos) |
+| <kbd>C</kbd> / <kbd>N</kbd> (<kbd>Alt</kbd> + <kbd>N</kbd>) | POS | Buscar cliente / crear cliente rápido |
+| <kbd>B</kbd> / <kbd>I</kbd> | POS | Guardar borrador / alternar búsqueda por principio activo |
+| <kbd>N</kbd> o <kbd>Alt</kbd> + <kbd>N</kbd> | Admin / Catálogo | Crear nuevo registro |
+| <kbd>F</kbd> / <kbd>V</kbd> | Tablas Admin | Abrir filtros / alternar vista tabla y tarjetas |
+| <kbd>R</kbd> | Dashboard / POS / Tablas | Recargar métricas o datos actuales |
+| <kbd>1</kbd> – <kbd>4</kbd> | Dashboard | Alternar período (Hoy, 7 días, Mes, Año) |
+| <kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd> | Paginación Admin | Navegar a página anterior / siguiente |
+| <kbd>Esc</kbd> / <kbd>Enter</kbd> | Modales y Tablas | Cerrar paneles, limpiar selección o confirmar acción |
 
 ---
 
