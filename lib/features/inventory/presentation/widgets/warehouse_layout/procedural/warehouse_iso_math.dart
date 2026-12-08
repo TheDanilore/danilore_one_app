@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 
 /// Matemáticas trigonométricas, conversiones de color y pool de pinturas para el motor procedural
 class WarehouseIsoMath {
@@ -58,20 +59,32 @@ class WarehousePaintPool {
   static final Paint strokePaint = Paint()..style = PaintingStyle.stroke;
   static final Paint linePaint = Paint()..style = PaintingStyle.stroke;
 
-  static final Paint shadowPaint =
-      Paint()
-        ..color = const Color(0x33000000)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+  static final Paint shadowPaint = _makeShadowPaint(const Color(0x33000000), 4);
 
-  static final Paint ambientShadowPaint =
-      Paint()
-        ..color = const Color(0x26000000)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16);
+  static final Paint ambientShadowPaint = _makeShadowPaint(
+    const Color(0x26000000),
+    16,
+  );
 
-  static final Paint selectionGlowPaint =
-      Paint()
-        ..color = const Color(0x8038BDF8)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4.0
-        ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 4);
+  static final Paint selectionGlowPaint = _makeSelectionGlowPaint();
+
+  static Paint _makeShadowPaint(Color color, double blurSigma) {
+    final p = Paint()..color = color;
+    if (PerformanceConfig.enableBlur) {
+      p.maskFilter = MaskFilter.blur(BlurStyle.normal, blurSigma);
+    }
+    return p;
+  }
+
+  static Paint _makeSelectionGlowPaint() {
+    final p =
+        Paint()
+          ..color = const Color(0x8038BDF8)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4.0;
+    if (PerformanceConfig.enableBlur) {
+      p.maskFilter = const MaskFilter.blur(BlurStyle.solid, 4);
+    }
+    return p;
+  }
 }

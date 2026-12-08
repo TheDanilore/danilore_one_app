@@ -203,7 +203,7 @@ class _CustomerLocationFormSheetState extends State<CustomerLocationFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).viewInsets.bottom;
+    final bottom = MediaQuery.viewInsetsOf(context).bottom;
 
     return Container(
       margin: EdgeInsets.only(top: widget.isDialog ? 0 : 60),

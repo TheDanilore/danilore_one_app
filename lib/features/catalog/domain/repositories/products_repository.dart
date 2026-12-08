@@ -202,11 +202,6 @@ abstract class ProductsRepository {
   );
   Future<Either<Failure, String?>> getFirstVariantId(String productId);
 
-  Future<Either<Failure, bool>> toggleWishlist(
-    String productId,
-    String profileId,
-    bool currentState,
-  );
   Future<Either<Failure, List<Map<String, dynamic>>>> fetchAdminFinancialData(
     String productId,
   );
@@ -240,10 +235,6 @@ abstract class ProductsRepository {
   });
 
   // Misc
-  Future<Either<Failure, bool>> checkWishlistState(
-    String productId,
-    String profileId,
-  );
   Future<Either<Failure, void>> clearCache();
 
   // Guardado Atómico (RPC)

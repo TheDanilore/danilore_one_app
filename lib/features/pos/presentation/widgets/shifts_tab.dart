@@ -119,7 +119,7 @@ class _ShiftsTabState extends State<ShiftsTab> {
   AuthUserEntity? _tryReadUser(BuildContext context, {bool watch = false}) {
     try {
       return watch
-          ? context.watch<AuthCubit>().state.currentUser
+          ? context.select((AuthCubit c) => c.state.currentUser)
           : context.read<AuthCubit>().state.currentUser;
     } catch (_) {
       return null;

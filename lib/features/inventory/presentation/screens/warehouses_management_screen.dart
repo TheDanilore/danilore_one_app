@@ -157,7 +157,7 @@ class _WarehousesManagementScreenState
     WarehousesCubit cubit, [
     WarehouseEntity? warehouse,
   ]) {
-    final isDesktop = MediaQuery.of(context).size.width >= 800;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 800;
 
     final modal = BlocProvider.value(
       value: cubit,
@@ -224,7 +224,7 @@ class _WarehousesManagementScreenState
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= 800;
 
     WarehousesCubit? existingCubit;

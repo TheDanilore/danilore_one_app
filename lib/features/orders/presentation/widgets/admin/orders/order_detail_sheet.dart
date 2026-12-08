@@ -351,7 +351,7 @@ class _OrderDetailSheetContentState extends State<_OrderDetailSheetContent> {
                   ? null
                   : (isDesktopOrDialog
                       ? double.infinity
-                      : MediaQuery.of(context).size.height * 0.9),
+                      : MediaQuery.sizeOf(context).height * 0.9),
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkBackground : const Color(0xFFF8FAFC),
             borderRadius: BorderRadius.vertical(

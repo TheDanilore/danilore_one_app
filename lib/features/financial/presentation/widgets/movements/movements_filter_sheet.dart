@@ -72,7 +72,7 @@ class MovementsFilterSheet extends StatelessWidget {
           left: 20,
           right: 20,
           top: 12,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+          bottom: MediaQuery.viewInsetsOf(context).bottom + 24,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

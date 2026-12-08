@@ -11,7 +11,8 @@ import 'package:danilore_one_app/features/cart/domain/entities/cart_item_entity.
 import 'package:danilore_one_app/features/inventory/data/models/batch_assignment_model.dart';
 import 'package:danilore_one_app/features/orders/data/datasources/orders_cache_manager.dart';
 import 'package:danilore_one_app/features/orders/data/datasources/orders_remote_datasource.dart';
-import 'package:danilore_one_app/features/orders/data/utils/order_pdf_generator.dart';
+import 'package:danilore_one_app/features/orders/data/utils/order_pdf_generator.dart'
+    deferred as order_pdf;
 import 'package:danilore_one_app/features/orders/domain/entities/order_entity.dart';
 import 'package:danilore_one_app/features/orders/domain/entities/order_item_entity.dart';
 import 'package:danilore_one_app/features/orders/domain/entities/orders_page_bundle.dart';
@@ -441,7 +442,8 @@ class OrdersRepositoryImpl implements OrdersRepository {
             ? cached
             : await _remoteDataSource.fetchOrderItemsForPdf(order.id);
 
-    await OrderPdfGenerator.shareTicket(
+    await order_pdf.loadLibrary();
+    await order_pdf.OrderPdfGenerator.shareTicket(
       order,
       items: items,
       businessName: businessName,

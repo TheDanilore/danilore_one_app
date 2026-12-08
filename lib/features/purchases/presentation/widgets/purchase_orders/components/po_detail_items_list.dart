@@ -25,19 +25,33 @@ class PODetailItemsList extends StatelessWidget {
     final hasCachedItems = items != null && items!.isNotEmpty;
 
     if (isLoading && !hasCachedItems) {
-      return ListView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: 3,
-        itemBuilder:
-            (_, _) => const Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: AppShimmer(
-                width: double.infinity,
-                height: 76,
-                borderRadius: 12,
-              ),
+      return const Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: AppShimmer(
+              width: double.infinity,
+              height: 76,
+              borderRadius: 12,
             ),
+          ),
+          Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: AppShimmer(
+              width: double.infinity,
+              height: 76,
+              borderRadius: 12,
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: AppShimmer(
+              width: double.infinity,
+              height: 76,
+              borderRadius: 12,
+            ),
+          ),
+        ],
       );
     }
 
@@ -84,14 +98,13 @@ class PODetailItemsList extends StatelessWidget {
       );
     }
 
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: items!.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
-      itemBuilder: (context, index) {
-        return RepaintBoundary(child: _PODetailItemTile(item: items![index]));
-      },
+    return Column(
+      children: [
+        for (int index = 0; index < items!.length; index++) ...[
+          if (index > 0) const SizedBox(height: 8),
+          RepaintBoundary(child: _PODetailItemTile(item: items![index])),
+        ],
+      ],
     );
   }
 }

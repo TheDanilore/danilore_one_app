@@ -144,7 +144,7 @@ class _LoginFormCardState extends State<LoginFormCard> {
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.28),
-                        blurRadius: 24,
+                        blurRadius: 6,
                         offset: const Offset(0, 8),
                       ),
                       BoxShadow(
@@ -164,7 +164,7 @@ class _LoginFormCardState extends State<LoginFormCard> {
                     boxShadow: [
                       BoxShadow(
                         color: const Color(0xFF0F172A).withValues(alpha: 0.05),
-                        blurRadius: 24,
+                        blurRadius: 6,
                         offset: const Offset(0, 8),
                       ),
                       BoxShadow(

@@ -366,81 +366,50 @@ class AppRouter {
         // BLoCs compartidos entre ambos branches (AdminCatalogCubit, CartCubit,
         // PosCubit, CashShiftsCubit) viven en el builder del StatefulShellRoute.
         StatefulShellRoute(
-          // Fade de entrada del panel tras el login (reveal sobre el vidrio blanco).
-          pageBuilder:
-              (context, state, navigationShell) => CustomTransitionPage<void>(
-                key: state.pageKey,
-                transitionDuration: const Duration(milliseconds: 450),
-                transitionsBuilder: (
-                  context,
-                  animation,
-                  secondaryAnimation,
-                  child,
-                ) {
-                  final isDark =
-                      Theme.of(context).brightness == Brightness.dark;
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      // Respaldo dinámico: en oscuro azul marino, en claro blanco
-                      // para que el panel aparezca sin destellos intermedios.
-                      ColoredBox(
-                        color: isDark ? const Color(0xFF061426) : Colors.white,
-                      ),
-                      FadeTransition(
-                        opacity: CurvedAnimation(
-                          parent: animation,
-                          curve: Curves.easeOut,
-                        ),
-                        child: SlideTransition(
-                          position: Tween<Offset>(
-                            begin: Offset.zero,
-                            end: const Offset(0, -0.02),
-                          ).animate(
-                            CurvedAnimation(
-                              parent: secondaryAnimation,
-                              curve: Curves.easeOutCubic,
-                            ),
-                          ),
-                          child: FadeTransition(
-                            opacity: Tween<double>(
-                              begin: 1.0,
-                              end: 0.0,
-                            ).animate(
-                              CurvedAnimation(
-                                parent: secondaryAnimation,
-                                curve: Curves.easeOutCubic,
-                              ),
-                            ),
-                            child: ColoredBox(
-                              color: AppColors.bg(context),
-                              child: child,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-                child: MultiBlocProvider(
-                  providers: [
-                    BlocProvider(create: (_) => sl<SidebarBadgeCubit>()),
-                    BlocProvider.value(value: sl<AdminCatalogCubit>()),
-                    BlocProvider(create: (_) => sl<CartCubit>()),
-                    BlocProvider(create: (_) => sl<PosCubit>()),
-                    BlocProvider.value(value: sl<CashShiftsCubit>()),
-                    BlocProvider(
-                      create:
-                          (_) =>
-                              sl<NotificationsCubit>()
-                                ..start(
-                                  deferFetchDelay: const Duration(seconds: 2),
-                                ),
-                    ),
-                  ],
-                  child: AppPopScope(child: navigationShell),
+          // En Web evita animar 450 ms de doble Fade+Slide sobre todo el dashboard.
+          pageBuilder: (context, state, navigationShell) {
+            final shellChild = MultiBlocProvider(
+              providers: [
+                BlocProvider(create: (_) => sl<SidebarBadgeCubit>()),
+                BlocProvider.value(value: sl<AdminCatalogCubit>()),
+                BlocProvider(create: (_) => sl<CartCubit>()),
+                BlocProvider(create: (_) => sl<PosCubit>()),
+                BlocProvider.value(value: sl<CashShiftsCubit>()),
+                BlocProvider(
+                  create:
+                      (_) =>
+                          sl<NotificationsCubit>()
+                            ..start(deferFetchDelay: const Duration(seconds: 2)),
                 ),
-              ),
+              ],
+              child: AppPopScope(child: navigationShell),
+            );
+            if (kIsWeb) {
+              return NoTransitionPage<void>(
+                key: state.pageKey,
+                child: shellChild,
+              );
+            }
+            return CustomTransitionPage<void>(
+              key: state.pageKey,
+              transitionDuration: const Duration(milliseconds: 220),
+              transitionsBuilder: (
+                context,
+                animation,
+                secondaryAnimation,
+                child,
+              ) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: ColoredBox(
+                    color: AppColors.bg(context),
+                    child: child,
+                  ),
+                );
+              },
+              child: shellChild,
+            );
+          },
           navigatorContainerBuilder:
               (context, navigationShell, children) => _LazyBranchContainer(
                 currentIndex: navigationShell.currentIndex,

@@ -20,7 +20,7 @@ class WarehouseLayoutEditorSheet extends StatefulWidget {
     required WarehouseLayoutConfig initialConfig,
     String warehouseType = 'warehouse',
   }) {
-    final isDesktop = MediaQuery.of(context).size.width >= 700;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 700;
     if (isDesktop) {
       return showDialog<WarehouseLayoutConfig>(
         context: context,
@@ -122,7 +122,7 @@ class _WarehouseLayoutEditorSheetState
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isDesktop = MediaQuery.of(context).size.width >= 700;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 700;
     final totalArea = _widthMeters * _lengthMeters;
 
     return Container(
@@ -135,7 +135,7 @@ class _WarehouseLayoutEditorSheetState
         boxShadow: const [
           BoxShadow(
             color: Color(0x26000000),
-            blurRadius: 24,
+            blurRadius: 6,
             offset: Offset(0, 8),
           ),
         ],

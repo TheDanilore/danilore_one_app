@@ -79,7 +79,7 @@ class _GlassRouletteDialogState extends State<GlassRouletteDialog> {
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.2),
-                blurRadius: 32,
+                blurRadius: 6,
                 offset: const Offset(0, 16),
               ),
             ],

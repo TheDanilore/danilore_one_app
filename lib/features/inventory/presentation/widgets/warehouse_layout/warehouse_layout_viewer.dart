@@ -615,7 +615,7 @@ class _WarehouseLayoutViewerState extends State<WarehouseLayoutViewer> {
   }
 
   Widget _buildTopControlBar(bool isDark) {
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.sizeOf(context).width;
     final isCompact = screenWidth < 600;
 
     return Container(
@@ -629,7 +629,7 @@ class _WarehouseLayoutViewerState extends State<WarehouseLayoutViewer> {
         boxShadow: const [
           BoxShadow(
             color: Color(0x14000000),
-            blurRadius: 16,
+            blurRadius: 6,
             offset: Offset(0, 4),
           ),
         ],
@@ -860,7 +860,7 @@ class _WarehouseLayoutViewerState extends State<WarehouseLayoutViewer> {
         boxShadow: const [
           BoxShadow(
             color: Color(0x1F000000),
-            blurRadius: 20,
+            blurRadius: 6,
             offset: Offset(0, 6),
           ),
         ],

@@ -134,7 +134,7 @@ class _AccountFormPresetSearchDialogState
       ...groups.keys.where((k) => !_groupOrder.contains(k)),
     ];
 
-    final screenH = MediaQuery.of(context).size.height;
+    final screenH = MediaQuery.sizeOf(context).height;
     final maxH = widget.asDialog ? screenH * 0.8 : screenH * 0.75;
     final radius =
         widget.asDialog

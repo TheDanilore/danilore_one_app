@@ -512,7 +512,7 @@ class _UserFilterButton extends StatelessWidget {
   });
 
   void _showUserPicker(BuildContext context) {
-    final isDesktop = MediaQuery.of(context).size.width >= 720;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 720;
     if (isDesktop) {
       showDialog(
         context: context,

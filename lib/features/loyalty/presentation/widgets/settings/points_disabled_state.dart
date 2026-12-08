@@ -23,7 +23,7 @@ class PointsDisabledFullscreenState extends StatelessWidget {
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
-                blurRadius: 16,
+                blurRadius: 6,
                 offset: const Offset(0, 4),
               ),
             ],

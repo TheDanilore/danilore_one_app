@@ -70,7 +70,7 @@ class _ActiveIngredientFormSheetState extends State<ActiveIngredientFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final isEditing = widget.ingredientId != null;
     final isSaving = context.watch<IngredientsCubit>().state.isSaving;
 

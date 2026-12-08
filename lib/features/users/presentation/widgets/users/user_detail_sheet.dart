@@ -185,8 +185,9 @@ class _UserDetailContentState extends State<_UserDetailContent> {
 
   @override
   Widget build(BuildContext context) {
-    final isLoyaltyEnabled =
-        context.watch<AppConfigCubit>().loyaltyGlobalEnabled;
+    final isLoyaltyEnabled = context.select(
+      (AppConfigCubit c) => c.loyaltyGlobalEnabled,
+    );
 
     return BlocConsumer<UserDetailCubit, UserDetailState>(
       listener: (context, state) {

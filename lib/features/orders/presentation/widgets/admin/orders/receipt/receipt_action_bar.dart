@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/app_snackbar.dart';
 import 'package:danilore_one_app/features/app_config/presentation/bloc/app_config_cubit.dart';
-import 'package:danilore_one_app/features/orders/data/utils/order_pdf_generator.dart';
+import 'package:danilore_one_app/features/orders/data/utils/order_pdf_generator.dart'
+    deferred as order_pdf;
 import 'package:danilore_one_app/features/orders/domain/entities/order_entity.dart';
 import 'package:danilore_one_app/features/orders/domain/entities/order_item_entity.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -47,8 +48,9 @@ class _ReceiptActionBarState extends State<ReceiptActionBar> {
     });
 
     try {
+      await order_pdf.loadLibrary();
       if (widget.selectedFormat == ReceiptFormat.ticket) {
-        await OrderPdfGenerator.printTicket(
+        await order_pdf.OrderPdfGenerator.printTicket(
           widget.order,
           items: widget.items,
           businessName: widget.config.businessName,
@@ -58,7 +60,7 @@ class _ReceiptActionBarState extends State<ReceiptActionBar> {
           amountReceived: widget.amountReceived,
         );
       } else {
-        await OrderPdfGenerator.printA4(
+        await order_pdf.OrderPdfGenerator.printA4(
           widget.order,
           items: widget.items,
           businessName: widget.config.businessName,
@@ -87,7 +89,8 @@ class _ReceiptActionBarState extends State<ReceiptActionBar> {
   }
 
   Future<void> _handleWhatsApp() async {
-    final text = OrderPdfGenerator.buildWhatsAppText(
+    await order_pdf.loadLibrary();
+    final text = order_pdf.OrderPdfGenerator.buildWhatsAppText(
       widget.order,
       items: widget.items,
       businessName: widget.config.businessName,
@@ -205,7 +208,8 @@ class _ReceiptActionBarState extends State<ReceiptActionBar> {
   }
 
   Future<void> _handleEmail() async {
-    final text = OrderPdfGenerator.buildWhatsAppText(
+    await order_pdf.loadLibrary();
+    final text = order_pdf.OrderPdfGenerator.buildWhatsAppText(
       widget.order,
       items: widget.items,
       businessName: widget.config.businessName,
@@ -252,8 +256,9 @@ class _ReceiptActionBarState extends State<ReceiptActionBar> {
     });
 
     try {
+      await order_pdf.loadLibrary();
       if (widget.selectedFormat == ReceiptFormat.ticket) {
-        await OrderPdfGenerator.saveTicket(
+        await order_pdf.OrderPdfGenerator.saveTicket(
           widget.order,
           items: widget.items,
           businessName: widget.config.businessName,
@@ -263,7 +268,7 @@ class _ReceiptActionBarState extends State<ReceiptActionBar> {
           amountReceived: widget.amountReceived,
         );
       } else {
-        await OrderPdfGenerator.saveA4(
+        await order_pdf.OrderPdfGenerator.saveA4(
           widget.order,
           items: widget.items,
           businessName: widget.config.businessName,
@@ -306,8 +311,9 @@ class _ReceiptActionBarState extends State<ReceiptActionBar> {
     });
 
     try {
+      await order_pdf.loadLibrary();
       if (widget.selectedFormat == ReceiptFormat.ticket) {
-        await OrderPdfGenerator.shareTicket(
+        await order_pdf.OrderPdfGenerator.shareTicket(
           widget.order,
           items: widget.items,
           businessName: widget.config.businessName,
@@ -317,7 +323,7 @@ class _ReceiptActionBarState extends State<ReceiptActionBar> {
           amountReceived: widget.amountReceived,
         );
       } else {
-        await OrderPdfGenerator.shareA4(
+        await order_pdf.OrderPdfGenerator.shareA4(
           widget.order,
           items: widget.items,
           businessName: widget.config.businessName,

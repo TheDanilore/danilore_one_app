@@ -70,27 +70,29 @@ class PurchaseOrderItemsTable extends StatelessWidget {
             else ...[
               _buildColumnHeaders(p),
               Divider(height: 1, thickness: 1, color: p.border),
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: items.length,
-                separatorBuilder:
-                    (context, index) =>
-                        Divider(height: 1, thickness: 1, color: p.border),
-                itemBuilder: (context, index) {
-                  return _PurchaseOrderRow(
-                    key: ValueKey(
-                      'po_row_${items[index].productId}_${items[index].variantId}_$index',
+              Column(
+                children: [
+                  for (int index = 0; index < items.length; index++) ...[
+                    if (index > 0)
+                      Divider(height: 1, thickness: 1, color: p.border),
+                    RepaintBoundary(
+                      child: _PurchaseOrderRow(
+                        key: ValueKey(
+                          'po_row_${items[index].productId}_${items[index].variantId}_$index',
+                        ),
+                        item: items[index],
+                        palette: p,
+                        onUpdateQuantity: (qty) => onUpdateQuantity(index, qty),
+                        onUpdateCost: (cost) => onUpdateCost(index, cost),
+                        onEditBatch:
+                            onEditBatch == null
+                                ? null
+                                : () => onEditBatch!(index),
+                        onRemove: () => onRemoveItem(index),
+                      ),
                     ),
-                    item: items[index],
-                    palette: p,
-                    onUpdateQuantity: (qty) => onUpdateQuantity(index, qty),
-                    onUpdateCost: (cost) => onUpdateCost(index, cost),
-                    onEditBatch:
-                        onEditBatch == null ? null : () => onEditBatch!(index),
-                    onRemove: () => onRemoveItem(index),
-                  );
-                },
+                  ],
+                ],
               ),
               if (showFooter) ...[
                 Divider(height: 1, thickness: 1, color: p.border),

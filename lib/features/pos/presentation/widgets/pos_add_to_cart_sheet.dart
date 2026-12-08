@@ -39,7 +39,7 @@ class PosAddToCartSheet extends StatefulWidget {
     String? warehouseId,
     String? initialVariantId,
   }) async {
-    final isDesktop = MediaQuery.of(context).size.width >= 700;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 700;
     final cartCubit = context.read<CartCubit>();
     final effectiveWarehouseId =
         warehouseId ?? context.read<PosCubit>().state.selectedWarehouseId;
@@ -103,7 +103,7 @@ class PosAddToCartSheet extends StatefulWidget {
               ],
               child: Padding(
                 padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                  bottom: MediaQuery.viewInsetsOf(context).bottom,
                 ),
                 child: PosAddToCartSheet(
                   productEntity: product,
@@ -188,7 +188,7 @@ class _PosAddToCartSheetState extends State<PosAddToCartSheet> {
             24,
             widget.isDialogMode
                 ? 24
-                : (MediaQuery.of(context).viewInsets.bottom + 28),
+                : (MediaQuery.viewInsetsOf(context).bottom + 28),
           ),
           decoration: BoxDecoration(
             color: Colors.white,
@@ -502,7 +502,7 @@ class _PosAddToCartSheetState extends State<PosAddToCartSheet> {
                             ? [
                               BoxShadow(
                                 color: AppColors.teal.withValues(alpha: 0.35),
-                                blurRadius: 16,
+                                blurRadius: 6,
                                 offset: const Offset(0, 4),
                               ),
                             ]

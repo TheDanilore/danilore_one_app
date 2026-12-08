@@ -184,7 +184,7 @@ class _ProductDetailScreenContentState
       return Scaffold(backgroundColor: AppColors.background, body: content);
     }
 
-    final isDesktop = MediaQuery.of(context).size.width >= 1024;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 1024;
 
     return AdminLayout(
       title: product.name,
@@ -291,8 +291,8 @@ class _ProductDetailScreenContentState
         16,
         10,
         16,
-        MediaQuery.of(context).padding.bottom > 0
-            ? MediaQuery.of(context).padding.bottom + 6
+        MediaQuery.paddingOf(context).bottom > 0
+            ? MediaQuery.paddingOf(context).bottom + 6
             : 14,
       ),
       decoration: BoxDecoration(

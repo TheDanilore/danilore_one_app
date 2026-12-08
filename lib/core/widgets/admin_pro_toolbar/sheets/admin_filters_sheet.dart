@@ -110,25 +110,7 @@ class AdminFiltersSheet extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ...s.groups.asMap().entries.map((entry) {
-                          final index = entry.key;
-                          final g = entry.value;
-                          return TweenAnimationBuilder<double>(
-                            duration: Duration(milliseconds: 180 + index * 40),
-                            curve: Curves.easeOutCubic,
-                            tween: Tween<double>(begin: 0.0, end: 1.0),
-                            builder: (context, val, child) {
-                              return Opacity(
-                                opacity: val,
-                                child: Transform.translate(
-                                  offset: Offset(0, (1.0 - val) * 8),
-                                  child: child,
-                                ),
-                              );
-                            },
-                            child: FilterGroupSection(group: g),
-                          );
-                        }),
+                        ...s.groups.map((g) => FilterGroupSection(group: g)),
                         // Respaldo para widgets legados
                         if (!hasGroups)
                           for (final w in s.legacyWidgets)
@@ -137,68 +119,50 @@ class AdminFiltersSheet extends StatelessWidget {
                               child: w,
                             ),
                         if (s.extras.isNotEmpty)
-                          TweenAnimationBuilder<double>(
-                            duration: Duration(
-                              milliseconds: 180 + s.groups.length * 40,
-                            ),
-                            curve: Curves.easeOutCubic,
-                            tween: Tween<double>(begin: 0.0, end: 1.0),
-                            builder: (context, val, child) {
-                              return Opacity(
-                                opacity: val,
-                                child: Transform.translate(
-                                  offset: Offset(0, (1.0 - val) * 8),
-                                  child: child,
-                                ),
-                              );
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 18),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text(
-                                        s.extras.any(
-                                              (w) => w is DateFilterCalendar,
-                                            )
-                                            ? 'FECHAS'
-                                            : 'OPCIONES DE BÚSQUEDA',
-                                        style: const TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 0.4,
-                                          color: AppColors.textMuted,
-                                        ),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      s.extras.any(
+                                            (w) => w is DateFilterCalendar,
+                                          )
+                                          ? 'FECHAS'
+                                          : 'OPCIONES DE BÚSQUEDA',
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.4,
+                                        color: AppColors.textMuted,
                                       ),
-                                      if (s.extras.any(
-                                        (w) =>
-                                            w is DateFilterCalendar &&
-                                            w.dateRange != null,
-                                      )) ...[
-                                        const SizedBox(width: 6),
-                                        Container(
-                                          width: 6,
-                                          height: 6,
-                                          decoration: const BoxDecoration(
-                                            color: AppColors.accent,
-                                            shape: BoxShape.circle,
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  for (final w in s.extras)
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 12,
-                                      ),
-                                      child: w,
                                     ),
-                                ],
-                              ),
+                                    if (s.extras.any(
+                                      (w) =>
+                                          w is DateFilterCalendar &&
+                                          w.dateRange != null,
+                                    )) ...[
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        width: 6,
+                                        height: 6,
+                                        decoration: const BoxDecoration(
+                                          color: AppColors.accent,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                for (final w in s.extras)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: w,
+                                  ),
+                              ],
                             ),
                           ),
                       ],

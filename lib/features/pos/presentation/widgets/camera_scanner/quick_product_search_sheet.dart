@@ -28,7 +28,7 @@ class QuickProductSearchSheet extends StatefulWidget {
       builder:
           (sheetCtx) => Padding(
             padding: EdgeInsets.only(
-              bottom: MediaQuery.of(sheetCtx).viewInsets.bottom,
+              bottom: MediaQuery.viewInsetsOf(sheetCtx).bottom,
             ),
             child: QuickProductSearchSheet(
               warehouseId: warehouseId,
@@ -93,7 +93,7 @@ class _QuickProductSearchSheetState extends State<QuickProductSearchSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: MediaQuery.of(context).size.height * 0.78,
+      height: MediaQuery.sizeOf(context).height * 0.78,
       decoration: const BoxDecoration(
         color: Color(0xFF0F172A),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),

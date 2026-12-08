@@ -108,50 +108,36 @@ class _SplashScreenState extends State<SplashScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // Contenedor del Logo
-                              TweenAnimationBuilder<double>(
-                                tween: Tween(begin: 0.0, end: 1.0),
-                                duration: const Duration(milliseconds: 450),
-                                curve: Curves.easeOutCubic,
-                                builder: (context, t, child) {
-                                  return Opacity(
-                                    opacity: t,
-                                    child: Transform.scale(
-                                      scale: 0.9 + 0.1 * t,
-                                      child: child,
-                                    ),
-                                  );
-                                },
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(
-                                          alpha: 0.35,
-                                        ),
-                                        blurRadius: 12,
-                                        offset: const Offset(0, 6),
+                              // Contenedor del Logo sin TweenAnimationBuilder+Opacity en Web
+                              Container(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.22,
                                       ),
-                                    ],
-                                  ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(32),
-                                    child: Image.asset(
-                                      'assets/app_icon.png',
-                                      width: 124,
-                                      height: 124,
-                                      cacheWidth: 248,
-                                      cacheHeight: 248,
-                                      fit: BoxFit.contain,
-                                      errorBuilder:
-                                          (context, error, stackTrace) =>
-                                              const Icon(
-                                                Icons.storefront_rounded,
-                                                size: 100,
-                                                color: Colors.white,
-                                              ),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
                                     ),
+                                  ],
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(32),
+                                  child: Image.asset(
+                                    'assets/app_icon.png',
+                                    width: 124,
+                                    height: 124,
+                                    cacheWidth: 248,
+                                    cacheHeight: 248,
+                                    fit: BoxFit.contain,
+                                    errorBuilder:
+                                        (context, error, stackTrace) =>
+                                            const Icon(
+                                              Icons.storefront_rounded,
+                                              size: 100,
+                                              color: Colors.white,
+                                            ),
                                   ),
                                 ),
                               ),

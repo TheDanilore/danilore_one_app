@@ -603,7 +603,7 @@ class _AttributeSearchDialogState extends State<AttributeSearchDialog> {
             boxShadow: [
               BoxShadow(
                 color: Colors.black12,
-                blurRadius: 20,
+                blurRadius: 6,
                 offset: Offset(0, -4),
               ),
             ],

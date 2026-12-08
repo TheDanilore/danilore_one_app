@@ -60,7 +60,7 @@ class CustomerMapPickerPin extends StatelessWidget {
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.accent.withValues(alpha: 0.45),
-                    blurRadius: 14,
+                    blurRadius: 6,
                     offset: const Offset(0, 6),
                   ),
                 ],

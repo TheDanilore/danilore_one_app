@@ -52,55 +52,6 @@ class _AdminProductCardState extends State<AdminProductCard> {
     super.dispose();
   }
 
-  /// Matriz única de escala de grises + opacidad (0.75) para productos agotados.
-  /// Fusiona ambos efectos en 1 sola pasada GPU (evita doble saveLayer).
-  static const ColorFilter _outOfStockFilter = ColorFilter.matrix(<double>[
-    0.2126,
-    0.7152,
-    0.0722,
-    0,
-    0,
-    0.2126,
-    0.7152,
-    0.0722,
-    0,
-    0,
-    0.2126,
-    0.7152,
-    0.0722,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0.75,
-    0,
-  ]);
-
-  /// Matriz única de atenuación (alpha 0.45) para productos inactivos.
-  static const ColorFilter _inactiveFilter = ColorFilter.matrix(<double>[
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0.45,
-    0,
-  ]);
-
   /// Devuelve el color del badge de stock según nivel de alerta.
   Color _stockBadgeColor(int stock) {
     if (stock <= 5) return const Color(0xFFEF4444); //  crítico
@@ -202,19 +153,20 @@ class _AdminProductCardState extends State<AdminProductCard> {
                               isDark,
                             );
 
-                    if (isAgotado) {
-                      return ColorFiltered(
-                        colorFilter: _outOfStockFilter,
-                        child: rawImage,
-                      );
-                    }
-                    if (isDesactivado) {
-                      return ColorFiltered(
-                        colorFilter: _inactiveFilter,
-                        child: rawImage,
-                      );
-                    }
-                    return rawImage;
+                    if (!isAgotado && !isDesactivado) return rawImage;
+                    // Atenuación directa sin ColorFiltered (evita saveLayer por tarjeta).
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        rawImage,
+                        ColoredBox(
+                          color: (isDark
+                                  ? const Color(0xFF0F172A)
+                                  : Colors.white)
+                              .withValues(alpha: isDesactivado ? 0.52 : 0.28),
+                        ),
+                      ],
+                    );
                   },
                 ),
               ),

@@ -335,7 +335,7 @@ class _OrderDetailItemCardState extends State<OrderDetailItemCard> {
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final bool isDesktop =
-                          MediaQuery.of(context).size.width > 700;
+                          MediaQuery.sizeOf(context).width > 700;
 
                       return Container(
                         decoration: BoxDecoration(
@@ -597,36 +597,36 @@ class OrderDetailItemsSection extends StatelessWidget {
                   style: TextStyle(color: AppColors.textMuted),
                 ),
               )
-              : ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: items.length,
-                itemBuilder: (context, index) {
-                  final item = items[index];
-                  final batches = batchesByVariant[item.variantId ?? ''] ?? [];
-                  final usesBatches =
-                      usesBatchesMap[item.variantId ?? ''] ?? false;
-
-                  return OrderDetailItemCard(
-                    item: item,
-                    isEditing: isEditing && !isLocked,
-                    usesBatches: usesBatches,
-                    batches: batches,
-                    batchAssignments: batchOverrides[item.id],
-                    onDecrease: () => onDecrease(index),
-                    onIncrease: () => onIncrease(index),
-                    onQuantityChanged:
-                        (value) => onQuantityChanged(index, value),
-                    onQuantityTap:
-                        onQuantityTap != null
-                            ? () => onQuantityTap!(index)
-                            : null,
-                    onEditBatches:
-                        (onEditBatches != null && !isLocked)
-                            ? () => onEditBatches!(item)
-                            : null,
-                  );
-                },
+              : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (int index = 0; index < items.length; index++)
+                    RepaintBoundary(
+                      child: OrderDetailItemCard(
+                        item: items[index],
+                        isEditing: isEditing && !isLocked,
+                        usesBatches:
+                            usesBatchesMap[items[index].variantId ?? ''] ??
+                            false,
+                        batches:
+                            batchesByVariant[items[index].variantId ?? ''] ??
+                            const [],
+                        batchAssignments: batchOverrides[items[index].id],
+                        onDecrease: () => onDecrease(index),
+                        onIncrease: () => onIncrease(index),
+                        onQuantityChanged:
+                            (value) => onQuantityChanged(index, value),
+                        onQuantityTap:
+                            onQuantityTap != null
+                                ? () => onQuantityTap!(index)
+                                : null,
+                        onEditBatches:
+                            (onEditBatches != null && !isLocked)
+                                ? () => onEditBatches!(items[index])
+                                : null,
+                      ),
+                    ),
+                ],
               ),
     );
   }

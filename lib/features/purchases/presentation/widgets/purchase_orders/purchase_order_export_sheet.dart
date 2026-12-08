@@ -7,7 +7,8 @@ import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/adaptive_detail_sheet.dart';
 import 'package:danilore_one_app/core/widgets/app_snackbar.dart';
 import 'package:danilore_one_app/features/purchases/data/models/purchase_order_model.dart';
-import 'package:danilore_one_app/features/purchases/data/utils/purchase_order_pdf_generator.dart';
+import 'package:danilore_one_app/features/purchases/data/utils/purchase_order_pdf_generator.dart'
+    deferred as pdf;
 import 'package:danilore_one_app/features/purchases/domain/entities/purchase_order_item_entity.dart';
 import 'package:danilore_one_app/features/purchases/domain/usecases/fetch_purchase_order_items_usecase.dart';
 
@@ -97,7 +98,11 @@ class _PurchaseOrderExportSheetState extends State<PurchaseOrderExportSheet> {
     if (_isProcessingAction) return;
     setState(() => _isProcessingAction = true);
     try {
-      await PurchaseOrderPdfGenerator.printPdf(po: widget.po, items: _items);
+      await pdf.loadLibrary();
+      await pdf.PurchaseOrderPdfGenerator.printPdf(
+        po: widget.po,
+        items: _items,
+      );
     } catch (e) {
       if (mounted) {
         AppSnackbar.show(
@@ -115,7 +120,8 @@ class _PurchaseOrderExportSheetState extends State<PurchaseOrderExportSheet> {
     if (_isProcessingAction) return;
     setState(() => _isProcessingAction = true);
     try {
-      final result = await PurchaseOrderPdfGenerator.savePdf(
+      await pdf.loadLibrary();
+      final result = await pdf.PurchaseOrderPdfGenerator.savePdf(
         po: widget.po,
         items: _items,
       );
@@ -147,7 +153,8 @@ class _PurchaseOrderExportSheetState extends State<PurchaseOrderExportSheet> {
   }
 
   Future<void> _handleWhatsApp() async {
-    final text = PurchaseOrderPdfGenerator.buildWhatsAppText(
+    await pdf.loadLibrary();
+    final text = pdf.PurchaseOrderPdfGenerator.buildWhatsAppText(
       po: widget.po,
       items: _items,
     );
@@ -176,9 +183,10 @@ class _PurchaseOrderExportSheetState extends State<PurchaseOrderExportSheet> {
   }
 
   Future<void> _handleEmail() async {
+    await pdf.loadLibrary();
     final subject =
         'Orden de Compra #OC-$_shortCode - ${widget.po.supplierName}';
-    final body = PurchaseOrderPdfGenerator.buildWhatsAppText(
+    final body = pdf.PurchaseOrderPdfGenerator.buildWhatsAppText(
       po: widget.po,
       items: _items,
     );
@@ -210,12 +218,14 @@ class _PurchaseOrderExportSheetState extends State<PurchaseOrderExportSheet> {
     }
   }
 
-  void _handleCopy() {
-    final text = PurchaseOrderPdfGenerator.buildWhatsAppText(
+  Future<void> _handleCopy() async {
+    await pdf.loadLibrary();
+    final text = pdf.PurchaseOrderPdfGenerator.buildWhatsAppText(
       po: widget.po,
       items: _items,
     );
     Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
     AppSnackbar.show(
       context,
       message: 'Resumen de la orden copiado al portapapeles',

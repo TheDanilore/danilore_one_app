@@ -8,7 +8,8 @@ import 'package:danilore_one_app/core/widgets/batch_edit_sheet.dart';
 import 'package:danilore_one_app/features/app_config/presentation/bloc/app_config_cubit.dart';
 import 'package:danilore_one_app/features/cart/domain/entities/cart_item_entity.dart';
 import 'package:danilore_one_app/features/cart/presentation/bloc/cart_cubit.dart';
-import 'package:danilore_one_app/features/orders/data/utils/order_pdf_generator.dart';
+import 'package:danilore_one_app/features/orders/data/utils/order_pdf_generator.dart'
+    deferred as order_pdf;
 import 'package:danilore_one_app/features/orders/presentation/widgets/admin/orders/order_receipt_export_sheet.dart';
 import 'package:danilore_one_app/features/pos/presentation/bloc/pos/pos_cubit.dart';
 import 'package:danilore_one_app/features/pos/presentation/widgets/pos_checkout/pos_dialogs.dart';
@@ -331,7 +332,8 @@ class PosCheckoutFlowService {
           );
         },
         (details) async {
-          await OrderPdfGenerator.printTicket(
+          await order_pdf.loadLibrary();
+          await order_pdf.OrderPdfGenerator.printTicket(
             details.order,
             items: details.items,
             businessName: config?.businessName ?? 'Danilore One',

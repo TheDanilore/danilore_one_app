@@ -8,7 +8,7 @@ import 'package:danilore_one_app/features/purchases/domain/repositories/supplier
 import 'package:danilore_one_app/features/purchases/domain/usecases/fetch_supplier_credit_movements_usecase.dart';
 import 'package:danilore_one_app/features/purchases/domain/usecases/generate_supplier_credit_movements_pdf_usecase.dart';
 import 'package:danilore_one_app/features/purchases/presentation/bloc/supplier_credit_movements/supplier_credit_movements_state.dart';
-import 'package:printing/printing.dart';
+import 'package:printing/printing.dart' deferred as printing;
 
 @injectable
 class SupplierCreditMovementsCubit extends Cubit<SupplierCreditMovementsState> {
@@ -367,7 +367,10 @@ class SupplierCreditMovementsCubit extends Cubit<SupplierCreditMovementsState> {
           },
           (pdfBytes) async {
             emit(currentState.copyWith(isExporting: false));
-            await Printing.layoutPdf(onLayout: (format) async => pdfBytes);
+            await printing.loadLibrary();
+            await printing.Printing.layoutPdf(
+              onLayout: (format) async => pdfBytes,
+            );
           },
         );
       },

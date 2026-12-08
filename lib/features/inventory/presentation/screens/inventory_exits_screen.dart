@@ -12,7 +12,8 @@ import 'package:danilore_one_app/core/widgets/app_empty_state.dart';
 import 'package:danilore_one_app/core/widgets/app_snackbar.dart';
 import 'package:danilore_one_app/core/widgets/app_table_shimmer.dart';
 import 'package:danilore_one_app/core/widgets/date_filter_calendar.dart';
-import 'package:danilore_one_app/features/inventory/data/utils/inventory_exits_pdf_generator.dart';
+import 'package:danilore_one_app/features/inventory/data/utils/inventory_exits_pdf_generator.dart'
+    deferred as pdf;
 import 'package:danilore_one_app/features/inventory/domain/entities/inventory_exit_entity.dart';
 import 'package:danilore_one_app/features/inventory/presentation/bloc/inventory_exits/inventory_exits_cubit.dart';
 import 'package:danilore_one_app/features/inventory/presentation/bloc/inventory_exits/inventory_exits_state.dart';
@@ -264,7 +265,7 @@ class _InventoryExitsScreenState extends State<InventoryExitsScreen> {
       },
       child: AdminLayout(
         title: 'Salidas de Inventario',
-        onSettingsSelected: (val) {
+        onSettingsSelected: (val) async {
           if (val != 'pdf') return;
           final state = cubit.state;
           if (state.exits.isNotEmpty) {
@@ -274,7 +275,8 @@ class _InventoryExitsScreenState extends State<InventoryExitsScreen> {
                 (startDate != null && endDate != null)
                     ? DateTimeRange(start: startDate, end: endDate)
                     : null;
-            InventoryExitsPdfGenerator.shareReport(
+            await pdf.loadLibrary();
+            await pdf.InventoryExitsPdfGenerator.shareReport(
               exits: state.exits,
               dateRange: selectedRange,
             );

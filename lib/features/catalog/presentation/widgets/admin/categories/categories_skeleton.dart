@@ -8,7 +8,7 @@ class CategoriesSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crossAxisCount = MediaQuery.of(context).size.width >= 600 ? 2 : 1;
+    final crossAxisCount = MediaQuery.sizeOf(context).width >= 600 ? 2 : 1;
 
     return GridView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

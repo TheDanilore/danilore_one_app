@@ -25,7 +25,7 @@ class CustomerMapViewerHeader extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 16,
+            blurRadius: 6,
             offset: const Offset(0, 4),
           ),
         ],

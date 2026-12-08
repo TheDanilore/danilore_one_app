@@ -83,7 +83,7 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection> {
                 : [
                   BoxShadow(
                     color: AppColors.primary.withValues(alpha: 0.18),
-                    blurRadius: 20,
+                    blurRadius: 6,
                     offset: const Offset(0, 8),
                   ),
                 ],

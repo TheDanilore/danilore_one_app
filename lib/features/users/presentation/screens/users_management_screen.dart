@@ -215,7 +215,7 @@ class _UsersManagementContentState extends State<_UsersManagementContent> {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= 900;
 
     return PermissionGuard(

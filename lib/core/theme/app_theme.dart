@@ -4,7 +4,16 @@ import 'package:danilore_one_app/core/theme/app_colors.dart';
 class AppTheme {
   AppTheme._(); // Constructor privado para evitar instanciaciones innecesarias
 
-  static ThemeData light() {
+  static final ThemeData _lightTheme = _buildLight();
+  static final ThemeData _darkTheme = _buildDark();
+
+  /// Retorna la instancia cacheada del tema claro (evita reconstrucciones costosas).
+  static ThemeData light() => _lightTheme;
+
+  /// Retorna la instancia cacheada del tema oscuro (evita reconstrucciones costosas).
+  static ThemeData dark() => _darkTheme;
+
+  static ThemeData _buildLight() {
     return ThemeData(
       useMaterial3: true,
       colorScheme: AppColors.colorScheme,
@@ -292,7 +301,7 @@ class AppTheme {
   // =====================================
   // MODO OSCURO EJECUTIVO (Midnight Slate / Linear)
   // =====================================
-  static ThemeData dark() {
+  static ThemeData _buildDark() {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,

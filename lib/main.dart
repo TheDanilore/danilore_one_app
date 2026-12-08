@@ -40,14 +40,15 @@ Future<void> main() async {
   }
   GoRouter.optionURLReflectsImperativeAPIs = true;
 
-  // Inicialización de formatos locales obligatorios
-  await initializeDateFormatting('es', null);
-
   try {
-    // Carga de persistencia local inicial
-    final prefs = await SharedPreferences.getInstance();
+    // Paraleliza formatos locales e instancia de persistencia inicial
+    final results = await Future.wait<dynamic>([
+      initializeDateFormatting('es', null),
+      SharedPreferences.getInstance(),
+    ]);
+    final prefs = results[1] as SharedPreferences;
 
-    // Carga resiliente de credenciales (fromEnvironment -> rootBundle env.json -> SharedPreferences)
+    // Carga resiliente de credenciales (fromEnvironment -> SharedPreferences/env.json)
     await EnvConfig.load(prefs);
 
     // Inicialización idempotente y segura de Supabase

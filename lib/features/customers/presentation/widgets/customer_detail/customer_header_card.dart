@@ -49,7 +49,7 @@ class CustomerHeaderCard extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF0F172A).withValues(alpha: 0.35),
-            blurRadius: 18,
+            blurRadius: 6,
             offset: const Offset(0, 6),
           ),
         ],

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/services/logger_service.dart';
 import 'package:danilore_one_app/core/theme/bloc/theme_cubit.dart';
 
@@ -289,13 +290,15 @@ class _CircularEclipseWavePainter extends CustomPainter {
       final ringAlpha = (1.0 - progress * 0.70).clamp(0.0, 0.85);
       final ringStrokeWidth = 3.5 * (1.0 - progress * 0.6);
 
-      // Halo difuso suave
+      // Halo difuso suave (sin MaskFilter.blur cuando PerformanceConfig.enableBlur es false)
       final glowPaint =
           Paint()
             ..color = ringColor.withValues(alpha: ringAlpha * 0.45)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = ringStrokeWidth + 6.0
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.0);
+            ..strokeWidth = ringStrokeWidth + 6.0;
+      if (PerformanceConfig.enableBlur) {
+        glowPaint.maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.0);
+      }
 
       canvas.drawCircle(origin, currentRadius, glowPaint);
 

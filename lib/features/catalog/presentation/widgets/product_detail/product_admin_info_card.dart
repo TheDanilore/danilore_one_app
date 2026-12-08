@@ -17,8 +17,9 @@ class ProductAdminInfoCard extends StatelessWidget {
 
     String currencySymbol = 'S/';
     try {
-      currencySymbol =
-          context.watch<AppConfigCubit>().state.baseCurrency.symbol;
+      currencySymbol = context.select(
+        (AppConfigCubit c) => c.state.baseCurrency.symbol,
+      );
     } catch (_) {}
 
     final product = cubit.product!;

@@ -166,7 +166,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen>
 
   // ── Segmented Tab Bar ─────────────────────────────────────────────────────
   Widget _buildSegmentedTabBar(BuildContext context, bool isDark) {
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.sizeOf(context).width;
     final isMobile = screenWidth < 600;
 
     return Container(

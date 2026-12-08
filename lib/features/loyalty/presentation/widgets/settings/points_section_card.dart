@@ -26,7 +26,7 @@ class PointsSectionCard extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: color.withValues(alpha: 0.04),
-            blurRadius: 20,
+            blurRadius: 6,
             offset: const Offset(0, 10),
           ),
         ],

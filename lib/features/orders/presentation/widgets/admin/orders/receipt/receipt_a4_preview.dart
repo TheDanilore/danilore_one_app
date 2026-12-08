@@ -1,7 +1,7 @@
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:danilore_one_app/features/orders/data/utils/order_pdf_generator.dart';
+import 'package:danilore_one_app/features/orders/data/utils/order_qr_helper.dart';
 import 'package:danilore_one_app/features/orders/domain/entities/order_entity.dart';
 import 'package:danilore_one_app/features/orders/domain/entities/order_item_entity.dart';
 import 'package:danilore_one_app/features/orders/presentation/widgets/admin/orders/receipt/receipt_tax_helper.dart';
@@ -60,7 +60,7 @@ class ReceiptA4Preview extends StatelessWidget {
           boxShadow: const [
             BoxShadow(
               color: Color(0x0C000000),
-              blurRadius: 16,
+              blurRadius: 6,
               offset: Offset(0, 4),
             ),
           ],
@@ -318,7 +318,7 @@ class ReceiptA4Preview extends StatelessWidget {
                       width: 68,
                       child: BarcodeWidget(
                         barcode: Barcode.qrCode(),
-                        data: OrderPdfGenerator.buildQrData(
+                        data: buildOrderQrData(
                           order,
                           taxId: taxId,
                         ),

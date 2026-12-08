@@ -422,9 +422,8 @@ class _LoginScreenState extends State<LoginScreen>
     AuthState state,
     bool isDark,
   ) {
-    final mediaQuery = MediaQuery.of(context);
-    final screenHeight = mediaQuery.size.height;
-    final isKeyboardOpen = mediaQuery.viewInsets.bottom > 0;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     final heroHeight = (screenHeight * 0.38).clamp(200.0, 320.0);
     final restingSheetTop = isKeyboardOpen ? 64.0 : heroHeight;

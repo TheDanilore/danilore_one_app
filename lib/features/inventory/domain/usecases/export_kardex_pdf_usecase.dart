@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
-import 'package:danilore_one_app/features/inventory/data/utils/kardex_pdf_generator.dart';
+import 'package:danilore_one_app/features/inventory/data/utils/kardex_pdf_generator.dart'
+    deferred as pdf;
 import 'package:danilore_one_app/features/inventory/domain/repositories/kardex_repository.dart';
 
 @injectable
@@ -27,7 +28,8 @@ class ExportKardexPdfUseCase {
       batchId: batchId,
     );
 
-    await KardexPdfGenerator.exportKardexToPdf(
+    await pdf.loadLibrary();
+    await pdf.KardexPdfGenerator.exportKardexToPdf(
       movements,
       startDate: startDate,
       endDate: endDate,

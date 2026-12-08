@@ -219,7 +219,7 @@ class _RolePermissionsDialogState extends State<RolePermissionsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = MediaQuery.of(context).size.width >= 768;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 768;
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -231,7 +231,7 @@ class _RolePermissionsDialogState extends State<RolePermissionsDialog> {
         constraints: BoxConstraints(
           maxWidth: 820,
           maxHeight:
-              MediaQuery.of(context).size.height * (isDesktop ? 0.88 : 0.94),
+              MediaQuery.sizeOf(context).height * (isDesktop ? 0.88 : 0.94),
         ),
         child: Padding(
           padding: EdgeInsets.all(isDesktop ? 24 : 16),

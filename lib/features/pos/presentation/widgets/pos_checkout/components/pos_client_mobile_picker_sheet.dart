@@ -34,11 +34,11 @@ class PosClientMobilePickerSheet {
           child: SafeArea(
             child: Padding(
               padding: EdgeInsets.only(
-                bottom: MediaQuery.of(bottomSheetCtx).viewInsets.bottom,
+                bottom: MediaQuery.viewInsetsOf(bottomSheetCtx).bottom,
               ),
               child: Container(
                 constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(bottomSheetCtx).size.height * 0.75,
+                  maxHeight: MediaQuery.sizeOf(bottomSheetCtx).height * 0.75,
                 ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,

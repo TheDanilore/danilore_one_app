@@ -133,8 +133,9 @@ class _UsersTabState extends State<UsersTab>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final isLoyaltyEnabled =
-        context.watch<AppConfigCubit>().loyaltyGlobalEnabled;
+    final isLoyaltyEnabled = context.select(
+      (AppConfigCubit c) => c.loyaltyGlobalEnabled,
+    );
 
     return BlocBuilder<UsersCubit, UsersState>(
       builder: (context, state) {

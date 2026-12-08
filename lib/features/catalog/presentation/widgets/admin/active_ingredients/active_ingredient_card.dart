@@ -43,8 +43,13 @@ class ActiveIngredientCard extends StatefulWidget {
 }
 
 class _ActiveIngredientCardState extends State<ActiveIngredientCard> {
-  bool _isHovered = false;
-  bool _isPressed = false;
+  final ValueNotifier<bool> _hoverNotifier = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _hoverNotifier.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,188 +62,178 @@ class _ActiveIngredientCardState extends State<ActiveIngredientCard> {
     return RepaintBoundary(
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _isHovered = true),
-        onExit: (_) => setState(() => _isHovered = false),
+        onEnter: (_) => _hoverNotifier.value = true,
+        onExit: (_) => _hoverNotifier.value = false,
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: widget.onEdit,
-            onHighlightChanged: (val) => setState(() => _isPressed = val),
             borderRadius: BorderRadius.circular(16),
-            child: AnimatedScale(
-              scale: _isPressed ? 0.985 : 1.0,
-              duration: const Duration(milliseconds: 120),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurface : AppColors.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color:
-                        _isHovered
-                            ? AppColors.teal.withValues(alpha: 0.45)
-                            : (isDark
-                                ? AppColors.darkBorder
-                                : AppColors.border),
-                    width: _isHovered ? 1.4 : 1.0,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _hoverNotifier,
+              builder: (context, isHovered, child) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
                   ),
-                  boxShadow:
-                      _isHovered
-                          ? [
-                            BoxShadow(
-                              color: AppColors.teal.withValues(alpha: 0.08),
-                              blurRadius: 14,
-                              offset: const Offset(0, 4),
-                            ),
-                          ]
-                          : (isDark
-                              ? []
-                              : AppColors.cardShadow(opacity: 0.025)),
-                ),
-                child: Row(
-                  children: [
-                    // Monograma / Avatar Científico
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color:
-                            _isHovered
-                                ? (isDark
-                                    ? AppColors.tealDark.withValues(alpha: 0.3)
-                                    : AppColors.tealLight)
-                                : (isDark
-                                    ? const Color(
-                                      0xFF134E4A,
-                                    ).withValues(alpha: 0.25)
-                                    : const Color(0xFFF0FDFA)),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color:
-                              _isHovered
-                                  ? AppColors.teal.withValues(alpha: 0.3)
-                                  : (isDark
-                                      ? const Color(0xFF134E4A)
-                                      : const Color(0xFFCCFBF1)),
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.science_rounded,
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.darkSurface : AppColors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color:
+                          isHovered
+                              ? AppColors.teal.withValues(alpha: 0.45)
+                              : (isDark
+                                  ? AppColors.darkBorder
+                                  : AppColors.border),
+                      width: isHovered ? 1.4 : 1.0,
+                    ),
+                    boxShadow:
+                        isHovered
+                            ? [
+                              BoxShadow(
+                                color: AppColors.teal.withValues(alpha: 0.08),
+                                blurRadius: 6,
+                                offset: const Offset(0, 4),
+                              ),
+                            ]
+                            : (isDark
+                                ? []
+                                : AppColors.cardShadow(opacity: 0.025)),
+                  ),
+                  child: child,
+                );
+              },
+              child: Row(
+                children: [
+                  // Monograma / Avatar Científico
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color:
+                          isDark
+                              ? const Color(0xFF134E4A).withValues(alpha: 0.25)
+                              : const Color(0xFFF0FDFA),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
                         color:
                             isDark
-                                ? const Color(0xFF2DD4BF)
-                                : AppColors.tealDark,
-                        size: 22,
+                                ? const Color(0xFF134E4A)
+                                : const Color(0xFFCCFBF1),
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    child: Icon(
+                      Icons.science_rounded,
+                      color:
+                          isDark ? const Color(0xFF2DD4BF) : AppColors.tealDark,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
 
-                    // Información del Componente
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  formattedName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 14,
-                                    color:
-                                        isDark
-                                            ? const Color(0xFFF8FAFC)
-                                            : AppColors.textPrimary,
-                                    letterSpacing: -0.2,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 1.5,
-                                ),
-                                decoration: BoxDecoration(
+                  // Información del Componente
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                formattedName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
                                   color:
                                       isDark
-                                          ? const Color(0xFF1E293B)
-                                          : const Color(0xFFF1F5F9),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
-                                    color:
-                                        isDark
-                                            ? AppColors.darkBorder
-                                            : const Color(0xFFE2E8F0),
-                                  ),
-                                ),
-                                child: Text(
-                                  'Activo',
-                                  style: TextStyle(
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w600,
-                                    color:
-                                        isDark
-                                            ? const Color(0xFF94A3B8)
-                                            : AppColors.textSecondary,
-                                  ),
+                                          ? const Color(0xFFF8FAFC)
+                                          : AppColors.textPrimary,
+                                  letterSpacing: -0.2,
                                 ),
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            hasDesc
-                                ? widget.ingredient.description!
-                                : 'Principio activo registrado',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color:
-                                  hasDesc
-                                      ? (isDark
-                                          ? const Color(0xFF94A3B8)
-                                          : AppColors.textSecondary)
-                                      : (isDark
-                                          ? const Color(0xFF64748B)
-                                          : AppColors.textMuted),
-                              fontSize: 11.5,
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-
-                    // Acciones Rápidas (Editar / Eliminar)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _ActionButton(
-                          icon: Icons.edit_outlined,
-                          color: AppColors.slate,
-                          tooltip: 'Editar',
-                          onTap: widget.onEdit,
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1.5,
+                              ),
+                              decoration: BoxDecoration(
+                                color:
+                                    isDark
+                                        ? const Color(0xFF1E293B)
+                                        : const Color(0xFFF1F5F9),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color:
+                                      isDark
+                                          ? AppColors.darkBorder
+                                          : const Color(0xFFE2E8F0),
+                                ),
+                              ),
+                              child: Text(
+                                'Activo',
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w600,
+                                  color:
+                                      isDark
+                                          ? const Color(0xFF94A3B8)
+                                          : AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 4),
-                        _ActionButton(
-                          icon: Icons.delete_outline_rounded,
-                          color: AppColors.error,
-                          tooltip: 'Eliminar',
-                          onTap: widget.onDelete,
+                        const SizedBox(height: 3),
+                        Text(
+                          hasDesc
+                              ? widget.ingredient.description!
+                              : 'Principio activo registrado',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color:
+                                hasDesc
+                                    ? (isDark
+                                        ? const Color(0xFF94A3B8)
+                                        : AppColors.textSecondary)
+                                    : (isDark
+                                        ? const Color(0xFF64748B)
+                                        : AppColors.textMuted),
+                            fontSize: 11.5,
+                          ),
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 8),
+
+                  // Acciones Rápidas (Editar / Eliminar)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _ActionButton(
+                        icon: Icons.edit_outlined,
+                        color: AppColors.slate,
+                        tooltip: 'Editar',
+                        onTap: widget.onEdit,
+                      ),
+                      const SizedBox(width: 4),
+                      _ActionButton(
+                        icon: Icons.delete_outline_rounded,
+                        color: AppColors.error,
+                        tooltip: 'Eliminar',
+                        onTap: widget.onDelete,
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
@@ -248,7 +243,7 @@ class _ActiveIngredientCardState extends State<ActiveIngredientCard> {
   }
 }
 
-class _ActionButton extends StatefulWidget {
+class _ActionButton extends StatelessWidget {
   final IconData icon;
   final Color color;
   final String tooltip;
@@ -262,35 +257,17 @@ class _ActionButton extends StatefulWidget {
   });
 
   @override
-  State<_ActionButton> createState() => _ActionButtonState();
-}
-
-class _ActionButtonState extends State<_ActionButton> {
-  bool _isHover = false;
-
-  @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: widget.tooltip,
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _isHover = true),
-        onExit: (_) => setState(() => _isHover = false),
-        child: InkWell(
-          onTap: widget.onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color:
-                  _isHover
-                      ? widget.color.withValues(alpha: 0.1)
-                      : Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(widget.icon, size: 17, color: widget.color),
-          ),
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+        child: SizedBox(
+          width: 32,
+          height: 32,
+          child: Icon(icon, size: 17, color: color),
         ),
       ),
     );

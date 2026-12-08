@@ -224,7 +224,7 @@ class _CustomerFormSheetContentState extends State<_CustomerFormSheetContent> {
   }
 
   Widget _buildSheetBody(BuildContext context, ScrollController? scrollCtrl) {
-    final bottom = MediaQuery.of(context).viewInsets.bottom;
+    final bottom = MediaQuery.viewInsetsOf(context).bottom;
     final isLoyaltyEnabled = context.select<AppConfigCubit, bool>(
       (c) => c.loyaltyGlobalEnabled,
     );

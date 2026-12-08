@@ -115,47 +115,6 @@ mixin _ProductsMutationsMixin on _ProductsRepositoryBase {
   }
 
   @override
-  Future<Either<Failure, bool>> toggleWishlist(
-    String productId,
-    String profileId,
-    bool currentState,
-  ) async {
-    try {
-      if (currentState) {
-        await _supabase
-            .from('wishlist')
-            .delete()
-            .eq('profile_id', profileId)
-            .eq('product_id', productId);
-        return right(false);
-      } else {
-        final existing =
-            await _supabase
-                .from('wishlist')
-                .select('id')
-                .eq('profile_id', profileId)
-                .eq('product_id', productId)
-                .maybeSingle();
-        if (existing != null) {
-          await _supabase
-              .from('wishlist')
-              .delete()
-              .eq('profile_id', profileId)
-              .eq('product_id', productId);
-          return right(false);
-        }
-        await _supabase.from('wishlist').insert({
-          'profile_id': profileId,
-          'product_id': productId,
-        });
-        return right(true);
-      }
-    } catch (e, st) {
-      return _handleError(e, st);
-    }
-  }
-
-  @override
   Future<Either<Failure, List<Map<String, dynamic>>>> fetchAdminFinancialData(
     String productId,
   ) async {
@@ -402,25 +361,6 @@ mixin _ProductsMutationsMixin on _ProductsRepositoryBase {
         }
         return right(map);
       }
-    } catch (e, st) {
-      return _handleError(e, st);
-    }
-  }
-
-  @override
-  Future<Either<Failure, bool>> checkWishlistState(
-    String productId,
-    String profileId,
-  ) async {
-    try {
-      final res =
-          await _supabase
-              .from('wishlist')
-              .select('id')
-              .eq('profile_id', profileId)
-              .eq('product_id', productId)
-              .maybeSingle();
-      return right(res != null);
     } catch (e, st) {
       return _handleError(e, st);
     }

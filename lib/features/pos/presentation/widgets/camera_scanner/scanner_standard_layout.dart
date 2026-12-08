@@ -110,7 +110,7 @@ class ScannerStandardLayout extends StatelessWidget {
 
           // 3. Barra Superior Flotante con Selector de Modos
           Positioned(
-            top: MediaQuery.of(context).padding.top + 10,
+            top: MediaQuery.paddingOf(context).top + 10,
             left: 12,
             right: 12,
             child: ScannerTopToolbar(
@@ -128,7 +128,7 @@ class ScannerStandardLayout extends StatelessWidget {
           // 4. Banner flotante de confirmación continua
           if (lastScannedName != null)
             Positioned(
-              top: MediaQuery.of(context).padding.top + 108,
+              top: MediaQuery.paddingOf(context).top + 108,
               left: 16,
               right: 16,
               child: ScannedFeedbackBanner(

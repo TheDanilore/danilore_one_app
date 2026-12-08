@@ -24,7 +24,7 @@ class AdminFilterSelectField extends StatelessWidget {
       tooltip: 'Seleccionar ${group.title}',
       offset: const Offset(0, 48),
       constraints: BoxConstraints(
-        minWidth: MediaQuery.of(context).size.width - 40,
+        minWidth: MediaQuery.sizeOf(context).width - 40,
       ),
       color: isDark ? AppColors.darkSurfaceElevated : Colors.white,
       shape: RoundedRectangleBorder(

@@ -349,12 +349,13 @@ class _AddEntryProductSheetState extends State<AddEntryProductSheet> {
       child: BlocConsumer<AddEntryProductCubit, AddEntryProductState>(
         listener: _onCubitState,
         builder: (context, state) {
-          final mq = MediaQuery.of(context);
+          final size = MediaQuery.sizeOf(context);
+          final viewInsets = MediaQuery.viewInsetsOf(context);
 
           if (widget.asDialog) {
             final top =
-                mq.size.height * 0.08 < 24 ? 24.0 : mq.size.height * 0.08;
-            final maxHeight = mq.size.height - top - 24 - mq.viewInsets.bottom;
+                size.height * 0.08 < 24 ? 24.0 : size.height * 0.08;
+            final maxHeight = size.height - top - 24 - viewInsets.bottom;
             return Align(
               alignment: Alignment.topCenter,
               child: Padding(
@@ -362,7 +363,7 @@ class _AddEntryProductSheetState extends State<AddEntryProductSheet> {
                   24,
                   top,
                   24,
-                  24 + mq.viewInsets.bottom,
+                  24 + viewInsets.bottom,
                 ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
@@ -380,15 +381,16 @@ class _AddEntryProductSheetState extends State<AddEntryProductSheet> {
             );
           }
 
+          final padding = MediaQuery.paddingOf(context);
           final maxHeight =
-              mq.size.height -
-              mq.viewInsets.bottom -
-              mq.padding.top -
-              mq.padding.bottom -
+              size.height -
+              viewInsets.bottom -
+              padding.top -
+              padding.bottom -
               8;
           return SafeArea(
             child: Padding(
-              padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
+              padding: EdgeInsets.only(bottom: viewInsets.bottom),
               child: Align(
                 alignment: Alignment.bottomCenter,
                 heightFactor: 1,

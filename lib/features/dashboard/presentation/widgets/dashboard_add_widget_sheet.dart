@@ -118,7 +118,7 @@ class _DashboardAddWidgetSheetState extends State<DashboardAddWidgetSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isDesktop = MediaQuery.of(context).size.width >= 720;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 720;
     final totalCount = DashboardWidgetsCatalog.items.length;
     final filtered = _filteredWidgets;
 
@@ -141,7 +141,7 @@ class _DashboardAddWidgetSheetState extends State<DashboardAddWidgetSheet> {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
-            blurRadius: 28,
+            blurRadius: 6,
             offset: const Offset(-4, 0),
           ),
         ],

@@ -36,7 +36,7 @@ class BatchEditSheet extends StatefulWidget {
     required int totalRequired,
     required List<BatchAssignmentModel> batches,
   }) async {
-    final isDesktop = MediaQuery.of(context).size.width >= 700;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 700;
     if (isDesktop) {
       return showDialog<List<BatchAssignmentModel>>(
         context: context,
@@ -166,8 +166,7 @@ class _BatchEditSheetState extends State<BatchEditSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
-    final isDesktop = widget.isDialog ?? (mediaQuery.size.width >= 700);
+    final isDesktop = widget.isDialog ?? (MediaQuery.sizeOf(context).width >= 700);
 
     final content = Material(
       color: Colors.transparent,
@@ -331,7 +330,7 @@ class _BatchEditSheetState extends State<BatchEditSheet> {
                 isDesktop ? 24 : 20,
                 14,
                 isDesktop ? 24 : 20,
-                isDesktop ? 20 : (mediaQuery.viewInsets.bottom + 16),
+                isDesktop ? 20 : (MediaQuery.viewInsetsOf(context).bottom + 16),
               ),
               child: isDesktop ? _buildDesktopFooter() : _buildMobileFooter(),
             ),

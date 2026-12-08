@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:danilore_one_app/core/errors/failure.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/app_empty_state.dart';
+import 'package:danilore_one_app/core/widgets/app_shimmer.dart';
 import 'package:danilore_one_app/features/purchases/domain/entities/supplier_credit_entity.dart';
 import 'package:danilore_one_app/features/purchases/presentation/bloc/supplier_credits/supplier_credits_cubit.dart';
 import 'package:danilore_one_app/features/purchases/presentation/bloc/supplier_credits/supplier_credits_state.dart';
@@ -311,9 +312,8 @@ class _DegradedErrorBanner extends StatelessWidget {
   }
 }
 
-/// Skeleton de arranque en frío con UN ÚNICO AnimationController compartido
-/// (bajo consumo de GPU/batería en dispositivos de gama baja).
-class _SingleTickerCreditsSkeleton extends StatefulWidget {
+/// Skeleton de arranque en frío con el ticker único compartido de [AppShimmer].
+class _SingleTickerCreditsSkeleton extends StatelessWidget {
   final bool isTableView;
   final bool isWide;
 
@@ -323,95 +323,68 @@ class _SingleTickerCreditsSkeleton extends StatefulWidget {
   });
 
   @override
-  State<_SingleTickerCreditsSkeleton> createState() =>
-      _SingleTickerCreditsSkeletonState();
-}
-
-class _SingleTickerCreditsSkeletonState
-    extends State<_SingleTickerCreditsSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  )..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final color =
-            Color.lerp(
-              const Color(0xFFE2E8F0),
-              const Color(0xFFF1F5F9),
-              _controller.value,
-            )!;
-
-        if (widget.isTableView) {
-          return Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              children: List.generate(
-                6,
-                (i) => Container(
-                  height: 44,
-                  margin: EdgeInsets.only(bottom: i == 5 ? 0 : 10),
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-            ),
-          );
-        }
-
-        if (widget.isWide) {
-          return GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 420,
-              mainAxisExtent: 220,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
-            ),
-            itemCount: 6,
-            itemBuilder:
-                (_, _) => DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-          );
-        }
-
-        return Column(
+    if (isTableView) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
           children: List.generate(
-            4,
-            (i) => Container(
-              height: 180,
-              margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(16),
+            6,
+            (i) => Padding(
+              padding: EdgeInsets.only(bottom: i == 5 ? 0 : 10),
+              child: const AppShimmer(
+                width: double.infinity,
+                height: 44,
+                borderRadius: 8,
               ),
             ),
           ),
-        );
-      },
+        ),
+      );
+    }
+
+    if (isWide) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final cols = (constraints.maxWidth / 420).ceil().clamp(1, 3);
+          final gap = 16.0 * (cols - 1);
+          final cardWidth = ((constraints.maxWidth - gap) / cols).clamp(
+            220.0,
+            600.0,
+          );
+          return Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: List.generate(
+              6,
+              (_) => AppShimmer(
+                width: cardWidth,
+                height: 220,
+                borderRadius: 16,
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    return Column(
+      children: List.generate(
+        4,
+        (_) => const Padding(
+          padding: EdgeInsets.only(bottom: 12),
+          child: AppShimmer(
+            width: double.infinity,
+            height: 180,
+            borderRadius: 16,
+          ),
+        ),
+      ),
     );
   }
 }

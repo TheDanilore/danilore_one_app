@@ -6,7 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:danilore_one_app/core/errors/failure.dart';
 import 'package:danilore_one_app/features/purchases/data/models/supplier_credit_models.dart';
 import 'package:danilore_one_app/features/purchases/data/models/supplier_credit_movement_model.dart';
-import 'package:danilore_one_app/features/purchases/data/utils/credit_movements_pdf_generator.dart';
+import 'package:danilore_one_app/features/purchases/data/utils/credit_movements_pdf_generator.dart'
+    deferred as pdf;
 import 'package:danilore_one_app/features/purchases/domain/entities/supplier_credit_entity.dart';
 import 'package:danilore_one_app/features/purchases/domain/entities/supplier_credit_movement_entity.dart';
 import 'package:danilore_one_app/features/purchases/domain/repositories/supplier_credit_movements_repository.dart';
@@ -146,7 +147,8 @@ class SupplierCreditMovementsRepositoryImpl
     required List<SupplierCreditMovementEntity> allMovementsForPdf,
   }) async {
     try {
-      final pdfBytes = await CreditMovementsPdfGenerator.generatePdf(
+      await pdf.loadLibrary();
+      final pdfBytes = await pdf.CreditMovementsPdfGenerator.generatePdf(
         supplierName: supplierName,
         allMovements: allMovementsForPdf,
       );

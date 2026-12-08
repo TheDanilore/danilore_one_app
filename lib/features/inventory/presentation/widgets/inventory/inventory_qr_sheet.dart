@@ -1,11 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:file_saver/file_saver.dart';
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:danilore_one_app/core/services/file_export_service.dart';
@@ -13,6 +9,8 @@ import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/adaptive_detail_sheet.dart';
 import 'package:danilore_one_app/core/widgets/app_snackbar.dart';
 import 'package:danilore_one_app/features/inventory/presentation/widgets/inventory/inventory_palette.dart';
+import 'package:danilore_one_app/features/inventory/presentation/widgets/inventory/inventory_qr_pdf_helper.dart'
+    deferred as qr_pdf;
 
 /// URL pública de la app. El QR "Enlace a ficha" apunta a
 /// `<base>/product/<productId>?variantId=<variantId>`
@@ -152,24 +150,14 @@ class _InventoryQrContentState extends State<_InventoryQrContent> {
     );
   }
 
-  Future<Uint8List> _generatePdfBytesInIsolate() {
-    return compute(
-      _generateLabelPdfBytes,
-      _LabelPdfArgs(
+  Future<void> _printLabel() async {
+    try {
+      await qr_pdf.loadLibrary();
+      await qr_pdf.printInventoryLabelPdf(
         productName: widget.productName,
         variantLabel: _variantLabel,
         data: _effectiveData,
         isBarcode: _type == _CodeType.barcode,
-      ),
-    );
-  }
-
-  Future<void> _printLabel() async {
-    try {
-      final bytes = await _generatePdfBytesInIsolate();
-      await Printing.layoutPdf(
-        name: 'Etiqueta_${widget.productName.replaceAll(' ', '_')}',
-        onLayout: (format) async => bytes,
       );
     } catch (e) {
       if (mounted) {
@@ -184,7 +172,13 @@ class _InventoryQrContentState extends State<_InventoryQrContent> {
 
   Future<void> _savePdfLabel() async {
     try {
-      final bytes = await _generatePdfBytesInIsolate();
+      await qr_pdf.loadLibrary();
+      final bytes = await qr_pdf.generateInventoryLabelPdfBytes(
+        productName: widget.productName,
+        variantLabel: _variantLabel,
+        data: _effectiveData,
+        isBarcode: _type == _CodeType.barcode,
+      );
       final cleanName = widget.productName
           .replaceAll(RegExp(r'[^\w\s-]'), '')
           .replaceAll(' ', '_');
@@ -742,87 +736,4 @@ class _InventoryQrContentState extends State<_InventoryQrContent> {
       ),
     );
   }
-}
-
-class _LabelPdfArgs {
-  final String productName;
-  final String variantLabel;
-  final String data;
-  final bool isBarcode;
-
-  const _LabelPdfArgs({
-    required this.productName,
-    required this.variantLabel,
-    required this.data,
-    required this.isBarcode,
-  });
-}
-
-Future<Uint8List> _generateLabelPdfBytes(_LabelPdfArgs args) async {
-  final doc = pw.Document();
-  const pageFormat = PdfPageFormat(
-    50 * PdfPageFormat.mm,
-    30 * PdfPageFormat.mm,
-    marginAll: 2 * PdfPageFormat.mm,
-  );
-
-  doc.addPage(
-    pw.Page(
-      pageFormat: pageFormat,
-      build: (pw.Context context) {
-        return pw.Center(
-          child: pw.Column(
-            mainAxisAlignment: pw.MainAxisAlignment.center,
-            crossAxisAlignment: pw.CrossAxisAlignment.center,
-            children: [
-              pw.Text(
-                args.productName,
-                maxLines: 1,
-                textAlign: pw.TextAlign.center,
-                style: const pw.TextStyle(
-                  fontSize: 8.5,
-                  fontWeight: pw.FontWeight.bold,
-                ),
-              ),
-              if (args.variantLabel.isNotEmpty)
-                pw.Text(
-                  args.variantLabel,
-                  maxLines: 1,
-                  style: const pw.TextStyle(fontSize: 7),
-                ),
-              pw.SizedBox(height: 2),
-              if (args.isBarcode)
-                pw.BarcodeWidget(
-                  barcode: pw.Barcode.code128(),
-                  data: args.data,
-                  height: 14 * PdfPageFormat.mm,
-                  width: 44 * PdfPageFormat.mm,
-                  drawText: true,
-                  textStyle: const pw.TextStyle(fontSize: 6.5),
-                )
-              else
-                pw.BarcodeWidget(
-                  barcode: pw.Barcode.qrCode(),
-                  data: args.data,
-                  height: 16 * PdfPageFormat.mm,
-                  width: 16 * PdfPageFormat.mm,
-                  drawText: false,
-                ),
-              if (!args.isBarcode) ...[
-                pw.SizedBox(height: 1),
-                pw.Text(
-                  args.data.length > 25
-                      ? '${args.data.substring(0, 22)}...'
-                      : args.data,
-                  style: const pw.TextStyle(fontSize: 5.5),
-                ),
-              ],
-            ],
-          ),
-        );
-      },
-    ),
-  );
-
-  return doc.save();
 }

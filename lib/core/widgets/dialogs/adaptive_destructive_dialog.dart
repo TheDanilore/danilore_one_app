@@ -38,7 +38,7 @@ class AdaptiveDestructiveDialog extends StatefulWidget {
     Future<bool> Function()? onConfirmAsync,
   }) {
     final effectiveMatchText = matchText ?? itemName;
-    final isDesktop = MediaQuery.of(context).size.width >= 720;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 720;
 
     if (isDesktop) {
       return showDialog<bool>(
@@ -159,8 +159,8 @@ class _AdaptiveDestructiveDialogState extends State<AdaptiveDestructiveDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = MediaQuery.of(context).size.width >= 720;
-    final keyboardInset = MediaQuery.of(context).viewInsets.bottom;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 720;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
     final content = Focus(
       onKeyEvent: _handleKeyEvent,

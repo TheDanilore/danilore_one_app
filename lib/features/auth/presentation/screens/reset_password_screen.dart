@@ -98,7 +98,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.08),
-                    blurRadius: 28,
+                    blurRadius: 6,
                     offset: const Offset(0, 12),
                   ),
                 ],

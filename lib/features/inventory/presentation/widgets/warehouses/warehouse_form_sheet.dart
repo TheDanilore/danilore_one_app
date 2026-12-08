@@ -109,7 +109,7 @@ class _WarehouseFormSheetState extends State<WarehouseFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final isDesktop = widget.isDialog;
 
     final content = BlocBuilder<WarehousesCubit, WarehousesState>(
@@ -126,7 +126,7 @@ class _WarehouseFormSheetState extends State<WarehouseFormSheet> {
                     ? [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.14),
-                        blurRadius: 24,
+                        blurRadius: 6,
                         offset: const Offset(0, 10),
                       ),
                     ]

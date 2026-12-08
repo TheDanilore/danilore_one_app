@@ -1,7 +1,7 @@
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:danilore_one_app/features/orders/data/utils/order_pdf_generator.dart';
+import 'package:danilore_one_app/features/orders/data/utils/order_qr_helper.dart';
 import 'package:danilore_one_app/features/orders/domain/entities/order_entity.dart';
 import 'package:danilore_one_app/features/orders/domain/entities/order_item_entity.dart';
 import 'package:danilore_one_app/features/orders/presentation/widgets/admin/orders/receipt/receipt_dashed_divider.dart';
@@ -61,7 +61,7 @@ class ReceiptTicketPreview extends StatelessWidget {
           boxShadow: const [
             BoxShadow(
               color: Color(0x0C000000),
-              blurRadius: 16,
+              blurRadius: 6,
               offset: Offset(0, 4),
             ),
           ],
@@ -303,7 +303,7 @@ class ReceiptTicketPreview extends StatelessWidget {
                 width: 85,
                 child: BarcodeWidget(
                   barcode: Barcode.qrCode(),
-                  data: OrderPdfGenerator.buildQrData(order, taxId: taxId),
+                  data: buildOrderQrData(order, taxId: taxId),
                   drawText: false,
                   color: const Color(0xFF1E293B),
                 ),

@@ -120,7 +120,7 @@ class AgronomicGreetingBanner extends StatelessWidget {
                         isBirthday
                             ? const Color(0xFF9333EA).withValues(alpha: 0.28)
                             : const Color(0xFF1E3A8A).withValues(alpha: 0.18),
-                    blurRadius: 16,
+                    blurRadius: 6,
                     offset: const Offset(0, 5),
                   ),
                 ],

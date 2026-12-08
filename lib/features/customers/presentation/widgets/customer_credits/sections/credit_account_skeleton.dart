@@ -58,17 +58,27 @@ class CreditAccountSkeleton extends StatelessWidget {
     }
 
     if (isWide) {
-      return GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: 420,
-          mainAxisExtent: 220,
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 16,
-        ),
-        itemCount: 6,
-        itemBuilder: (_, _) => const _CreditCardSkeletonItem(),
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final cols = (constraints.maxWidth / 420).ceil().clamp(1, 3);
+          final gap = 16.0 * (cols - 1);
+          final cardWidth = ((constraints.maxWidth - gap) / cols).clamp(
+            220.0,
+            600.0,
+          );
+          return Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: List.generate(
+              6,
+              (_) => SizedBox(
+                width: cardWidth,
+                height: 220,
+                child: const _CreditCardSkeletonItem(),
+              ),
+            ),
+          );
+        },
       );
     }
 

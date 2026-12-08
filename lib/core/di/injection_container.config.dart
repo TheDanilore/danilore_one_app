@@ -106,8 +106,6 @@ import '../../features/catalog/domain/usecases/catalog_variant_ucs.dart'
     as _i929;
 import '../../features/catalog/domain/usecases/check_customer_purchase_usecase.dart'
     as _i987;
-import '../../features/catalog/domain/usecases/check_wishlist_state_usecase.dart'
-    as _i44;
 import '../../features/catalog/domain/usecases/create_ingredient_uc.dart'
     as _i498;
 import '../../features/catalog/domain/usecases/delete_product_uc.dart'
@@ -136,8 +134,6 @@ import '../../features/catalog/domain/usecases/get_product_stock_uc.dart'
 import '../../features/catalog/domain/usecases/get_products_uc.dart' as _i222;
 import '../../features/catalog/domain/usecases/save_product_usecase.dart'
     as _i1064;
-import '../../features/catalog/domain/usecases/toggle_wishlist_usecase.dart'
-    as _i839;
 import '../../features/catalog/presentation/bloc/admin_catalog/admin_catalog_cubit.dart'
     as _i613;
 import '../../features/catalog/presentation/bloc/attributes/attributes_cubit.dart'
@@ -171,20 +167,16 @@ import '../../features/customers/data/repositories_impl/customer_locations_repos
     as _i429;
 import '../../features/customers/data/repositories_impl/customers_repository_impl.dart'
     as _i365;
-import '../../features/customers/data/repositories_impl/wishlist_repository_impl.dart'
-    as _i243;
 import '../../features/customers/domain/repositories/customer_credits_repository.dart'
     as _i4;
 import '../../features/customers/domain/repositories/customer_locations_repository.dart'
     as _i557;
 import '../../features/customers/domain/repositories/customers_repository.dart'
     as _i876;
-import '../../features/customers/domain/repositories/wishlist_repository.dart'
-    as _i728;
 import '../../features/customers/domain/usecases/customer_credit_usecase.dart'
     as _i749;
 import '../../features/customers/domain/usecases/customer_location_usecase.dart'
-    as _i601;
+    as _i600;
 import '../../features/customers/domain/usecases/customer_usecase.dart'
     as _i1019;
 import '../../features/customers/domain/usecases/export_customers_pdf_usecase.dart'
@@ -193,7 +185,6 @@ import '../../features/customers/domain/usecases/get_customer_recent_orders_usec
     as _i690;
 import '../../features/customers/domain/usecases/get_customer_top_products_usecase.dart'
     as _i528;
-import '../../features/customers/domain/usecases/wishlist_ucs.dart' as _i600;
 import '../../features/customers/presentation/bloc/credit_movements/customer_credit_movements_cubit.dart'
     as _i761;
 import '../../features/customers/presentation/bloc/customer_credit/customer_credit_list_cubit.dart'
@@ -206,8 +197,6 @@ import '../../features/customers/presentation/bloc/customer_form/customer_form_c
     as _i2;
 import '../../features/customers/presentation/bloc/customer_locations/customer_locations_cubit.dart'
     as _i135;
-import '../../features/customers/presentation/bloc/customer_wishlist/customer_wishlist_cubit.dart'
-    as _i421;
 import '../../features/customers/presentation/bloc/customers/customers_cubit.dart'
     as _i70;
 import '../../features/customers/presentation/bloc/customers/customers_stats_cubit.dart'
@@ -650,9 +639,6 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i698.SupplierCreditsRemoteDataSourceImpl(gh<_i454.SupabaseClient>()),
     );
-    gh.lazySingleton<_i728.WishlistRepository>(
-      () => _i243.WishlistRepositoryImpl(gh<_i454.SupabaseClient>()),
-    );
     gh.lazySingleton<_i1018.CategoriesRepository>(
       () => _i208.CategoriesRepositoryImpl(gh<_i454.SupabaseClient>()),
     );
@@ -705,12 +691,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i322.CartRepository>(() => _i250.CartRepositoryImpl());
     gh.lazySingleton<_i760.CheckoutRepository>(
       () => _i161.CheckoutRepositoryImpl(),
-    );
-    gh.lazySingleton<_i600.GetWishlistUseCase>(
-      () => _i600.GetWishlistUseCase(gh<_i728.WishlistRepository>()),
-    );
-    gh.lazySingleton<_i600.RemoveFromWishlistUseCase>(
-      () => _i600.RemoveFromWishlistUseCase(gh<_i728.WishlistRepository>()),
     );
     gh.lazySingleton<_i1024.RolesRepository>(
       () => _i337.RolesRepositoryImpl(
@@ -897,9 +877,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i929.HasVariantSalesUC>(
       () => _i929.HasVariantSalesUC(gh<_i570.ProductsRepository>()),
     );
-    gh.lazySingleton<_i44.CheckWishlistStateUseCase>(
-      () => _i44.CheckWishlistStateUseCase(gh<_i570.ProductsRepository>()),
-    );
     gh.lazySingleton<_i712.GetAdminFinancialDataUseCase>(
       () => _i712.GetAdminFinancialDataUseCase(gh<_i570.ProductsRepository>()),
     );
@@ -923,9 +900,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i1064.SaveProductUseCase>(
       () => _i1064.SaveProductUseCase(gh<_i570.ProductsRepository>()),
-    );
-    gh.lazySingleton<_i839.ToggleWishlistUseCase>(
-      () => _i839.ToggleWishlistUseCase(gh<_i570.ProductsRepository>()),
     );
     gh.lazySingleton<_i943.SuppliersRepository>(
       () => _i718.SuppliersRepositoryImpl(
@@ -1200,28 +1174,28 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i392.GetKardexMovementsUseCase>(
       () => _i392.GetKardexMovementsUseCase(gh<_i269.KardexRepository>()),
     );
-    gh.lazySingleton<_i601.GetCustomerLocationsUseCase>(
-      () => _i601.GetCustomerLocationsUseCase(
+    gh.lazySingleton<_i600.GetCustomerLocationsUseCase>(
+      () => _i600.GetCustomerLocationsUseCase(
         gh<_i557.CustomerLocationsRepository>(),
       ),
     );
-    gh.lazySingleton<_i601.AddCustomerLocationUseCase>(
-      () => _i601.AddCustomerLocationUseCase(
+    gh.lazySingleton<_i600.AddCustomerLocationUseCase>(
+      () => _i600.AddCustomerLocationUseCase(
         gh<_i557.CustomerLocationsRepository>(),
       ),
     );
-    gh.lazySingleton<_i601.UpdateCustomerLocationUseCase>(
-      () => _i601.UpdateCustomerLocationUseCase(
+    gh.lazySingleton<_i600.UpdateCustomerLocationUseCase>(
+      () => _i600.UpdateCustomerLocationUseCase(
         gh<_i557.CustomerLocationsRepository>(),
       ),
     );
-    gh.lazySingleton<_i601.DeleteCustomerLocationUseCase>(
-      () => _i601.DeleteCustomerLocationUseCase(
+    gh.lazySingleton<_i600.DeleteCustomerLocationUseCase>(
+      () => _i600.DeleteCustomerLocationUseCase(
         gh<_i557.CustomerLocationsRepository>(),
       ),
     );
-    gh.lazySingleton<_i601.SetDefaultCustomerLocationUseCase>(
-      () => _i601.SetDefaultCustomerLocationUseCase(
+    gh.lazySingleton<_i600.SetDefaultCustomerLocationUseCase>(
+      () => _i600.SetDefaultCustomerLocationUseCase(
         gh<_i557.CustomerLocationsRepository>(),
       ),
     );
@@ -1317,6 +1291,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i251.CustomerCreditsRemoteDataSource>(),
         gh<_i277.CustomerCreditsLruCache>(),
         gh<_i300.CustomersLruCache>(),
+      ),
+    );
+    gh.factory<_i1039.ProductDetailCubit>(
+      () => _i1039.ProductDetailCubit(
+        getProductById: gh<_i309.GetProductByIdUseCase>(),
+        getExtraData: gh<_i338.GetProductExtraDataUseCase>(),
+        getAdminData: gh<_i712.GetAdminFinancialDataUseCase>(),
+        getProfileId: gh<_i927.GetCurrentProfileIdUseCase>(),
+        exportProductPdf: gh<_i967.ExportProductPdfUseCase>(),
+        checkPurchase: gh<_i987.CheckCustomerPurchaseUseCase>(),
+        addReview: gh<_i290.AddProductReviewUseCase>(),
       ),
     );
     gh.lazySingleton<_i749.GetCreditAccountsUseCase>(
@@ -1626,19 +1611,6 @@ extension GetItInjectableX on _i174.GetIt {
         sendWhatsAppOrderUc: gh<_i895.SendWhatsAppOrderUc>(),
       ),
     );
-    gh.factory<_i1039.ProductDetailCubit>(
-      () => _i1039.ProductDetailCubit(
-        getProductById: gh<_i309.GetProductByIdUseCase>(),
-        getExtraData: gh<_i338.GetProductExtraDataUseCase>(),
-        getAdminData: gh<_i712.GetAdminFinancialDataUseCase>(),
-        checkWishlist: gh<_i44.CheckWishlistStateUseCase>(),
-        toggleWishlist: gh<_i839.ToggleWishlistUseCase>(),
-        getProfileId: gh<_i927.GetCurrentProfileIdUseCase>(),
-        exportProductPdf: gh<_i967.ExportProductPdfUseCase>(),
-        checkPurchase: gh<_i987.CheckCustomerPurchaseUseCase>(),
-        addReview: gh<_i290.AddProductReviewUseCase>(),
-      ),
-    );
     gh.factory<_i792.CustomerCreditsCubit>(
       () => _i792.CustomerCreditsCubit(
         gh<_i749.GetCreditAccountByCustomerUseCase>(),
@@ -1649,11 +1621,11 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i135.CustomerLocationsCubit>(
       () => _i135.CustomerLocationsCubit(
-        gh<_i601.GetCustomerLocationsUseCase>(),
-        gh<_i601.AddCustomerLocationUseCase>(),
-        gh<_i601.UpdateCustomerLocationUseCase>(),
-        gh<_i601.DeleteCustomerLocationUseCase>(),
-        gh<_i601.SetDefaultCustomerLocationUseCase>(),
+        gh<_i600.GetCustomerLocationsUseCase>(),
+        gh<_i600.AddCustomerLocationUseCase>(),
+        gh<_i600.UpdateCustomerLocationUseCase>(),
+        gh<_i600.DeleteCustomerLocationUseCase>(),
+        gh<_i600.SetDefaultCustomerLocationUseCase>(),
       ),
     );
     gh.lazySingleton<_i971.PurchaseOrdersCubit>(
@@ -2004,13 +1976,6 @@ extension GetItInjectableX on _i174.GetIt {
         createBrandUseCase: gh<_i1038.CreateBrandUseCase>(),
         updateBrandUC: gh<_i1038.UpdateBrandUC>(),
         deleteBrandUC: gh<_i1038.DeleteBrandUC>(),
-      ),
-    );
-    gh.factory<_i421.CustomerWishlistCubit>(
-      () => _i421.CustomerWishlistCubit(
-        gh<_i927.GetCurrentProfileIdUseCase>(),
-        gh<_i600.GetWishlistUseCase>(),
-        gh<_i600.RemoveFromWishlistUseCase>(),
       ),
     );
     gh.lazySingleton<_i1009.CategoriesCubit>(

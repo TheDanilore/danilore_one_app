@@ -352,7 +352,7 @@ class OcrScanHud extends StatelessWidget {
                             color: const Color(
                               0xFFF59E0B,
                             ).withValues(alpha: 0.45),
-                            blurRadius: 14,
+                            blurRadius: 6,
                             spreadRadius: 1,
                           ),
                         ],

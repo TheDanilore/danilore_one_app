@@ -77,90 +77,93 @@ class LoginMobileSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final sheetBody = Stack(
       children: [
-        AnimatedBuilder(
-          animation: contentOutAnim,
-          builder: (context, child) {
-            final t = contentOutAnim.value;
-            return IgnorePointer(
-              ignoring: t > 0,
-              child: Opacity(
-                opacity: 1.0 - t,
+        FadeTransition(
+          opacity: ReverseAnimation(contentOutAnim),
+          child: AnimatedBuilder(
+            animation: contentOutAnim,
+            builder: (context, child) {
+              final t = contentOutAnim.value;
+              return IgnorePointer(
+                ignoring: t > 0,
                 child: Transform.scale(scale: 1.0 - 0.03 * t, child: child),
-              ),
-            );
-          },
-          child: SafeArea(
-            top: false,
-            child: Column(
-              children: [
-                Center(
-                  child: Container(
-                    margin: const EdgeInsets.only(top: 12, bottom: 8),
-                    width: 44,
-                    height: 4.5,
-                    decoration: BoxDecoration(
-                      color:
-                          isDark
-                              ? Colors.white.withValues(alpha: 0.22)
-                              : const Color(0xFFCBD5E1),
-                      borderRadius: BorderRadius.circular(3),
+              );
+            },
+            child: SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.only(top: 12, bottom: 8),
+                      width: 44,
+                      height: 4.5,
+                      decoration: BoxDecoration(
+                        color:
+                            isDark
+                                ? Colors.white.withValues(alpha: 0.22)
+                                : const Color(0xFFCBD5E1),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 26,
-                      vertical: 8,
-                    ),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 440),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _reveal(
-                              0,
-                              LoginHeaderSection(
-                                isLoginMode: state.isLoginMode,
-                                showLogo: true,
-                                logoSize: 56,
+                  Expanded(
+                    child: SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 26,
+                        vertical: 8,
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 440),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _reveal(
+                                0,
+                                LoginHeaderSection(
+                                  isLoginMode: state.isLoginMode,
+                                  showLogo: true,
+                                  logoSize: 56,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 22),
-                            _reveal(
-                              1,
-                              LoginFormCard(
-                                formKey: formKey,
-                                nameController: nameController,
-                                emailController: emailController,
-                                passwordController: passwordController,
-                                isLoginMode: state.isLoginMode,
-                                isLoading: state.viewState == ViewState.loading,
-                                isSuccess: state.viewState == ViewState.success,
-                                isFlat: true,
-                                onAuthenticate: onAuthenticate,
+                              const SizedBox(height: 22),
+                              _reveal(
+                                1,
+                                LoginFormCard(
+                                  formKey: formKey,
+                                  nameController: nameController,
+                                  emailController: emailController,
+                                  passwordController: passwordController,
+                                  isLoginMode: state.isLoginMode,
+                                  isLoading:
+                                      state.viewState == ViewState.loading,
+                                  isSuccess:
+                                      state.viewState == ViewState.success,
+                                  isFlat: true,
+                                  onAuthenticate: onAuthenticate,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 18),
-                            _reveal(
-                              2,
-                              LoginToggleMode(
-                                isLoginMode: state.isLoginMode,
-                                isLoading: state.viewState == ViewState.loading,
-                                onToggle: onToggleMode,
+                              const SizedBox(height: 18),
+                              _reveal(
+                                2,
+                                LoginToggleMode(
+                                  isLoginMode: state.isLoginMode,
+                                  isLoading:
+                                      state.viewState == ViewState.loading,
+                                  onToggle: onToggleMode,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 36),
-                          ],
+                              const SizedBox(height: 36),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -210,12 +213,12 @@ class LoginMobileSheet extends StatelessWidget {
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.35 * glow),
-                        blurRadius: 32,
+                        blurRadius: 6,
                         offset: const Offset(0, -10),
                       ),
                       BoxShadow(
                         color: _kCyan.withValues(alpha: 0.12 * glow),
-                        blurRadius: 36,
+                        blurRadius: 6,
                         offset: const Offset(0, -6),
                       ),
                     ],
@@ -260,7 +263,7 @@ class LoginMobileSheet extends StatelessWidget {
                         color: const Color(
                           0xFF0F172A,
                         ).withValues(alpha: shadowAlpha),
-                        blurRadius: 32,
+                        blurRadius: 6,
                         offset: const Offset(0, -10),
                       ),
                     ],

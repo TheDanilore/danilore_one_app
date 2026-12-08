@@ -43,7 +43,9 @@ class PaymentWarehouseAccountCard extends StatelessWidget {
   bool _resolveShowBalances(BuildContext context) {
     if (showBalances != null) return showBalances!;
     try {
-      final AuthUserEntity? user = context.watch<AuthCubit>().state.currentUser;
+      final AuthUserEntity? user = context.select(
+        (AuthCubit c) => c.state.currentUser,
+      );
       if (user == null) return true;
       return user.hasAnyPermission([
         AppPermissions.reportsFinancial,

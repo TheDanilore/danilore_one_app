@@ -69,12 +69,12 @@ class ScannerSplitLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = MediaQuery.of(context).size.width >= 700;
-    final isKeyboardOpen = MediaQuery.of(context).viewInsets.bottom > 80;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 700;
+    final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 80;
     final defaultCameraHeight =
         isDesktop
             ? 310.0
-            : (MediaQuery.of(context).size.height *
+            : (MediaQuery.sizeOf(context).height *
                 (scannerMode == PosScannerMode.ocrLabel ? 0.42 : 0.36));
     final cameraHeight = isKeyboardOpen ? 0.0 : defaultCameraHeight;
 
@@ -143,8 +143,8 @@ class ScannerSplitLayout extends StatelessWidget {
                             // Barra superior flotante de controles
                             Positioned(
                               top:
-                                  MediaQuery.of(context).padding.top > 0
-                                      ? MediaQuery.of(context).padding.top + 6
+                                  MediaQuery.paddingOf(context).top > 0
+                                      ? MediaQuery.paddingOf(context).top + 6
                                       : 10,
                               left: 12,
                               right: 12,

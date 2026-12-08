@@ -110,9 +110,8 @@ class _RegisterPaymentModalViewState extends State<_RegisterPaymentModalView> {
     return BlocBuilder<RegisterPaymentCubit, RegisterPaymentState>(
       builder: (context, state) {
         final cubit = context.read<RegisterPaymentCubit>();
-        final mediaQuery = MediaQuery.of(context);
         final isMobile = !AdaptiveModalSheet.isDialogMode(context);
-        final bottomInset = mediaQuery.viewInsets.bottom;
+        final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
         final debt = widget.account.currentDebt;
         final hasDebt = debt > 0;
         final bool cajaSinTurno =

@@ -5,8 +5,6 @@ import 'package:danilore_one_app/features/catalog/domain/entities/product_entity
 import 'package:danilore_one_app/features/catalog/domain/usecases/get_product_by_id_usecase.dart';
 import 'package:danilore_one_app/features/catalog/domain/usecases/get_product_extra_data_usecase.dart';
 import 'package:danilore_one_app/features/catalog/domain/usecases/get_admin_financial_data_usecase.dart';
-import 'package:danilore_one_app/features/catalog/domain/usecases/check_wishlist_state_usecase.dart';
-import 'package:danilore_one_app/features/catalog/domain/usecases/toggle_wishlist_usecase.dart';
 import 'package:danilore_one_app/features/catalog/domain/usecases/get_current_profile_id_usecase.dart';
 import 'package:danilore_one_app/features/catalog/domain/usecases/export_product_pdf_usecase.dart';
 import 'package:danilore_one_app/features/catalog/domain/usecases/check_customer_purchase_usecase.dart';
@@ -44,8 +42,6 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     required GetProductByIdUseCase getProductById,
     required GetProductExtraDataUseCase getExtraData,
     required GetAdminFinancialDataUseCase getAdminData,
-    CheckWishlistStateUseCase? checkWishlist,
-    ToggleWishlistUseCase? toggleWishlist,
     GetCurrentProfileIdUseCase? getProfileId,
     required ExportProductPdfUseCase exportProductPdf,
     CheckCustomerPurchaseUseCase? checkPurchase,

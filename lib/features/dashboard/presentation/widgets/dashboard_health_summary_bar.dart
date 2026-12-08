@@ -87,7 +87,7 @@ class DashboardHealthSummaryBar extends StatelessWidget {
                 : [
                   BoxShadow(
                     color: const Color(0xFFF59E0B).withValues(alpha: 0.08),
-                    blurRadius: 16,
+                    blurRadius: 6,
                     offset: const Offset(0, 4),
                   ),
                 ],

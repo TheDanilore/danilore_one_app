@@ -101,7 +101,7 @@ class AccountFormPreviewCard extends StatelessWidget {
                     : [
                       BoxShadow(
                         color: accent.withValues(alpha: 0.08),
-                        blurRadius: 14,
+                        blurRadius: 6,
                         offset: const Offset(0, 4),
                       ),
                     ],

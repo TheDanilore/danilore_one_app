@@ -22,7 +22,7 @@ class PosProcessingOverlay extends StatelessWidget {
               boxShadow: const [
                 BoxShadow(
                   color: Colors.black26,
-                  blurRadius: 20,
+                  blurRadius: 6,
                   offset: Offset(0, 4),
                 ),
               ],

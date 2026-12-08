@@ -142,7 +142,7 @@ class _AttributeFormSheetState extends State<AttributeFormSheet> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.attribute != null;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final themeColor = _getColorForName(_previewName);
     final themeIcon = _getIconForName(_previewName);
 

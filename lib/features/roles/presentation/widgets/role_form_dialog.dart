@@ -68,7 +68,7 @@ class _RoleFormDialogState extends State<RoleFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = MediaQuery.of(context).size.width >= 600;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 600;
     final isSystemRole = _isEditing && widget.existingRole!.isSystemRole;
 
     return Dialog(

@@ -28,7 +28,7 @@ class AttributeCard extends StatefulWidget {
 }
 
 class _AttributeCardState extends State<AttributeCard> {
-  bool _isHovered = false;
+  final ValueNotifier<bool> _hoverNotifier = ValueNotifier<bool>(false);
   bool _isExpanded = false;
 
   // Inline value creator state
@@ -39,6 +39,7 @@ class _AttributeCardState extends State<AttributeCard> {
 
   @override
   void dispose() {
+    _hoverNotifier.dispose();
     _inlineCtrl.dispose();
     _inlineFocusNode.dispose();
     super.dispose();
@@ -125,40 +126,46 @@ class _AttributeCardState extends State<AttributeCard> {
     final visibleValues =
         (hasManyValues && !_isExpanded) ? values.take(8).toList() : values;
 
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color:
-                _isHovered
-                    ? AppColors.primary.withValues(alpha: 0.35)
-                    : AppColors.border,
-            width: 1,
-          ),
-          boxShadow: [
-            if (_isHovered)
-              BoxShadow(
-                color: themeColor.withValues(alpha: 0.08),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              )
-            else
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
+    return RepaintBoundary(
+      child: MouseRegion(
+        onEnter: (_) => _hoverNotifier.value = true,
+        onExit: (_) => _hoverNotifier.value = false,
+        child: ValueListenableBuilder<bool>(
+          valueListenable: _hoverNotifier,
+          builder: (context, isHovered, child) {
+            return Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color:
+                      isHovered
+                          ? AppColors.primary.withValues(alpha: 0.35)
+                          : AppColors.border,
+                  width: 1,
+                ),
+                boxShadow: [
+                  if (isHovered)
+                    BoxShadow(
+                      color: themeColor.withValues(alpha: 0.08),
+                      blurRadius: 6,
+                      offset: const Offset(0, 4),
+                    )
+                  else
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                ],
               ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+              child: child,
+            );
+          },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             // Header del Card
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -427,11 +434,12 @@ class _AttributeCardState extends State<AttributeCard> {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
-class _CardActionIcon extends StatefulWidget {
+class _CardActionIcon extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final Color hoverColor;
@@ -445,37 +453,19 @@ class _CardActionIcon extends StatefulWidget {
   });
 
   @override
-  State<_CardActionIcon> createState() => _CardActionIconState();
-}
-
-class _CardActionIconState extends State<_CardActionIcon> {
-  bool _isHovered = false;
-
-  @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: Tooltip(
-        message: widget.tooltip,
-        child: InkWell(
-          onTap: widget.onPressed,
-          borderRadius: BorderRadius.circular(8),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              color:
-                  _isHovered
-                      ? widget.hoverColor.withValues(alpha: 0.1)
-                      : Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              widget.icon,
-              size: 18,
-              color: _isHovered ? widget.hoverColor : AppColors.textSecondary,
-            ),
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onPressed,
+        hoverColor: hoverColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.all(7),
+          child: Icon(
+            icon,
+            size: 18,
+            color: AppColors.textSecondary,
           ),
         ),
       ),

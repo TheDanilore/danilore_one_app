@@ -164,7 +164,7 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.category != null;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final themeColor = _getCategoryColor(_previewName);
     final themeIcon = _getCategoryIcon(_previewName);
 

@@ -192,7 +192,7 @@ class _RolesManagementViewState extends State<RolesManagementView> {
           return const Center(child: CircularProgressIndicator());
         }
 
-        final isDesktop = MediaQuery.of(context).size.width >= 768;
+        final isDesktop = MediaQuery.sizeOf(context).width >= 768;
         final totalPerms = state.allPermissions.length;
         final totalUsersAssigned = state.roles.fold<int>(
           0,
@@ -394,20 +394,24 @@ class _RolesManagementViewState extends State<RolesManagementView> {
                     ),
                   )
                 else
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: filteredRoles.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 14),
-                    itemBuilder: (context, index) {
-                      final role = filteredRoles[index];
-                      return _buildRoleCard(
-                        context,
-                        role,
-                        state,
-                        isDesktop: isDesktop,
-                      );
-                    },
+                  Column(
+                    children: [
+                      for (
+                        int index = 0;
+                        index < filteredRoles.length;
+                        index++
+                      ) ...[
+                        if (index > 0) const SizedBox(height: 14),
+                        RepaintBoundary(
+                          child: _buildRoleCard(
+                            context,
+                            filteredRoles[index],
+                            state,
+                            isDesktop: isDesktop,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
               ],
             ),

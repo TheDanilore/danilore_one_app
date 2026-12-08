@@ -122,7 +122,7 @@ class _DesktopLedgerRowState extends State<DesktopLedgerRow> {
     final muted = AppColors.txtMuted(context);
     final position = RelativeRect.fromRect(
       details.globalPosition & const Size(40, 40),
-      Offset.zero & MediaQuery.of(context).size,
+      Offset.zero & MediaQuery.sizeOf(context),
     );
 
     showMenu<String>(

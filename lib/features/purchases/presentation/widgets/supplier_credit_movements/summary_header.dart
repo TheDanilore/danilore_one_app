@@ -75,7 +75,7 @@ class SupplierCreditMovementsSummaryHeader extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.14),
-            blurRadius: 16,
+            blurRadius: 6,
             offset: const Offset(0, 6),
           ),
         ],

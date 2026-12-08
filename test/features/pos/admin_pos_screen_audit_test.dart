@@ -9,6 +9,7 @@ import 'package:danilore_one_app/features/cart/domain/entities/cart_item_entity.
 import 'package:danilore_one_app/features/cart/presentation/bloc/cart_state.dart';
 import 'package:danilore_one_app/features/catalog/data/cache/catalog_lru_cache.dart';
 import 'package:danilore_one_app/features/catalog/domain/entities/brand_entity.dart';
+import 'package:danilore_one_app/features/catalog/domain/entities/catalog_metrics_summary.dart';
 import 'package:danilore_one_app/features/catalog/domain/entities/category_entity.dart';
 import 'package:danilore_one_app/features/catalog/domain/entities/product_entity.dart';
 import 'package:danilore_one_app/features/catalog/domain/entities/product_variant_entity.dart';
@@ -76,6 +77,68 @@ class _FakeGetProductsUC implements GetProductsUC {
     callCount++;
     return const Right((products: <ProductEntity>[], totalCount: 0));
   }
+
+  @override
+  ({List<ProductEntity> products, int totalCount})? getCached({
+    String? searchQuery,
+    String? categoryId,
+    String? brandId,
+    bool? isActive,
+    bool searchByIngredient = false,
+    bool forCustomer = false,
+    int limit = 15,
+    int offset = 0,
+    CatalogStockFilter? stockFilter,
+    CatalogSortOption? sortOption,
+  }) => CatalogLruCache.instance.getPage(
+    CatalogLruCache.buildKey(
+      searchQuery: searchQuery,
+      categoryId: categoryId,
+      brandId: brandId,
+      isActive: isActive,
+      searchByIngredient: searchByIngredient,
+      forCustomer: forCustomer,
+      limit: limit,
+      offset: offset,
+      sortOption: sortOption,
+      stockFilter: stockFilter,
+    ),
+  );
+
+  @override
+  ({List<ProductEntity> products, int totalCount})? getAnyCached() =>
+      CatalogLruCache.instance.getAnyPage();
+
+  @override
+  CatalogMetricsSummary? getCachedMetrics({
+    String? searchQuery,
+    String? categoryId,
+    String? brandId,
+    bool? isActive,
+    bool searchByIngredient = false,
+    bool forCustomer = false,
+    int limit = 15,
+    int offset = 0,
+    CatalogStockFilter? stockFilter,
+    CatalogSortOption? sortOption,
+  }) => CatalogLruCache.instance.getMetrics(
+    CatalogLruCache.buildKey(
+      searchQuery: searchQuery,
+      categoryId: categoryId,
+      brandId: brandId,
+      isActive: isActive,
+      searchByIngredient: searchByIngredient,
+      forCustomer: forCustomer,
+      limit: limit,
+      offset: offset,
+      sortOption: sortOption,
+      stockFilter: stockFilter,
+    ),
+  );
+
+  @override
+  CatalogMetricsSummary? getAnyCachedMetrics() =>
+      CatalogLruCache.instance.getAnyMetrics();
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

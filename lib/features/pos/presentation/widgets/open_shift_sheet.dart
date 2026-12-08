@@ -16,7 +16,7 @@ class OpenShiftSheet {
     bool showAccountBalance = true,
   }) {
     final cashShiftsCubit = context.read<CashShiftsCubit>();
-    final isDesktop = MediaQuery.of(context).size.width >= 800;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 800;
     final content = _OpenShiftContent(
       accounts: accounts,
       canAdjustBalance: canAdjustBalance,

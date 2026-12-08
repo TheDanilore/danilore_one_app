@@ -150,7 +150,7 @@ class _AllCashShiftsBodyState extends State<_AllCashShiftsBody> {
             }
             : null;
 
-    final isDesktop = MediaQuery.of(context).size.width >= 720;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 720;
     if (isDesktop) {
       showDialog(
         context: context,
@@ -175,7 +175,7 @@ class _AllCashShiftsBodyState extends State<_AllCashShiftsBody> {
 
     final shiftContent = BlocBuilder<CashShiftsCubit, CashShiftsState>(
       builder: (context, state) {
-        final isDesktop = MediaQuery.of(context).size.width >= 900;
+        final isDesktop = MediaQuery.sizeOf(context).width >= 900;
 
         return Column(
           children: [
@@ -354,7 +354,7 @@ bool _canCloseShiftForContext(BuildContext context, CashShiftEntity shift) {
   if (!shift.isOpen) return false;
   AuthUserEntity? user;
   try {
-    user = context.watch<AuthCubit>().state.currentUser;
+    user = context.select((AuthCubit c) => c.state.currentUser);
   } catch (_) {
     return true;
   }
@@ -388,7 +388,7 @@ class _DesktopTable extends StatelessWidget {
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.02),
-              blurRadius: 16,
+              blurRadius: 6,
               offset: const Offset(0, 4),
             ),
           ],
@@ -492,24 +492,26 @@ class _MobileCardList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+    return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      itemCount: state.shifts.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final shift = state.shifts[index];
-        return ShiftMobileCard(
-          key: ValueKey(shift.id),
-          shift: shift,
-          onTap: () => onDetail(shift),
-          onClose:
-              _canCloseShiftForContext(context, shift)
-                  ? () => onClose(shift)
-                  : null,
-        );
-      },
+      child: Column(
+        children: [
+          for (int index = 0; index < state.shifts.length; index++) ...[
+            if (index > 0) const SizedBox(height: 12),
+            RepaintBoundary(
+              child: ShiftMobileCard(
+                key: ValueKey(state.shifts[index].id),
+                shift: state.shifts[index],
+                onTap: () => onDetail(state.shifts[index]),
+                onClose:
+                    _canCloseShiftForContext(context, state.shifts[index])
+                        ? () => onClose(state.shifts[index])
+                        : null,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

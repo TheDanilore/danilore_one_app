@@ -8,8 +8,8 @@ import 'package:danilore_one_app/features/financial/domain/utils/financial_curre
 /// Tarjeta individual de Cuenta Financiera con diseño limpio (Apple HIG / Linear):
 /// - Jerarquía de 2 filas (máximo 1 píldora de moneda + metadatos limpios con `·`).
 /// - Cero colores quemados (100% tokens adaptativos [AppColors]).
-/// - Transición implícita fluida (140ms, `Curves.easeOutCubic`) y target táctil 44pt en móvil.
-class AccountCard extends StatefulWidget {
+/// - Hover nativo con [InkWell] sin `AnimatedContainer` ni `setState` por fila.
+class AccountCard extends StatelessWidget {
   final FinancialAccountEntity account;
   final bool isSelected;
   final bool canManage;
@@ -24,13 +24,6 @@ class AccountCard extends StatefulWidget {
     required this.onTap,
     required this.onEdit,
   });
-
-  @override
-  State<AccountCard> createState() => _AccountCardState();
-}
-
-class _AccountCardState extends State<AccountCard> {
-  bool _isHovered = false;
 
   String _buildSubtitle(FinancialAccountEntity account, String normalizedType) {
     final typeLabel = switch (normalizedType.toUpperCase()) {
@@ -48,8 +41,6 @@ class _AccountCardState extends State<AccountCard> {
 
   @override
   Widget build(BuildContext context) {
-    final account = widget.account;
-    final isSelected = widget.isSelected;
     final isMobile = MediaQuery.sizeOf(context).width < 720;
     final titleColor = AppColors.txtPrimary(context);
     final secondaryColor = AppColors.txtSecondary(context);
@@ -59,18 +50,12 @@ class _AccountCardState extends State<AccountCard> {
     final bgColor =
         isSelected
             ? AppColors.tealBg(context)
-            : (_isHovered
-                ? AppColors.surfHover(context)
-                : (account.isActive
-                    ? AppColors.surf(context)
-                    : AppColors.surfSubtle(context)));
+            : (account.isActive
+                ? AppColors.surf(context)
+                : AppColors.surfSubtle(context));
 
     final borderColor =
-        isSelected
-            ? AppColors.tealBorder(context)
-            : (_isHovered
-                ? AppColors.brdSubtle(context)
-                : AppColors.brd(context));
+        isSelected ? AppColors.tealBorder(context) : AppColors.brd(context);
 
     final currencyCode = account.currencyCode.toUpperCase();
     final isUsd = currencyCode == 'USD';
@@ -80,31 +65,24 @@ class _AccountCardState extends State<AccountCard> {
     final subtitle = _buildSubtitle(account, normalizedType);
 
     return RepaintBoundary(
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _isHovered = true),
-        onExit: (_) => setState(() => _isHovered = false),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          curve: Curves.easeOutCubic,
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: borderColor,
-              width: isSelected ? 1.5 : 1.0,
-            ),
+      child: Material(
+        color: bgColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: borderColor,
+            width: isSelected ? 1.5 : 1.0,
           ),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
-            child: InkWell(
-              onTap: () {
-                AppFeedbackService.selectionClick();
-                widget.onTap();
-              },
-              borderRadius: BorderRadius.circular(14),
-              child: Stack(
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            AppFeedbackService.selectionClick();
+            onTap();
+          },
+          hoverColor: AppColors.surfHover(context),
+          borderRadius: BorderRadius.circular(14),
+          child: Stack(
                 children: [
                   if (isSelected)
                     Positioned(
@@ -273,7 +251,7 @@ class _AccountCardState extends State<AccountCard> {
                                 ],
                               ],
                             ),
-                            if (widget.canManage) ...[
+                            if (canManage) ...[
                               const SizedBox(width: 6),
                               Tooltip(
                                 message: 'Editar cuenta',
@@ -284,7 +262,7 @@ class _AccountCardState extends State<AccountCard> {
                                     child: InkWell(
                                       onTap: () {
                                         AppFeedbackService.selectionClick();
-                                        widget.onEdit();
+                                        onEdit();
                                       },
                                       borderRadius: BorderRadius.circular(10),
                                       child: ConstrainedBox(
@@ -292,15 +270,11 @@ class _AccountCardState extends State<AccountCard> {
                                           minWidth: isMobile ? 44 : 30,
                                           minHeight: isMobile ? 44 : 30,
                                         ),
-                                        child: AnimatedContainer(
-                                          duration: const Duration(
-                                            milliseconds: 140,
-                                          ),
-                                          curve: Curves.easeOutCubic,
+                                        child: Container(
                                           alignment: Alignment.center,
                                           decoration: BoxDecoration(
                                             color:
-                                                (_isHovered || isSelected)
+                                                isSelected
                                                     ? AppColors.surfElevated(
                                                       context,
                                                     )
@@ -310,7 +284,7 @@ class _AccountCardState extends State<AccountCard> {
                                             ),
                                             border: Border.all(
                                               color:
-                                                  (_isHovered || isSelected)
+                                                  isSelected
                                                       ? AppColors.brdSubtle(
                                                         context,
                                                       )
@@ -323,7 +297,7 @@ class _AccountCardState extends State<AccountCard> {
                                             Icons.edit_outlined,
                                             size: 14,
                                             color:
-                                                (_isHovered || isSelected)
+                                                isSelected
                                                     ? titleColor
                                                     : secondaryColor,
                                           ),
@@ -343,8 +317,6 @@ class _AccountCardState extends State<AccountCard> {
               ),
             ),
           ),
-        ),
-      ),
-    );
+        );
   }
 }

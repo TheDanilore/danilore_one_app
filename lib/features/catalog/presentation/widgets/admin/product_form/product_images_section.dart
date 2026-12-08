@@ -57,7 +57,7 @@ class _ProductImagesSectionState extends State<ProductImagesSection> {
                   ? [
                     BoxShadow(
                       color: AppColors.primary.withValues(alpha: 0.16),
-                      blurRadius: 18,
+                      blurRadius: 6,
                       spreadRadius: 2,
                     ),
                   ]

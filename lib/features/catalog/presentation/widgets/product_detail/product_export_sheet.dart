@@ -6,7 +6,8 @@ import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/adaptive_detail_sheet.dart';
 import 'package:danilore_one_app/core/widgets/app_snackbar.dart';
 import 'package:danilore_one_app/features/app_config/presentation/bloc/app_config_cubit.dart';
-import 'package:danilore_one_app/features/catalog/data/utils/product_pdf_generator.dart';
+import 'package:danilore_one_app/features/catalog/data/utils/product_pdf_generator.dart'
+    deferred as pdf;
 import 'package:danilore_one_app/features/catalog/domain/entities/product_entity.dart';
 import 'package:danilore_one_app/features/catalog/domain/entities/product_variant_entity.dart';
 
@@ -105,7 +106,8 @@ class _ProductExportSheetState extends State<ProductExportSheet> {
     });
 
     try {
-      await ProductPdfGenerator.printProduct(
+      await pdf.loadLibrary();
+      await pdf.ProductPdfGenerator.printProduct(
         widget.product,
         variants: widget.variants,
         stockByVariant: widget.stockByVariant,
@@ -191,7 +193,8 @@ class _ProductExportSheetState extends State<ProductExportSheet> {
     });
 
     try {
-      await ProductPdfGenerator.saveProduct(
+      await pdf.loadLibrary();
+      await pdf.ProductPdfGenerator.saveProduct(
         widget.product,
         variants: widget.variants,
         stockByVariant: widget.stockByVariant,

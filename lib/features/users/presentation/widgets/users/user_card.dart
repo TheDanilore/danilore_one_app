@@ -48,8 +48,9 @@ class _UserCardState extends State<UserCard> {
 
   @override
   Widget build(BuildContext context) {
-    final isLoyaltyEnabled =
-        context.watch<AppConfigCubit>().loyaltyGlobalEnabled;
+    final isLoyaltyEnabled = context.select(
+      (AppConfigCubit c) => c.loyaltyGlobalEnabled,
+    );
     final String fullName = widget.user.fullName;
     final String? email = widget.user.email;
     final String? phone = widget.user.phone;

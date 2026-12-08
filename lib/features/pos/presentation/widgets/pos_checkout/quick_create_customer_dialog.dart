@@ -15,7 +15,7 @@ class QuickCreateCustomerDialog extends StatefulWidget {
     BuildContext context, {
     String? initialQuery,
   }) {
-    final isMobile = MediaQuery.of(context).size.width < 600;
+    final isMobile = MediaQuery.sizeOf(context).width < 600;
 
     if (isMobile) {
       return showModalBottomSheet<CustomerEntity>(
@@ -26,7 +26,7 @@ class QuickCreateCustomerDialog extends StatefulWidget {
         builder:
             (ctx) => Padding(
               padding: EdgeInsets.only(
-                bottom: MediaQuery.of(ctx).viewInsets.bottom,
+                bottom: MediaQuery.viewInsetsOf(ctx).bottom,
               ),
               child: Container(
                 decoration: BoxDecoration(
@@ -158,7 +158,7 @@ class _QuickCreateCustomerDialogState extends State<QuickCreateCustomerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 600;
+    final isMobile = MediaQuery.sizeOf(context).width < 600;
     final titleColor = AppColors.txtPrimary(context);
     final mutedColor = AppColors.txtSecondary(context);
     final chipFill = AppColors.chipBg(context);

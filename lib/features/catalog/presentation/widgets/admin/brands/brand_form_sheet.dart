@@ -119,7 +119,7 @@ class _BrandFormSheetState extends State<BrandFormSheet> {
   Widget build(BuildContext context) {
     final isEdit = widget.brand != null;
     final cubitState = context.watch<BrandsCubit>().state;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     final content = Form(
       key: _formKey,

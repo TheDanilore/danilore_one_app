@@ -26,49 +26,59 @@ class CategoryDesktopRow extends StatefulWidget {
 }
 
 class _CategoryDesktopRowState extends State<CategoryDesktopRow> {
-  bool _isHovered = false;
+  final ValueNotifier<bool> _hoverNotifier = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _hoverNotifier.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final cat = widget.category;
     final color = widget.catColor;
     final selected = widget.isSelected;
-    final hovered = _isHovered;
 
     return RepaintBoundary(
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _isHovered = true),
-        onExit: (_) => setState(() => _isHovered = false),
+        onEnter: (_) => _hoverNotifier.value = true,
+        onExit: (_) => _hoverNotifier.value = false,
         child: GestureDetector(
           onTap: widget.onEdit,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
-            curve: Curves.easeOut,
-            height: 64,
-            decoration: BoxDecoration(
-              color:
-                  selected
-                      ? color.withValues(alpha: 0.06)
-                      : hovered
-                      ? AppColors.background
-                      : AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color:
-                    selected ? color.withValues(alpha: 0.35) : AppColors.border,
-                width: selected ? 1.5 : 1.0,
-              ),
-              boxShadow:
-                  hovered || selected
-                      ? AppColors.cardShadow(opacity: 0.04)
-                      : null,
-            ),
+          child: ValueListenableBuilder<bool>(
+            valueListenable: _hoverNotifier,
+            builder: (context, hovered, child) {
+              return Container(
+                height: 64,
+                decoration: BoxDecoration(
+                  color:
+                      selected
+                          ? color.withValues(alpha: 0.06)
+                          : hovered
+                          ? AppColors.background
+                          : AppColors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color:
+                        selected
+                            ? color.withValues(alpha: 0.35)
+                            : AppColors.border,
+                    width: selected ? 1.5 : 1.0,
+                  ),
+                  boxShadow:
+                      hovered || selected
+                          ? AppColors.cardShadow(opacity: 0.04)
+                          : null,
+                ),
+                child: child,
+              );
+            },
             child: Row(
               children: [
                 // Selected accent bar
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
+                Container(
                   width: selected ? 4 : 0,
                   height: 64,
                   decoration: BoxDecoration(
@@ -157,8 +167,7 @@ class _CategoryDesktopRowState extends State<CategoryDesktopRow> {
                 // Status Badge
                 Padding(
                   padding: const EdgeInsets.only(right: 14),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
+                  child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
                       vertical: 3,
@@ -183,48 +192,44 @@ class _CategoryDesktopRowState extends State<CategoryDesktopRow> {
                 ),
 
                 // Acciones
-                AnimatedOpacity(
-                  duration: const Duration(milliseconds: 150),
-                  opacity: hovered || selected ? 1.0 : 0.3,
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Tooltip(
-                          message: 'Editar categoría',
-                          child: _RowIconBtn(
-                            icon: Icons.edit_outlined,
-                            color: AppColors.textSecondary,
-                            onTap: widget.onEdit,
-                          ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Tooltip(
+                        message: 'Editar categoría',
+                        child: _RowIconBtn(
+                          icon: Icons.edit_outlined,
+                          color: AppColors.textSecondary,
+                          onTap: widget.onEdit,
                         ),
-                        Tooltip(
-                          message: 'Eliminar categoría',
-                          child: _RowIconBtn(
-                            icon: Icons.delete_outline_rounded,
-                            color: AppColors.error,
-                            onTap: widget.onDelete,
-                          ),
+                      ),
+                      Tooltip(
+                        message: 'Eliminar categoría',
+                        child: _RowIconBtn(
+                          icon: Icons.delete_outline_rounded,
+                          color: AppColors.error,
+                          onTap: widget.onDelete,
                         ),
-                        Semantics(
-                          label: 'Estado de ${cat.name}',
-                          child: Switch(
-                            value: cat.isActive,
-                            onChanged: widget.onToggle,
-                            activeThumbColor: AppColors.teal,
-                            activeTrackColor: AppColors.teal.withValues(
-                              alpha: 0.35,
-                            ),
-                            inactiveThumbColor: AppColors.textMuted,
-                            inactiveTrackColor: AppColors.border,
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      Semantics(
+                        label: 'Estado de ${cat.name}',
+                        child: Switch(
+                          value: cat.isActive,
+                          onChanged: widget.onToggle,
+                          activeThumbColor: AppColors.teal,
+                          activeTrackColor: AppColors.teal.withValues(
+                            alpha: 0.35,
                           ),
+                          inactiveThumbColor: AppColors.textMuted,
+                          inactiveTrackColor: AppColors.border,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
                         ),
-                        const SizedBox(width: 4),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 4),
+                    ],
                   ),
                 ),
               ],

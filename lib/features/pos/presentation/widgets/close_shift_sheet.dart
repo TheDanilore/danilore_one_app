@@ -10,6 +10,7 @@ import 'package:danilore_one_app/features/pos/domain/entities/shift_breakdown_en
 import 'package:danilore_one_app/features/pos/presentation/bloc/cash_shifts/cash_shifts_cubit.dart';
 import 'package:danilore_one_app/features/pos/presentation/bloc/cash_shifts/cash_shifts_state.dart';
 import 'package:danilore_one_app/features/pos/presentation/widgets/close_shift/close_shift_components.dart';
+import 'package:danilore_one_app/features/pos/presentation/widgets/close_shift/close_shift_withdraw_section.dart';
 
 class CloseShiftSheet {
   /// Muestra un Dialog centrado en desktop y un BottomSheet en mobile.
@@ -23,7 +24,7 @@ class CloseShiftSheet {
     bool canWithdraw = true,
   }) {
     final cashShiftsCubit = context.read<CashShiftsCubit>();
-    final isDesktop = MediaQuery.of(context).size.width >= 800;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 800;
     final content = _CloseShiftContent(
       shift: shift,
       expectedAmount: expectedAmount,
@@ -529,7 +530,7 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                         FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                       ],
                       onChanged: _onAmountChanged,
-                      decoration: _inputDecoration(
+                      decoration: closeShiftInputDecoration(
                         context,
                         prefixText:
                             '${FinancialCurrencyUtils.formatSymbol(_currencyCode)} ',
@@ -556,428 +557,47 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
 
                     if (widget.canViewTreasury && _difference != null) ...[
                       const SizedBox(height: 10),
-                      if (!hasDifference)
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 9,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.successBg(context),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: AppColors.successBorder(context),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.check_circle_outline_rounded,
-                                size: 16,
-                                color: AppColors.successText(context),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'Cuadre exacto (${_fmt(0)})',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 12.5,
-                                    color: AppColors.successText(context),
-                                    fontFeatures: AppColors.tabularFigures,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      else
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color:
-                                isShortage
-                                    ? AppColors.dangerBg(context)
-                                    : AppColors.warningBg(context),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color:
-                                  isShortage
-                                      ? AppColors.dangerBorder(context)
-                                      : AppColors.warningBorder(context),
-                            ),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(
-                                isShortage
-                                    ? Icons.error_outline_rounded
-                                    : Icons.warning_amber_rounded,
-                                size: 18,
-                                color:
-                                    isShortage
-                                        ? AppColors.dangerText(context)
-                                        : AppColors.warningText(context),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      isShortage
-                                          ? '- ${_fmt(_difference!.abs())} (Faltante)'
-                                          : '+ ${_fmt(_difference!)} (Sobrante)',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 13,
-                                        color:
-                                            isShortage
-                                                ? AppColors.dangerText(context)
-                                                : AppColors.warningText(
-                                                  context,
-                                                ),
-                                        fontFeatures: AppColors.tabularFigures,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      'Al cerrar se registrará automáticamente el ajuste auditado en $accountName.',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color:
-                                            isShortage
-                                                ? AppColors.dangerText(context)
-                                                : AppColors.warningText(
-                                                  context,
-                                                ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      CloseShiftDifferenceBanner(
+                        difference: _difference!,
+                        hasDifference: hasDifference,
+                        isShortage: isShortage,
+                        accountName: accountName,
+                        formatAmount: _fmt,
+                      ),
                     ],
 
                     // Retiro / Depósito al cierre (solo si tiene permiso financiero)
                     if (showWithdrawSection) ...[
                       const SizedBox(height: 14),
-                      Material(
-                        color: cardBg,
-                        clipBehavior: Clip.antiAlias,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: BorderSide(color: borderColor),
-                        ),
-                        child: Column(
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                setState(() {
-                                  _withdrawEnabled = !_withdrawEnabled;
-                                  if (!_withdrawEnabled) _withdrawCtrl.clear();
-                                });
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 10,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'Retirar / Depositar al cierre',
-                                            style: TextStyle(
-                                              fontSize: 12.5,
-                                              fontWeight: FontWeight.w700,
-                                              color: titleColor,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            'Transfiere la recaudación a Banco o Yape y deja solo tu sencillo.',
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              color: mutedColor,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Switch(
-                                      value: _withdrawEnabled,
-                                      onChanged: (v) {
-                                        setState(() {
-                                          _withdrawEnabled = v;
-                                          if (!v) _withdrawCtrl.clear();
-                                        });
-                                      },
-                                      activeTrackColor: AppColors.teal,
-                                      activeThumbColor: Colors.white,
-                                      inactiveTrackColor:
-                                          isDark
-                                              ? AppColors.darkBorder
-                                              : const Color(0xFFE2E8F0),
-                                      inactiveThumbColor: Colors.white,
-                                      trackOutlineColor:
-                                          WidgetStateProperty.all(
-                                            Colors.transparent,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            AnimatedSize(
-                              duration: const Duration(milliseconds: 220),
-                              curve: Curves.easeOutCubic,
-                              child:
-                                  _withdrawEnabled
-                                      ? Padding(
-                                        padding: const EdgeInsets.fromLTRB(
-                                          12,
-                                          0,
-                                          12,
-                                          12,
-                                        ),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Divider(
-                                              height: 12,
-                                              color: dividerColor,
-                                            ),
-                                            const SizedBox(height: 6),
-                                            closeShiftFieldLabel(
-                                              'Cuenta destino',
-                                              color: titleColor,
-                                            ),
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 12,
-                                                  ),
-                                              decoration: BoxDecoration(
-                                                color: inputFill,
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                border: Border.all(
-                                                  color: borderColor,
-                                                ),
-                                              ),
-                                              child: DropdownButtonHideUnderline(
-                                                child: DropdownButton<String>(
-                                                  value: _withdrawToAccountId,
-                                                  isExpanded: true,
-                                                  dropdownColor: surfaceColor,
-                                                  items:
-                                                      widget.destinationAccounts.map((
-                                                        acc,
-                                                      ) {
-                                                        final bal =
-                                                            (acc['balance']
-                                                                    as num?)
-                                                                ?.toDouble() ??
-                                                            0.0;
-                                                        final code =
-                                                            acc['currency_code']
-                                                                as String? ??
-                                                            'PEN';
-                                                        return DropdownMenuItem<
-                                                          String
-                                                        >(
-                                                          value:
-                                                              acc['id']
-                                                                  as String?,
-                                                          child: Text(
-                                                            '${acc['name'] ?? ''} (${FinancialCurrencyUtils.formatAmount(bal, currencyCode: code)})',
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            style: TextStyle(
-                                                              fontSize: 13,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w600,
-                                                              color: titleColor,
-                                                              fontFeatures:
-                                                                  AppColors
-                                                                      .tabularFigures,
-                                                            ),
-                                                          ),
-                                                        );
-                                                      }).toList(),
-                                                  onChanged:
-                                                      (v) => setState(
-                                                        () =>
-                                                            _withdrawToAccountId =
-                                                                v,
-                                                      ),
-                                                ),
-                                              ),
-                                            ),
-                                            const SizedBox(height: 10),
-                                            SizedBox(
-                                              width: double.infinity,
-                                              child: Wrap(
-                                                alignment:
-                                                    WrapAlignment.spaceBetween,
-                                                crossAxisAlignment:
-                                                    WrapCrossAlignment.center,
-                                                spacing: 8,
-                                                runSpacing: 6,
-                                                children: [
-                                                  closeShiftFieldLabel(
-                                                    'Monto a retirar',
-                                                    color: titleColor,
-                                                  ),
-                                                  if (_actualParsed != null &&
-                                                      _actualParsed! > 0)
-                                                    Wrap(
-                                                      spacing: 6,
-                                                      runSpacing: 6,
-                                                      children: [
-                                                        CloseShiftQuickFillChip(
-                                                          label: 'Todo',
-                                                          onTap:
-                                                              () => _setWithdrawAmount(
-                                                                _actualParsed!,
-                                                              ),
-                                                        ),
-                                                        if (_actualParsed! >
-                                                            100)
-                                                          CloseShiftQuickFillChip(
-                                                            label:
-                                                                'Dejar S/ 100',
-                                                            onTap:
-                                                                () => _setWithdrawAmount(
-                                                                  _actualParsed! -
-                                                                      100,
-                                                                ),
-                                                          ),
-                                                        if (_actualParsed! >
-                                                            200)
-                                                          CloseShiftQuickFillChip(
-                                                            label:
-                                                                'Dejar S/ 200',
-                                                            onTap:
-                                                                () => _setWithdrawAmount(
-                                                                  _actualParsed! -
-                                                                      200,
-                                                                ),
-                                                          ),
-                                                      ],
-                                                    ),
-                                                ],
-                                              ),
-                                            ),
-                                            const SizedBox(height: 6),
-                                            TextFormField(
-                                              controller: _withdrawCtrl,
-                                              onChanged: (_) => setState(() {}),
-                                              style: TextStyle(
-                                                color: titleColor,
-                                                fontWeight: FontWeight.w700,
-                                                fontFeatures:
-                                                    AppColors.tabularFigures,
-                                              ),
-                                              keyboardType:
-                                                  const TextInputType.numberWithOptions(
-                                                    decimal: true,
-                                                  ),
-                                              inputFormatters: [
-                                                FilteringTextInputFormatter.allow(
-                                                  RegExp(r'[0-9.,]'),
-                                                ),
-                                              ],
-                                              decoration: _inputDecoration(
-                                                context,
-                                                prefixText:
-                                                    '${FinancialCurrencyUtils.formatSymbol(_currencyCode)} ',
-                                                hintText: '0.00',
-                                              ),
-                                              validator: (v) {
-                                                if (!widget.canWithdraw ||
-                                                    !_withdrawEnabled) {
-                                                  return null;
-                                                }
-                                                final text = v?.trim() ?? '';
-                                                if (text.isEmpty) {
-                                                  return 'Ingresa el monto a retirar o desactiva el retiro';
-                                                }
-                                                final parsed = double.tryParse(
-                                                  text.replaceAll(',', '.'),
-                                                );
-                                                if (parsed == null ||
-                                                    parsed <= 0) {
-                                                  return 'Ingresa un monto mayor a 0';
-                                                }
-                                                final actual =
-                                                    _actualParsed ?? 0.0;
-                                                if (parsed > actual + 0.001) {
-                                                  return 'No puedes retirar más del efectivo contado';
-                                                }
-                                                return null;
-                                              },
-                                            ),
-                                            if (remainingInCaja != null) ...[
-                                              const SizedBox(height: 8),
-                                              Container(
-                                                width: double.infinity,
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 10,
-                                                      vertical: 8,
-                                                    ),
-                                                decoration: BoxDecoration(
-                                                  color: AppColors.successBg(
-                                                    context,
-                                                  ),
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
-                                                  border: Border.all(
-                                                    color:
-                                                        AppColors.successBorder(
-                                                          context,
-                                                        ),
-                                                  ),
-                                                ),
-                                                child: Text(
-                                                  'Quedará en $accountName para el próximo turno: ${_fmt(remainingInCaja)}',
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w700,
-                                                    color:
-                                                        AppColors.successText(
-                                                          context,
-                                                        ),
-                                                    fontFeatures:
-                                                        AppColors
-                                                            .tabularFigures,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ],
-                                        ),
-                                      )
-                                      : const SizedBox.shrink(),
-                            ),
-                          ],
-                        ),
+                      CloseShiftWithdrawSection(
+                        withdrawEnabled: _withdrawEnabled,
+                        withdrawToAccountId: _withdrawToAccountId,
+                        destinationAccounts: widget.destinationAccounts,
+                        withdrawCtrl: _withdrawCtrl,
+                        actualParsed: _actualParsed,
+                        remainingInCaja: remainingInCaja,
+                        currencyCode: _currencyCode,
+                        accountName: accountName,
+                        canWithdraw: widget.canWithdraw,
+                        cardBg: cardBg,
+                        borderColor: borderColor,
+                        dividerColor: dividerColor,
+                        inputFill: inputFill,
+                        surfaceColor: surfaceColor,
+                        titleColor: titleColor,
+                        mutedColor: mutedColor,
+                        isDark: isDark,
+                        onToggleWithdraw: (v) {
+                          setState(() {
+                            _withdrawEnabled = v;
+                            if (!v) _withdrawCtrl.clear();
+                          });
+                        },
+                        onAccountChanged:
+                            (v) => setState(() => _withdrawToAccountId = v),
+                        onSetWithdrawAmount: _setWithdrawAmount,
+                        onWithdrawTextChanged: () => setState(() {}),
+                        formatAmount: _fmt,
                       ),
                     ],
                     const SizedBox(height: 14),
@@ -1006,7 +626,7 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                             required isFocused,
                             maxLength,
                           }) => null,
-                      decoration: _inputDecoration(
+                      decoration: closeShiftInputDecoration(
                         context,
                         hintText:
                             requiresNote
@@ -1109,50 +729,6 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration(
-    BuildContext context, {
-    String? prefixText,
-    String? hintText,
-    bool isLargeNumeric = false,
-    Color? borderColorOverride,
-  }) {
-    final borderColor = borderColorOverride ?? AppColors.brd(context);
-    final mutedColor = AppColors.txtSecondary(context);
-    return InputDecoration(
-      prefixText: prefixText,
-      prefixStyle: TextStyle(
-        color: isLargeNumeric ? mutedColor : AppColors.txtPrimary(context),
-        fontSize: isLargeNumeric ? 16 : 14,
-        fontWeight: FontWeight.w800,
-      ),
-      hintText: hintText,
-      hintStyle: TextStyle(
-        color: AppColors.txtMuted(context),
-        fontSize: isLargeNumeric ? 18 : 14,
-        fontWeight: isLargeNumeric ? FontWeight.w700 : FontWeight.w400,
-      ),
-      isDense: true,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: isLargeNumeric ? 13 : 12,
-      ),
-      filled: true,
-      fillColor: AppColors.inputFill(context),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: borderColor),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: borderColor),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.teal, width: 1.5),
       ),
     );
   }

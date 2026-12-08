@@ -34,7 +34,7 @@ class ProductVariantPickerModal extends StatelessWidget {
   }) {
     if (variants.isEmpty) return Future.value();
 
-    final isDesktop = MediaQuery.of(context).size.width >= 700;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 700;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final modalWidget = ProductVariantPickerModal(
@@ -75,7 +75,7 @@ class ProductVariantPickerModal extends StatelessWidget {
       builder:
           (sheetCtx) => Container(
             constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(sheetCtx).size.height * 0.75,
+              maxHeight: MediaQuery.sizeOf(sheetCtx).height * 0.75,
             ),
             decoration: BoxDecoration(
               color: isDark ? AppColors.darkSurface : Colors.white,

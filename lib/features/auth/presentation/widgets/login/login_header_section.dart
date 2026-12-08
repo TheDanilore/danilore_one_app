@@ -34,7 +34,7 @@ class LoginHeaderSection extends StatelessWidget {
                 boxShadow: [
                   BoxShadow(
                     color: glowColor.withValues(alpha: isDark ? 0.35 : 0.25),
-                    blurRadius: 28,
+                    blurRadius: 6,
                     spreadRadius: 1,
                   ),
                 ],

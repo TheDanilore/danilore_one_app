@@ -695,7 +695,7 @@ class _MovementFormSheetState extends State<MovementFormSheet> {
       return _buildUnavailableBody(accState, isSlideOver: false);
     }
 
-    final bottom = MediaQuery.of(context).viewInsets.bottom;
+    final bottom = MediaQuery.viewInsetsOf(context).bottom;
     final hasBlocker = shiftBlockerMsg != null || currencyMismatchMsg != null;
 
     return Container(

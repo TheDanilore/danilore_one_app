@@ -101,7 +101,7 @@ class CatalogSideInspector extends StatelessWidget {
                       color: Colors.black.withValues(
                         alpha: isDark ? 0.4 : 0.16,
                       ),
-                      blurRadius: 20,
+                      blurRadius: 6,
                       offset: const Offset(0, -6),
                     ),
                   ],
@@ -879,7 +879,7 @@ class CatalogSideInspector extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-            blurRadius: 16,
+            blurRadius: 6,
             offset: const Offset(-4, 0),
           ),
         ],

@@ -33,7 +33,7 @@ class CatalogSearchableItemPicker extends StatefulWidget {
     required ValueChanged<String?> onSelected,
   }) async {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isMobile = MediaQuery.of(context).size.width < 650;
+    final isMobile = MediaQuery.sizeOf(context).width < 650;
 
     if (isMobile) {
       await showModalBottomSheet(
@@ -122,7 +122,7 @@ class _CatalogSearchableItemPickerState
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isMobile = MediaQuery.of(context).size.width < 650;
+    final isMobile = MediaQuery.sizeOf(context).width < 650;
     final showSearch = widget.items.length > 5;
     final filteredItems = _getFilteredItems();
     final bool hasAllOption = _query.isEmpty;
@@ -326,14 +326,14 @@ class _CatalogSearchableItemPickerState
         ),
 
         if (isMobile)
-          SizedBox(height: MediaQuery.of(context).padding.bottom + 8),
+          SizedBox(height: MediaQuery.paddingOf(context).bottom + 8),
       ],
     );
 
     if (isMobile) {
       return Container(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.75,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
         ),
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkSurface : AppColors.surface,

@@ -56,7 +56,7 @@ class _ScannerManualInputBarState extends State<ScannerManualInputBar> {
         16,
         14,
         16,
-        MediaQuery.of(context).padding.bottom + 14,
+        MediaQuery.paddingOf(context).bottom + 14,
       ),
       decoration: BoxDecoration(
         color: const Color(0xFF1E293B),
@@ -64,7 +64,7 @@ class _ScannerManualInputBarState extends State<ScannerManualInputBar> {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.4),
-            blurRadius: 20,
+            blurRadius: 6,
             offset: const Offset(0, -4),
           ),
         ],

@@ -34,7 +34,7 @@ class POFormSummaryCard extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withValues(alpha: 0.3),
-            blurRadius: 12,
+            blurRadius: 6,
             offset: const Offset(0, 6),
           ),
         ],

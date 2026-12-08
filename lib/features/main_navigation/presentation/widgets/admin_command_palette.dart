@@ -443,7 +443,7 @@ class _AdminCommandPaletteDialogState extends State<AdminCommandPaletteDialog> {
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.14),
-                  blurRadius: 36,
+                  blurRadius: 6,
                   offset: const Offset(0, 14),
                 ),
               ],
@@ -562,29 +562,33 @@ class _AdminCommandPaletteDialogState extends State<AdminCommandPaletteDialog> {
                       return ValueListenableBuilder<int>(
                         valueListenable: _selectedIndex,
                         builder: (context, selectedIdx, _) {
-                          return ListView.builder(
-                            shrinkWrap: true,
-                            itemExtent: 64,
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            itemCount: items.length,
-                            itemBuilder: (context, index) {
-                              final item = items[index];
-                              final isSelected = index == selectedIdx;
-                              return _CommandPaletteTile(
-                                item: item,
-                                isSelected: isSelected,
-                                isDark: isDark,
-                                borderColor: borderColor,
-                                textPrimary: textPrimary,
-                                textSecondary: textSecondary,
-                                onTap: () => _navigate(item),
-                                onHover: () {
-                                  if (_selectedIndex.value != index) {
-                                    _selectedIndex.value = index;
-                                  }
-                                },
-                              );
-                            },
+                          final listHeight =
+                              (items.length * 64.0 + 16.0).clamp(0.0, 380.0);
+                          return SizedBox(
+                            height: listHeight,
+                            child: ListView.builder(
+                              itemExtent: 64,
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              itemCount: items.length,
+                              itemBuilder: (context, index) {
+                                final item = items[index];
+                                final isSelected = index == selectedIdx;
+                                return _CommandPaletteTile(
+                                  item: item,
+                                  isSelected: isSelected,
+                                  isDark: isDark,
+                                  borderColor: borderColor,
+                                  textPrimary: textPrimary,
+                                  textSecondary: textSecondary,
+                                  onTap: () => _navigate(item),
+                                  onHover: () {
+                                    if (_selectedIndex.value != index) {
+                                      _selectedIndex.value = index;
+                                    }
+                                  },
+                                );
+                              },
+                            ),
                           );
                         },
                       );

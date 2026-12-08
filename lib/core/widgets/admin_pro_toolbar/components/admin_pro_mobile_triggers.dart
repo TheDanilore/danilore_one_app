@@ -131,7 +131,7 @@ class AdminMobileTrailingActionsButton extends StatelessWidget {
             20,
             12,
             20,
-            MediaQuery.of(ctx).viewInsets.bottom + 24,
+            MediaQuery.viewInsetsOf(ctx).bottom + 24,
           ),
           child: SafeArea(
             top: false,

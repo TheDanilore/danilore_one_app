@@ -18,7 +18,7 @@ class CategoriesEmptyState extends StatelessWidget {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        SizedBox(height: MediaQuery.of(context).size.height * 0.12),
+        SizedBox(height: MediaQuery.sizeOf(context).height * 0.12),
         Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,

@@ -36,7 +36,7 @@ class OcrVariantsSheet extends StatelessWidget {
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.6),
-              blurRadius: 18,
+              blurRadius: 6,
               offset: const Offset(0, 4),
             ),
           ],

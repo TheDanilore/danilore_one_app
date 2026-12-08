@@ -92,7 +92,7 @@ class PosTabsWorkspace extends StatelessWidget {
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.03),
-                      blurRadius: 24,
+                      blurRadius: 6,
                       spreadRadius: -4,
                       offset: const Offset(-8, 0),
                     ),

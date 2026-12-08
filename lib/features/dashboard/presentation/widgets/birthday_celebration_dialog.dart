@@ -57,26 +57,23 @@ class BirthdayCelebrationDialog extends StatelessWidget {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.25),
-                  blurRadius: 36,
-                  offset: const Offset(0, 10),
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.16),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                // Fondo decorativo festivo
+                // Fondo decorativo festivo sin widget Opacity (alpha directo en color)
                 const Positioned(
                   top: -20,
                   right: -20,
-                  child: Opacity(
-                    opacity: 0.08,
-                    child: Icon(
-                      Icons.celebration_rounded,
-                      size: 150,
-                      color: Color(0xFFF59E0B),
-                    ),
+                  child: Icon(
+                    Icons.celebration_rounded,
+                    size: 150,
+                    color: Color(0x14F59E0B),
                   ),
                 ),
 

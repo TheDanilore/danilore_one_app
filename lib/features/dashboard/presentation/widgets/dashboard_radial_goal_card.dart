@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/constants/app_permissions.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/permission_guard.dart';
@@ -358,8 +359,10 @@ class _AppleRadialGaugePainter extends CustomPainter {
           ..color = (isCompleted
                   ? const Color(0xFFF59E0B)
                   : const Color(0xFF10B981))
-              .withValues(alpha: 0.55)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+              .withValues(alpha: PerformanceConfig.enableBlur ? 0.55 : 0.28);
+    if (PerformanceConfig.enableBlur) {
+      glowPaint.maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+    }
     canvas.drawCircle(tipOffset, 8, glowPaint);
 
     final dotPaint =

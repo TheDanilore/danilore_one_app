@@ -119,27 +119,27 @@ class InventoryExitItemsTable extends StatelessWidget {
                 ),
               ),
               const Divider(height: 1, thickness: 1, color: AppColors.border),
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: items.length,
-                separatorBuilder:
-                    (_, _) => const Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: AppColors.border,
+              Column(
+                children: [
+                  for (int index = 0; index < items.length; index++) ...[
+                    if (index > 0)
+                      const Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: AppColors.border,
+                      ),
+                    RepaintBoundary(
+                      child: _ExitRow(
+                        key: ValueKey(
+                          'exit_row_${items[index].product.id}_${items[index].variant.id}_${exitRowBatchKey(items[index])}_$index',
+                        ),
+                        item: items[index],
+                        onUpdateQuantity: (qty) => onUpdateQuantity(index, qty),
+                        onRemove: () => onRemoveItem(index),
+                      ),
                     ),
-                itemBuilder: (context, index) {
-                  final item = items[index];
-                  return _ExitRow(
-                    key: ValueKey(
-                      'exit_row_${item.product.id}_${item.variant.id}_${exitRowBatchKey(item)}_$index',
-                    ),
-                    item: item,
-                    onUpdateQuantity: (qty) => onUpdateQuantity(index, qty),
-                    onRemove: () => onRemoveItem(index),
-                  );
-                },
+                  ],
+                ],
               ),
             ],
           ],

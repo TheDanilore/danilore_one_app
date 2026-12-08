@@ -136,7 +136,7 @@ class _SlideOverIngredientDrawerState extends State<SlideOverIngredientDrawer> {
   Widget build(BuildContext context) {
     final isEditing = widget.ingredientId != null;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final width = MediaQuery.of(context).size.width;
+    final width = MediaQuery.sizeOf(context).width;
     final panelWidth = width < 500 ? width * 0.95 : 440.0;
 
     return Focus(

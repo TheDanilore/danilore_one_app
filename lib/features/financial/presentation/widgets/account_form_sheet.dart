@@ -596,7 +596,7 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
   }
 
   Widget _buildBottomSheetLayout() {
-    final bottom = MediaQuery.of(context).viewInsets.bottom;
+    final bottom = MediaQuery.viewInsetsOf(context).bottom;
     final title = AppColors.txtPrimary(context);
 
     return Container(

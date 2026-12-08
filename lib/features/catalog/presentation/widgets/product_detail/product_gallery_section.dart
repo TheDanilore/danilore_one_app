@@ -9,7 +9,6 @@ class ProductGallerySection extends StatelessWidget {
   final PageController pageController;
   final int selectedIndex;
   final ValueChanged<int> onPageChanged;
-  final Widget? wishlistWidget;
   final String? variantImageOverrideUrl;
   final String? variantLabelOverride;
   final String? fallbackImageUrl;
@@ -20,7 +19,6 @@ class ProductGallerySection extends StatelessWidget {
     required this.pageController,
     required this.selectedIndex,
     required this.onPageChanged,
-    this.wishlistWidget,
     this.variantImageOverrideUrl,
     this.variantLabelOverride,
     this.fallbackImageUrl,
@@ -100,9 +98,6 @@ class ProductGallerySection extends StatelessWidget {
             );
           },
         ),
-
-        if (wishlistWidget != null)
-          Positioned(top: 14, right: 14, child: wishlistWidget!),
 
         if (variantLabelOverride != null &&
             variantLabelOverride!.trim().isNotEmpty)

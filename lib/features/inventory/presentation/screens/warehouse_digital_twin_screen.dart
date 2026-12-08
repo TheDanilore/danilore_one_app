@@ -3,12 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:danilore_one_app/core/di/injection_container.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/app_snackbar.dart';
+import 'package:danilore_one_app/core/widgets/deferred_loader.dart';
 import 'package:danilore_one_app/features/inventory/domain/entities/warehouse_entity.dart';
 import 'package:danilore_one_app/features/inventory/domain/entities/warehouse_layout_config.dart';
 import 'package:danilore_one_app/features/inventory/presentation/bloc/warehouses/warehouses_cubit.dart';
 import 'package:danilore_one_app/features/inventory/presentation/bloc/warehouses/warehouses_state.dart';
-import 'package:danilore_one_app/features/inventory/presentation/widgets/warehouse_layout/warehouse_layout_editor_sheet.dart';
-import 'package:danilore_one_app/features/inventory/presentation/widgets/warehouse_layout/warehouse_layout_viewer.dart';
+import 'package:danilore_one_app/features/inventory/presentation/widgets/warehouse_layout/warehouse_layout_editor_sheet.dart'
+    deferred as editor;
+import 'package:danilore_one_app/features/inventory/presentation/widgets/warehouse_layout/warehouse_layout_viewer.dart'
+    deferred as viewer;
 
 /// Pantalla Ejecutiva del Gemelo Digital Procedural de una Tienda o Almacén.
 class WarehouseDigitalTwinScreen extends StatefulWidget {
@@ -68,7 +71,9 @@ class _WarehouseDigitalTwinScreenState
   }
 
   Future<void> _openEditor() async {
-    final result = await WarehouseLayoutEditorSheet.show(
+    await editor.loadLibrary();
+    if (!mounted) return;
+    final result = await editor.WarehouseLayoutEditorSheet.show(
       context,
       initialConfig: _currentLayout,
       warehouseType: widget.warehouse.type,
@@ -257,21 +262,25 @@ class _WarehouseDigitalTwinScreenState
           const SizedBox(width: 16),
         ],
       ),
-      body: WarehouseLayoutViewer(
-        layout: _currentLayout,
-        selectedZone: _selectedZone,
-        onZoneSelected: (zone) {
-          setState(() {
-            _selectedZone = zone;
-          });
-        },
-        onLayoutChanged: (newLayout) {
-          setState(() {
-            _currentLayout = newLayout;
-            _hasUnsavedChanges = true;
-          });
-        },
-        onOpenEditor: _openEditor,
+      body: DeferredWidgetLoader(
+        loadLibrary: viewer.loadLibrary,
+        builder:
+            (_) => viewer.WarehouseLayoutViewer(
+              layout: _currentLayout,
+              selectedZone: _selectedZone,
+              onZoneSelected: (zone) {
+                setState(() {
+                  _selectedZone = zone;
+                });
+              },
+              onLayoutChanged: (newLayout) {
+                setState(() {
+                  _currentLayout = newLayout;
+                  _hasUnsavedChanges = true;
+                });
+              },
+              onOpenEditor: _openEditor,
+            ),
       ),
     );
   }

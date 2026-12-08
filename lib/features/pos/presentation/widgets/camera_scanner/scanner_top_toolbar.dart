@@ -234,8 +234,8 @@ class ScannerKeyboardHeader extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(
         16,
-        MediaQuery.of(context).padding.top > 0
-            ? MediaQuery.of(context).padding.top + 6
+        MediaQuery.paddingOf(context).top > 0
+            ? MediaQuery.paddingOf(context).top + 6
             : 10,
         16,
         10,

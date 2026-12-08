@@ -226,19 +226,31 @@ class _PointsSettingsScreenState extends State<PointsSettingsScreen>
       children: [
         if (isDisabled) const PointsDisabledWarningBanner(),
         Expanded(
-          child: AbsorbPointer(
-            absorbing: isDisabled,
-            child: Opacity(
-              opacity: isDisabled ? 0.6 : 1.0,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  if (constraints.maxWidth >= 800) {
-                    return _buildWideLayout(isSaving, isDisabled: isDisabled);
-                  }
-                  return _buildMobileLayout(isSaving, isDisabled: isDisabled);
-                },
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              AbsorbPointer(
+                absorbing: isDisabled,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    if (constraints.maxWidth >= 800) {
+                      return _buildWideLayout(isSaving, isDisabled: isDisabled);
+                    }
+                    return _buildMobileLayout(isSaving, isDisabled: isDisabled);
+                  },
+                ),
               ),
-            ),
+              if (isDisabled)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: ColoredBox(
+                      color: Theme.of(
+                        context,
+                      ).scaffoldBackgroundColor.withValues(alpha: 0.35),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ],

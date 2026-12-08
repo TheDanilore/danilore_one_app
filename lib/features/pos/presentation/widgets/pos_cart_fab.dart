@@ -41,7 +41,7 @@ class PosCartFab extends StatelessWidget {
                 boxShadow: [
                   BoxShadow(
                     color: const Color(0xFF0D9488).withValues(alpha: 0.38),
-                    blurRadius: 16,
+                    blurRadius: 6,
                     offset: const Offset(0, 5),
                   ),
                 ],

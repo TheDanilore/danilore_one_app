@@ -157,28 +157,32 @@ class ProductIngredientsSection extends StatelessWidget {
                                 ),
                               )
                             else
-                              ListView.separated(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: state.ingredientRows.length,
-                                separatorBuilder:
-                                    (_, _) => const SizedBox(height: 10),
-                                itemBuilder: (context, idx) {
-                                  final row = state.ingredientRows[idx];
-                                  return _IngredientItemRow(
-                                    key: ValueKey(row.id),
-                                    row: row,
-                                    index: idx,
-                                    onChanged:
-                                        (updated) => cubit.updateIngredientRow(
-                                          idx,
-                                          updated,
-                                          syncState: true,
-                                        ),
-                                    onRemove:
-                                        () => cubit.removeIngredientRow(idx),
-                                  );
-                                },
+                              Column(
+                                children: [
+                                  for (
+                                    int idx = 0;
+                                    idx < state.ingredientRows.length;
+                                    idx++
+                                  ) ...[
+                                    if (idx > 0) const SizedBox(height: 10),
+                                    _IngredientItemRow(
+                                      key: ValueKey(
+                                        state.ingredientRows[idx].id,
+                                      ),
+                                      row: state.ingredientRows[idx],
+                                      index: idx,
+                                      onChanged:
+                                          (updated) =>
+                                              cubit.updateIngredientRow(
+                                                idx,
+                                                updated,
+                                                syncState: true,
+                                              ),
+                                      onRemove:
+                                          () => cubit.removeIngredientRow(idx),
+                                    ),
+                                  ],
+                                ],
                               ),
                             const SizedBox(height: 10),
                             SizedBox(
@@ -271,7 +275,7 @@ class _IngredientItemRowState extends State<_IngredientItemRow> {
 
   @override
   Widget build(BuildContext context) {
-    final isWideScreen = MediaQuery.of(context).size.width >= 768;
+    final isWideScreen = MediaQuery.sizeOf(context).width >= 768;
 
     Widget nameField = GestureDetector(
       onTap: () async {
@@ -468,8 +472,8 @@ class _IngredientSearchDialogState extends State<IngredientSearchDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final screenHeight = MediaQuery.sizeOf(context).height;
     final isDesktop = screenWidth >= 640;
 
     Widget content = Column(
@@ -773,7 +777,7 @@ class _IngredientSearchDialogState extends State<IngredientSearchDialog> {
             boxShadow: [
               BoxShadow(
                 color: Colors.black12,
-                blurRadius: 20,
+                blurRadius: 6,
                 offset: Offset(0, -4),
               ),
             ],

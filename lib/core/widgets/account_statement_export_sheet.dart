@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
-import 'package:danilore_one_app/core/widgets/account_statement/services/account_statement_pdf_service.dart';
+import 'package:danilore_one_app/core/widgets/account_statement/services/account_statement_pdf_service.dart'
+    deferred as pdf;
 import 'package:danilore_one_app/core/widgets/account_statement/services/account_statement_share_service.dart';
 import 'package:danilore_one_app/core/widgets/account_statement/statement_item_model.dart';
 import 'package:danilore_one_app/core/widgets/account_statement/widgets/account_statement_action_buttons.dart';
@@ -74,7 +75,6 @@ class AccountStatementExportSheet extends StatefulWidget {
 
 class _AccountStatementExportSheetState
     extends State<AccountStatementExportSheet> {
-  final AccountStatementPdfService _pdfService = AccountStatementPdfService();
   bool _isProcessing = false;
   String? _processingLabel;
 
@@ -108,8 +108,11 @@ class _AccountStatementExportSheetState
     });
 
     try {
+      await pdf.loadLibrary();
+      if (!mounted) return;
+      final pdfService = pdf.AccountStatementPdfService();
       final config = context.read<AppConfigCubit>();
-      final bytes = await _pdfService.generatePdfBytes(
+      final bytes = await pdfService.generatePdfBytes(
         businessName: config.businessName,
         businessTaxId: config.businessTaxId,
         businessAddress: config.businessAddress,
@@ -122,7 +125,7 @@ class _AccountStatementExportSheetState
         items: widget.items,
       );
 
-      await _pdfService.printStatement(
+      await pdfService.printStatement(
         bytes: bytes,
         titularName: widget.titularName,
       );
@@ -184,8 +187,11 @@ class _AccountStatementExportSheetState
     });
 
     try {
+      await pdf.loadLibrary();
+      if (!mounted) return;
+      final pdfService = pdf.AccountStatementPdfService();
       final config = context.read<AppConfigCubit>();
-      final bytes = await _pdfService.generatePdfBytes(
+      final bytes = await pdfService.generatePdfBytes(
         businessName: config.businessName,
         businessTaxId: config.businessTaxId,
         businessAddress: config.businessAddress,
@@ -198,7 +204,7 @@ class _AccountStatementExportSheetState
         items: widget.items,
       );
 
-      await _pdfService.savePdfFile(
+      await pdfService.savePdfFile(
         bytes: bytes,
         titularName: widget.titularName,
       );

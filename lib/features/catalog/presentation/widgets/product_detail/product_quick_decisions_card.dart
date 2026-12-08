@@ -25,7 +25,9 @@ class ProductQuickDecisionsCard extends StatelessWidget {
 
     String currencySymbol = 'S/';
     try {
-      currencySymbol = context.watch<AppConfigCubit>().state.currencySymbol;
+      currencySymbol = context.select(
+        (AppConfigCubit c) => c.state.currencySymbol,
+      );
     } catch (_) {}
 
     final double realizedProfit = totalRevenue - reinvestmentNeeded;

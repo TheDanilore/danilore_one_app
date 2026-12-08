@@ -16,7 +16,7 @@ class WarehouseOperationsSheet extends StatelessWidget {
   const WarehouseOperationsSheet({super.key, required this.warehouse});
 
   static Future<void> show(BuildContext context, WarehouseEntity warehouse) {
-    final isDesktop = MediaQuery.of(context).size.width >= 700;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 700;
     if (isDesktop) {
       return showDialog(
         context: context,
@@ -58,7 +58,7 @@ class WarehouseOperationsSheet extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Color(0x1A0F172A),
-            blurRadius: 20,
+            blurRadius: 6,
             offset: Offset(0, -4),
           ),
         ],

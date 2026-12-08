@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:danilore_one_app/core/errors/failure.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/app_empty_state.dart';
+import 'package:danilore_one_app/core/widgets/app_shimmer.dart';
 import 'package:danilore_one_app/features/purchases/domain/entities/supplier_entity.dart';
 import 'package:danilore_one_app/features/purchases/presentation/bloc/suppliers/suppliers_cubit.dart';
 import 'package:danilore_one_app/features/purchases/presentation/bloc/suppliers/suppliers_state.dart';
@@ -307,7 +308,7 @@ class _DegradedErrorBanner extends StatelessWidget {
   }
 }
 
-class _SingleTickerSuppliersSkeleton extends StatefulWidget {
+class _SingleTickerSuppliersSkeleton extends StatelessWidget {
   final bool isTableView;
   final bool isWide;
 
@@ -317,95 +318,68 @@ class _SingleTickerSuppliersSkeleton extends StatefulWidget {
   });
 
   @override
-  State<_SingleTickerSuppliersSkeleton> createState() =>
-      _SingleTickerSuppliersSkeletonState();
-}
-
-class _SingleTickerSuppliersSkeletonState
-    extends State<_SingleTickerSuppliersSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  )..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final color =
-            Color.lerp(
-              const Color(0xFFE2E8F0),
-              const Color(0xFFF1F5F9),
-              _controller.value,
-            )!;
-
-        if (widget.isTableView) {
-          return Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              children: List.generate(
-                6,
-                (i) => Container(
-                  height: 44,
-                  margin: EdgeInsets.only(bottom: i == 5 ? 0 : 10),
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-            ),
-          );
-        }
-
-        if (widget.isWide) {
-          return GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 440,
-              mainAxisExtent: 180,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
-            ),
-            itemCount: 6,
-            itemBuilder:
-                (_, _) => DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-          );
-        }
-
-        return Column(
+    if (isTableView) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
           children: List.generate(
-            5,
-            (i) => Container(
-              height: 160,
-              margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(16),
+            6,
+            (i) => Padding(
+              padding: EdgeInsets.only(bottom: i == 5 ? 0 : 10),
+              child: const AppShimmer(
+                width: double.infinity,
+                height: 44,
+                borderRadius: 8,
               ),
             ),
           ),
-        );
-      },
+        ),
+      );
+    }
+
+    if (isWide) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final cols = (constraints.maxWidth / 440).ceil().clamp(1, 3);
+          final gap = 16.0 * (cols - 1);
+          final cardWidth = ((constraints.maxWidth - gap) / cols).clamp(
+            220.0,
+            600.0,
+          );
+          return Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: List.generate(
+              6,
+              (_) => AppShimmer(
+                width: cardWidth,
+                height: 180,
+                borderRadius: 16,
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    return Column(
+      children: List.generate(
+        5,
+        (_) => const Padding(
+          padding: EdgeInsets.only(bottom: 12),
+          child: AppShimmer(
+            width: double.infinity,
+            height: 160,
+            borderRadius: 16,
+          ),
+        ),
+      ),
     );
   }
 }

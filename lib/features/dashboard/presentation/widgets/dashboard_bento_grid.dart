@@ -63,7 +63,7 @@ class DashboardBentoGrid extends StatelessWidget {
                 : [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.03),
-                    blurRadius: 12,
+                    blurRadius: 6,
                     offset: const Offset(0, 4),
                   ),
                 ],

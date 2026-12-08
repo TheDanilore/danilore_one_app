@@ -19,14 +19,14 @@ class LoginSuccessVeil extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return AnimatedBuilder(
-      animation: Listenable.merge([reveal, progress]),
-      builder: (context, _) {
-        final t = reveal.value;
-        if (t <= 0) return const SizedBox.shrink();
-        return Opacity(
-          opacity: t,
-          child: Transform.translate(
+    return FadeTransition(
+      opacity: reveal,
+      child: AnimatedBuilder(
+        animation: Listenable.merge([reveal, progress]),
+        builder: (context, _) {
+          final t = reveal.value;
+          if (t <= 0) return const SizedBox.shrink();
+          return Transform.translate(
             offset: Offset(0, 12 * (1 - t)),
             child: Transform.scale(
               scale: 0.94 + 0.06 * t,
@@ -41,14 +41,16 @@ class LoginSuccessVeil extends StatelessWidget {
                       boxShadow: [
                         BoxShadow(
                           color: (isDark ? _kCyan : const Color(0xFF0891B2))
-                              .withValues(alpha: isDark ? 0.38 : 0.25),
-                          blurRadius: 44,
-                          spreadRadius: 2,
+                              .withValues(alpha: isDark ? 0.22 : 0.16),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
                         ),
                       ],
                     ),
                     child: Image.asset(
                       'assets/images/app_icon.png',
+                      cacheWidth: 192,
+                      cacheHeight: 192,
                       fit: BoxFit.contain,
                       errorBuilder:
                           (context, error, stackTrace) => Icon(
@@ -92,9 +94,9 @@ class LoginSuccessVeil extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

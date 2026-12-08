@@ -239,7 +239,7 @@ class PosConfirmButton extends StatelessWidget {
                   ? [
                     BoxShadow(
                       color: const Color(0xFF059669).withValues(alpha: 0.4),
-                      blurRadius: 20,
+                      blurRadius: 6,
                       offset: const Offset(0, 6),
                     ),
                   ]

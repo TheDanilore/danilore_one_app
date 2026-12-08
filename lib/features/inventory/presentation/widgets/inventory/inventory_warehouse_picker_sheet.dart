@@ -49,7 +49,7 @@ class WarehousePickerBottomSheet extends StatelessWidget {
 
     return Container(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.75,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.75,
       ),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurface : AppColors.surface,
@@ -57,7 +57,7 @@ class WarehousePickerBottomSheet extends StatelessWidget {
         boxShadow: const [
           BoxShadow(
             color: Color(0x1A0F172A),
-            blurRadius: 20,
+            blurRadius: 6,
             offset: Offset(0, -4),
           ),
         ],

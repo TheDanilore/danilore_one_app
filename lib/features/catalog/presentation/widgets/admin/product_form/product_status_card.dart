@@ -34,7 +34,7 @@ class ProductStatusCard extends StatelessWidget {
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-                blurRadius: 12,
+                blurRadius: 6,
                 offset: const Offset(0, 4),
               ),
             ],

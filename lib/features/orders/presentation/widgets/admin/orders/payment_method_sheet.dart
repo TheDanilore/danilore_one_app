@@ -8,7 +8,7 @@ class PaymentMethodSheet extends StatelessWidget {
   const PaymentMethodSheet({super.key, required this.order});
 
   static Future<String?> show(BuildContext context, OrderEntity order) {
-    final isWide = MediaQuery.of(context).size.width >= 800;
+    final isWide = MediaQuery.sizeOf(context).width >= 800;
 
     if (isWide) {
       return showDialog<String>(

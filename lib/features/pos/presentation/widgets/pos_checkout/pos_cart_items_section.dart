@@ -53,6 +53,7 @@ class PosCartItemsSection extends StatelessWidget {
           );
         }
 
+        final entries = state.items.values.toList(growable: false);
         return Container(
           decoration: BoxDecoration(
             color: AppColors.surface,
@@ -60,19 +61,20 @@ class PosCartItemsSection extends StatelessWidget {
             border: Border.all(color: AppColors.border),
             boxShadow: AppColors.cardShadow(),
           ),
-          child: ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: state.items.length,
-            separatorBuilder:
-                (_, _) => const Divider(height: 1, color: AppColors.border),
-            itemBuilder: (context, index) {
-              final item = state.items.values.elementAt(index);
-              return PosCartItemRow(
-                item: item,
-                onShowBatchEditSheet: () => onShowBatchEditSheet(item),
-              );
-            },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (int index = 0; index < entries.length; index++) ...[
+                if (index > 0) const Divider(height: 1, color: AppColors.border),
+                RepaintBoundary(
+                  child: PosCartItemRow(
+                    item: entries[index],
+                    onShowBatchEditSheet:
+                        () => onShowBatchEditSheet(entries[index]),
+                  ),
+                ),
+              ],
+            ],
           ),
         );
       },
@@ -184,19 +186,28 @@ class PosCartItemRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Opacity(
-            opacity: isOutOfStock ? 0.55 : 1.0,
-            child: SizedBox(
-              width: 48,
-              height: 48,
-              child: ProductThumbnail(
-                imageUrl: item.imageUrl,
-                productName: item.productName,
-                width: 48,
-                height: 48,
-                compact: true,
-                borderRadius: 10,
-              ),
+          SizedBox(
+            width: 48,
+            height: 48,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ProductThumbnail(
+                  imageUrl: item.imageUrl,
+                  productName: item.productName,
+                  width: 48,
+                  height: 48,
+                  compact: true,
+                  borderRadius: 10,
+                ),
+                if (isOutOfStock)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: ColoredBox(
+                      color: AppColors.surface.withValues(alpha: 0.45),
+                    ),
+                  ),
+              ],
             ),
           ),
           const SizedBox(width: 12),
@@ -204,22 +215,19 @@ class PosCartItemRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Opacity(
-                  opacity: isOutOfStock ? 0.6 : 1.0,
-                  child: Text(
-                    item.productName,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color:
-                          isOutOfStock
-                              ? AppColors.textSecondary
-                              : AppColors.textPrimary,
-                      height: 1.2,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                Text(
+                  item.productName,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color:
+                        isOutOfStock
+                            ? AppColors.textSecondary.withValues(alpha: 0.72)
+                            : AppColors.textPrimary,
+                    height: 1.2,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 if (item.variantLabel != null) ...[
                   const SizedBox(height: 2),

@@ -232,7 +232,7 @@ class _FinancialAccountsScreenState extends State<FinancialAccountsScreen>
   }
 
   void _navigateToTab(int unifiedIndex) {
-    final isMobile = MediaQuery.of(context).size.width < 768;
+    final isMobile = MediaQuery.sizeOf(context).width < 768;
     if (isMobile) {
       if (unifiedIndex >= 0 && unifiedIndex < _mobileTabController.length) {
         _mobileTabController.animateTo(unifiedIndex);

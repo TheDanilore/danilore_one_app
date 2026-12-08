@@ -7,19 +7,17 @@ class InventoryStockSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      itemCount: 5,
-      separatorBuilder: (_, _) => const SizedBox(height: 10),
-      itemBuilder: (_, _) {
-        return Container(
+    final palette = InventoryPalette.of(context);
+    return Column(
+      children: List.generate(
+        5,
+        (index) => Container(
+          margin: EdgeInsets.only(bottom: index == 4 ? 0 : 10),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: InventoryPalette.of(context).surface,
+            color: palette.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: InventoryPalette.of(context).border),
+            border: Border.all(color: palette.border),
           ),
           child: const Row(
             children: [
@@ -38,8 +36,8 @@ class InventoryStockSkeleton extends StatelessWidget {
               AppShimmer(width: 60, height: 22, borderRadius: 8),
             ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

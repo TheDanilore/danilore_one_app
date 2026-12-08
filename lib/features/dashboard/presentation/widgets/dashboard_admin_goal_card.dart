@@ -13,7 +13,7 @@ class AdminGoalHelper {
     double currentAmount,
     double targetAmount,
   ) {
-    final isDesktop = MediaQuery.of(context).size.width >= 720;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 720;
 
     if (isDesktop) {
       showDialog(
@@ -53,7 +53,7 @@ class AdminGoalHelper {
               ),
             ),
             padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom,
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
             ),
             child: SafeArea(
               child: Column(
