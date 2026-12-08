@@ -44,19 +44,34 @@ class _ProductDetailMobileLayoutState extends State<ProductDetailMobileLayout> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cubit = context.read<ProductDetailCubit>();
-    final state = context.watch<ProductDetailCubit>().state;
     final product = widget.product;
-    final gallery = state.images;
-    final mergedDetails = state.mergedDetails;
 
-    final mobileTabs = [
-      (0, 'Resumen', Icons.dashboard_outlined),
-      (1, 'Variantes (${state.variants.length})', Icons.style_outlined),
-      (2, 'Stock & Lotes', Icons.warehouse_outlined),
-      (3, 'Ficha Técnica', Icons.description_outlined),
-    ];
+    return BlocBuilder<ProductDetailCubit, ProductDetailState>(
+      buildWhen:
+          (p, c) =>
+              p.images != c.images ||
+              p.mergedDetails != c.mergedDetails ||
+              p.isActive != c.isActive ||
+              p.effectiveStock != c.effectiveStock ||
+              p.selectedVariantId != c.selectedVariantId ||
+              p.variants != c.variants ||
+              p.selectedImageIndex != c.selectedImageIndex ||
+              p.showVariantImage != c.showVariantImage ||
+              p.activeIngredients != c.activeIngredients ||
+              p.averageRating != c.averageRating ||
+              p.reviewsList != c.reviewsList,
+      builder: (context, state) {
+        final gallery = state.images;
+        final mergedDetails = state.mergedDetails;
 
-    return SingleChildScrollView(
+        final mobileTabs = [
+          (0, 'Resumen', Icons.dashboard_outlined),
+          (1, 'Variantes (${state.variants.length})', Icons.style_outlined),
+          (2, 'Stock & Lotes', Icons.warehouse_outlined),
+          (3, 'Ficha Técnica', Icons.description_outlined),
+        ];
+
+        return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,6 +183,8 @@ class _ProductDetailMobileLayoutState extends State<ProductDetailMobileLayout> {
           ),
         ],
       ),
+    );
+      },
     );
   }
 

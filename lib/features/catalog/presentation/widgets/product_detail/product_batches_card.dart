@@ -11,7 +11,20 @@ class ProductBatchesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final state = context.watch<ProductDetailCubit>().state;
+    final state = context.select<
+      ProductDetailCubit,
+      ({
+        String? selectedVariantId,
+        List<Map<String, dynamic>> batchesList,
+        ViewState viewState,
+      })
+    >(
+      (c) => (
+        selectedVariantId: c.state.selectedVariantId,
+        batchesList: c.state.batchesList,
+        viewState: c.state.viewState,
+      ),
+    );
     final isLoading =
         state.viewState == ViewState.loading && state.batchesList.isEmpty;
 

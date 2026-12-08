@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/app_confirm_dialog.dart';
 import 'package:danilore_one_app/core/widgets/app_snackbar.dart';
@@ -59,7 +60,9 @@ class _AttributeValueChipState extends State<AttributeValueChip> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+        duration: PerformanceConfig.animDuration(
+          const Duration(milliseconds: 150),
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color:
@@ -152,7 +155,9 @@ class _AddValueChipButtonState extends State<AddValueChipButton> {
           onLongPress: widget.onLongPress,
           borderRadius: BorderRadius.circular(8),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
+            duration: PerformanceConfig.animDuration(
+              const Duration(milliseconds: 150),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color:

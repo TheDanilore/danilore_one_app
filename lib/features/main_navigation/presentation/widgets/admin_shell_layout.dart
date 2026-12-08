@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:danilore_one_app/core/di/injection_container.dart';
 import 'package:danilore_one_app/core/services/logger_service.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -62,7 +63,15 @@ class _AdminShellLayoutState extends State<AdminShellLayout> {
       const AdminHeaderConfig(title: ''),
     );
     if (!AdminShellLayout.hasLoadedFromPrefs) {
-      _loadSidebarState();
+      if (sl.isRegistered<SharedPreferences>()) {
+        final collapsed =
+            sl<SharedPreferences>().getBool(_sidebarCollapsedKey) ?? false;
+        AdminShellLayout.cachedSidebarCollapsed = collapsed;
+        AdminShellLayout.hasLoadedFromPrefs = true;
+        _isSidebarCollapsed = collapsed;
+      } else {
+        _loadSidebarState();
+      }
     }
   }
 

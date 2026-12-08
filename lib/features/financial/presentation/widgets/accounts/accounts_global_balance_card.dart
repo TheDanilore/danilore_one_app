@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/services/app_feedback_service.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/features/financial/domain/entities/financial_account_entity.dart';
@@ -95,7 +96,9 @@ class _AccountsGlobalBalanceCardState extends State<AccountsGlobalBalanceCard> {
           onEnter: (_) => setState(() => _isHovered = true),
           onExit: (_) => setState(() => _isHovered = false),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
+            duration: PerformanceConfig.animDuration(
+              const Duration(milliseconds: 160),
+            ),
             curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
               gradient: AppColors.treasuryHeroGradient(
@@ -108,12 +111,12 @@ class _AccountsGlobalBalanceCardState extends State<AccountsGlobalBalanceCard> {
                 width: widget.isSelected ? 1.5 : 1.0,
               ),
               boxShadow: [
-                if (!dark)
+                if (!dark && !PerformanceConfig.isLowPowerWeb)
                   BoxShadow(
                     color: AppColors.tealDark.withValues(
                       alpha: _isHovered ? 0.28 : 0.20,
                     ),
-                    blurRadius: _isHovered ? 16 : 12,
+                    blurRadius: 6,
                     offset: const Offset(0, 4),
                   ),
               ],
@@ -174,7 +177,9 @@ class _AccountsGlobalBalanceCardState extends State<AccountsGlobalBalanceCard> {
                               ),
                               if (isInteractive)
                                 AnimatedContainer(
-                                  duration: const Duration(milliseconds: 160),
+                                  duration: PerformanceConfig.animDuration(
+                                    const Duration(milliseconds: 160),
+                                  ),
                                   curve: Curves.easeOutCubic,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 9,

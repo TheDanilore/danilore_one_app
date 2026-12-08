@@ -34,7 +34,11 @@ void initDI([SharedPreferences? prefs]) {
     sl.registerLazySingleton<LocaleCubit>(() => LocaleCubit());
   }
   if (!sl.isRegistered<ThemeCubit>()) {
-    sl.registerLazySingleton<ThemeCubit>(() => ThemeCubit());
+    sl.registerLazySingleton<ThemeCubit>(
+      () => ThemeCubit(
+        sl.isRegistered<SharedPreferences>() ? sl<SharedPreferences>() : null,
+      ),
+    );
   }
   if (!sl.isRegistered<RolesL1Cache>()) {
     sl.registerLazySingleton<RolesL1Cache>(() => RolesL1Cache());

@@ -325,12 +325,22 @@ class _OrderDetailSheetContentState extends State<_OrderDetailSheetContent> {
 
   @override
   Widget build(BuildContext context) {
-    final config = context.watch<AppConfigCubit>();
-    final pointsToSolesRatio = config.getDouble('points_to_soles_ratio', 0.01);
-    final earningRate =
-        config.loyaltyGlobalEnabled
-            ? config.getDouble('points_earning_rate', 0.03)
-            : 0.0;
+    final configMetrics = context.select<
+      AppConfigCubit,
+      ({double ratio, double earningRate, bool loyaltyGlobalEnabled})
+    >(
+      (c) => (
+        ratio: c.getDouble('points_to_soles_ratio', 0.01),
+        earningRate:
+            c.loyaltyGlobalEnabled
+                ? c.getDouble('points_earning_rate', 0.03)
+                : 0.0,
+        loyaltyGlobalEnabled: c.loyaltyGlobalEnabled,
+      ),
+    );
+    final pointsToSolesRatio = configMetrics.ratio;
+    final earningRate = configMetrics.earningRate;
+    final loyaltyGlobalEnabled = configMetrics.loyaltyGlobalEnabled;
 
     return BlocBuilder<OrderDetailCubit, OrderDetailState>(
       buildWhen:
@@ -680,8 +690,7 @@ class _OrderDetailSheetContentState extends State<_OrderDetailSheetContent> {
                                         state.isCompleted &&
                                         order.paymentStatus ==
                                             _paymentStatusPaid,
-                                    isLoyaltyEnabled:
-                                        config.loyaltyGlobalEnabled,
+                                    isLoyaltyEnabled: loyaltyGlobalEnabled,
                                     taxAmount: order.taxAmount,
                                     subtotalAmount: order.subtotalAmount,
                                     currencySymbol: order.currencySymbol,
@@ -739,8 +748,7 @@ class _OrderDetailSheetContentState extends State<_OrderDetailSheetContent> {
                                         widget.onOrderUpdated?.call(updated);
                                       }
                                     },
-                                    isLoyaltyEnabled:
-                                        config.loyaltyGlobalEnabled,
+                                    isLoyaltyEnabled: loyaltyGlobalEnabled,
                                   );
                                 },
                               ),
@@ -796,7 +804,7 @@ class _OrderDetailSheetContentState extends State<_OrderDetailSheetContent> {
                                               0
                                           : 0;
 
-                                  if (config.loyaltyGlobalEnabled &&
+                                  if (loyaltyGlobalEnabled &&
                                       state.selectedCustomerId != null &&
                                       state.selectedCustomerId!.isNotEmpty &&
                                       !isCreditMethod) {

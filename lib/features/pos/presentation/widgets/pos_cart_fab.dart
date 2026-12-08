@@ -13,6 +13,10 @@ class PosCartFab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CartCubit, CartState>(
+      buildWhen:
+          (p, c) =>
+              p.items.length != c.items.length ||
+              p.totalAmount != c.totalAmount,
       builder: (context, cartState) {
         final hasItems = cartState.items.isNotEmpty;
         if (!hasItems && !alwaysShow) {

@@ -72,7 +72,9 @@ class _ActiveIngredientFormSheetState extends State<ActiveIngredientFormSheet> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final isEditing = widget.ingredientId != null;
-    final isSaving = context.watch<IngredientsCubit>().state.isSaving;
+    final isSaving = context.select<IngredientsCubit, bool>(
+      (c) => c.state.isSaving,
+    );
 
     return Material(
       color: Colors.white,

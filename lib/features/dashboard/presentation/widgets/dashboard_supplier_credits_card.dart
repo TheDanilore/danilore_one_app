@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/di/injection_container.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/adaptive_surface_card.dart';
@@ -662,7 +663,9 @@ class _HoverableSubBannerState extends State<_HoverableSubBanner> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
+          duration: PerformanceConfig.animDuration(
+            const Duration(milliseconds: 120),
+          ),
           curve: Curves.easeOutCubic,
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -743,7 +746,9 @@ class _DesktopSupplierCreditRowState extends State<_DesktopSupplierCreditRow> {
         child: GestureDetector(
           onTap: widget.onTap,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
+            duration: PerformanceConfig.animDuration(
+              const Duration(milliseconds: 120),
+            ),
             curve: Curves.easeOutCubic,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(

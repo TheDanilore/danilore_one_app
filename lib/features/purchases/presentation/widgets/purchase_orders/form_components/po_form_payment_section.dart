@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
+import 'package:danilore_one_app/features/app_config/domain/entities/currency_entity.dart';
 import 'package:danilore_one_app/features/app_config/presentation/bloc/app_config_cubit.dart';
 import 'package:danilore_one_app/features/financial/data/models/financial_account_model.dart';
 import 'package:danilore_one_app/features/financial/domain/utils/financial_currency_utils.dart';
@@ -82,8 +83,10 @@ class POFormPaymentSection extends StatelessWidget {
           // Selector de Moneda de Compra
           Builder(
             builder: (context) {
-              final appConfig = context.watch<AppConfigCubit>();
-              final activeCurrencies = appConfig.activeCurrencies;
+              final activeCurrencies =
+                  context.select<AppConfigCubit, List<CurrencyEntity>>(
+                    (c) => c.activeCurrencies,
+                  );
               if (activeCurrencies.length <= 1) return const SizedBox.shrink();
 
               final isForeign = currencyCode != 'PEN';

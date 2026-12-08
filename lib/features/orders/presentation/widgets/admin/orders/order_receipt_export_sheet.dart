@@ -167,12 +167,21 @@ class _OrderReceiptExportSheetState extends State<OrderReceiptExportSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final config = context.watch<AppConfigCubit>();
-    final businessName =
-        config.businessName.isNotEmpty ? config.businessName : 'DANILORE ONE';
-    final taxId = config.businessTaxId;
-    final address = config.businessAddress;
-    final phone = config.businessPhone;
+    final biz = context.select<
+      AppConfigCubit,
+      ({String name, String taxId, String address, String phone})
+    >(
+      (c) => (
+        name: c.businessName,
+        taxId: c.businessTaxId,
+        address: c.businessAddress,
+        phone: c.businessPhone,
+      ),
+    );
+    final businessName = biz.name.isNotEmpty ? biz.name : 'DANILORE ONE';
+    final taxId = biz.taxId;
+    final address = biz.address;
+    final phone = biz.phone;
 
     final titleText =
         widget.customTitle ??
@@ -252,7 +261,7 @@ class _OrderReceiptExportSheetState extends State<OrderReceiptExportSheet> {
             selectedFormat: _selectedFormat,
             isSaleSuccess: widget.isSaleSuccess,
             shortId: _shortId,
-            config: config,
+            config: context.read<AppConfigCubit>(),
             amountReceived: widget.amountReceived,
           ),
 

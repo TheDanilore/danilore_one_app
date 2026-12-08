@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/network/network_cubit.dart';
 import 'package:danilore_one_app/core/network/network_state.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
@@ -10,10 +11,14 @@ class AdminOfflineBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<NetworkCubit, NetworkState>(
+      buildWhen:
+          (p, c) => (p is NetworkConnected) != (c is NetworkConnected),
       builder: (context, state) {
         final isOnline = state is NetworkConnected;
         return AnimatedSize(
-          duration: const Duration(milliseconds: 300),
+          duration: PerformanceConfig.animDuration(
+            const Duration(milliseconds: 300),
+          ),
           curve: Curves.easeOutCubic,
           alignment: Alignment.topCenter,
           child:

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -68,7 +69,11 @@ class _DashboardScreenContentState extends State<_DashboardScreenContent> {
   @override
   void initState() {
     super.initState();
-    _loadVisibleWidgets();
+    if (sl.isRegistered<SharedPreferences>()) {
+      _hydrateVisibleWidgetsSync(sl<SharedPreferences>());
+    } else {
+      _loadVisibleWidgets();
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -82,6 +87,43 @@ class _DashboardScreenContentState extends State<_DashboardScreenContent> {
       final authUser = context.read<AuthCubit>().state.currentUser;
       BirthdayCelebrationDialog.checkAndShow(context, authUser);
     });
+  }
+
+  void _hydrateVisibleWidgetsSync(SharedPreferences prefs) {
+    try {
+      final list = prefs.getStringList(_prefsKey);
+      if (list == null) return;
+
+      final migratedV2 = prefs.getBool(_prefsMigratedV2Key) ?? false;
+      final migratedV3 = prefs.getBool(_prefsMigratedV3Key) ?? false;
+      final loaded = DashboardWidgetsCatalog.sanitizeVisibleIds(list);
+
+      var changed = false;
+      if (!migratedV2) {
+        loaded.add('stagnant_products');
+        loaded.add('active_credits');
+        unawaited(prefs.setBool(_prefsMigratedV2Key, true));
+        changed = true;
+      }
+      if (!migratedV3) {
+        loaded.add('financial_position');
+        loaded.add('supplier_credits');
+        unawaited(prefs.setBool(_prefsMigratedV3Key, true));
+        changed = true;
+      }
+      if (changed) {
+        unawaited(prefs.setStringList(_prefsKey, loaded.toList()));
+      }
+
+      _visibleWidgets = loaded;
+    } catch (e, st) {
+      LoggerService.e(
+        'Error cargando widgets visibles del dashboard desde preferencias',
+        tag: 'DASHBOARD_SCREEN',
+        error: e,
+        stackTrace: st,
+      );
+    }
   }
 
   Future<void> _loadVisibleWidgets() async {

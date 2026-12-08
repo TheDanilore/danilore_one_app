@@ -180,9 +180,26 @@ class _TopCustomersScreenState extends State<TopCustomersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<LoyaltyTopCustomersCubit>().state;
     final cubit = context.read<LoyaltyTopCustomersCubit>();
-    final list = state.participants;
+    final view = context.select<
+      LoyaltyTopCustomersCubit,
+      ({
+        List<CustomerEntity> participants,
+        int limit,
+        String periodLabel,
+        TopCustomersPeriod period,
+        bool isLoading,
+      })
+    >(
+      (c) => (
+        participants: c.state.participants,
+        limit: c.state.limit,
+        periodLabel: c.state.periodLabel,
+        period: c.state.period,
+        isLoading: c.state.isLoading,
+      ),
+    );
+    final list = view.participants;
 
     return AdminLayout(
       title: 'Top Clientes',
@@ -200,9 +217,9 @@ class _TopCustomersScreenState extends State<TopCustomersScreen> {
                       padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
                       child: _Header(
                         wide: wide,
-                        limit: state.limit,
-                        periodLabel: state.periodLabel,
-                        loading: state.isLoading,
+                        limit: view.limit,
+                        periodLabel: view.periodLabel,
+                        loading: view.isLoading,
                         onSpin: _openRoulette,
                       ),
                     ),
@@ -211,11 +228,11 @@ class _TopCustomersScreenState extends State<TopCustomersScreen> {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
                       child: _FilterToolbar(
-                        selectedPeriod: state.period,
-                        periodLabel: state.periodLabel,
+                        selectedPeriod: view.period,
+                        periodLabel: view.periodLabel,
                         limits: _limits,
-                        selectedLimit: state.limit,
-                        enabled: !state.isLoading,
+                        selectedLimit: view.limit,
+                        enabled: !view.isLoading,
                         onPeriodSelected: (p) {
                           if (p == TopCustomersPeriod.customMonth) {
                             _openMonthPicker(context);
@@ -228,7 +245,7 @@ class _TopCustomersScreenState extends State<TopCustomersScreen> {
                       ),
                     ),
                   ),
-                  if (state.isLoading)
+                  if (view.isLoading)
                     const SliverToBoxAdapter(child: TopCustomersShimmerList())
                   else if (list.isEmpty)
                     const SliverFillRemaining(

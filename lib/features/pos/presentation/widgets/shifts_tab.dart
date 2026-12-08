@@ -637,6 +637,19 @@ class _ShiftsTabState extends State<ShiftsTab> {
     final cubit = context.read<CashShiftsCubit>();
 
     return BlocBuilder<CashShiftsCubit, CashShiftsState>(
+      buildWhen:
+          (p, c) =>
+              p.shifts != c.shifts ||
+              p.isLoading != c.isLoading ||
+              p.filterStatus != c.filterStatus ||
+              p.dateFrom != c.dateFrom ||
+              p.dateTo != c.dateTo ||
+              p.profileFilter != c.profileFilter ||
+              p.totalOpenCount != c.totalOpenCount ||
+              p.totalClosedCount != c.totalClosedCount ||
+              p.currentPage != c.currentPage ||
+              p.totalPages != c.totalPages ||
+              p.totalCount != c.totalCount,
       builder: (context, state) {
         final shifts = state.shifts;
         final isLoading = state.isLoading;

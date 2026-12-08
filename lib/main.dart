@@ -100,13 +100,7 @@ class MyApp extends StatelessWidget {
         BlocProvider.value(value: authCubit),
         BlocProvider(create: (_) => sl<NetworkCubit>()),
         BlocProvider(create: (_) => sl<ThemeCubit>()),
-        BlocProvider(
-          create:
-              (_) =>
-                  sl<AppConfigCubit>()
-                    ..fetchSettings()
-                    ..loadBusinessInfo(),
-        ),
+        BlocProvider(create: (_) => sl<AppConfigCubit>()..loadConfig()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, themeMode) {

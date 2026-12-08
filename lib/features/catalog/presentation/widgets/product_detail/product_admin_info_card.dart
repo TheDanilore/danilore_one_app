@@ -11,9 +11,27 @@ class ProductAdminInfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final state = context.watch<ProductDetailCubit>().state;
     final cubit = context.read<ProductDetailCubit>();
     if (!cubit.isAdmin) return const SizedBox.shrink();
+
+    final metrics = context.select<
+      ProductDetailCubit,
+      ({
+        double effectiveCost,
+        double? baseWholesalePrice,
+        int? variantReorderPoint,
+        double effectivePrice,
+        int effectiveStock,
+      })
+    >(
+      (c) => (
+        effectiveCost: c.state.effectiveCost,
+        baseWholesalePrice: c.state.baseWholesalePrice,
+        variantReorderPoint: c.state.selectedVariant?.reorderPoint,
+        effectivePrice: c.state.effectivePrice,
+        effectiveStock: c.state.effectiveStock,
+      ),
+    );
 
     String currencySymbol = 'S/';
     try {
@@ -23,18 +41,18 @@ class ProductAdminInfoCard extends StatelessWidget {
     } catch (_) {}
 
     final product = cubit.product!;
-    final cost = state.effectiveCost;
-    final wPrice = state.baseWholesalePrice;
+    final cost = metrics.effectiveCost;
+    final wPrice = metrics.baseWholesalePrice;
     final int rPoint =
-        state.selectedVariant?.reorderPoint ??
+        metrics.variantReorderPoint ??
         (product.productVariants.isNotEmpty
             ? product.productVariants.fold(0, (sum, v) => sum + v.reorderPoint)
             : 0);
 
-    final retailProfitUnit = state.effectivePrice - cost;
+    final retailProfitUnit = metrics.effectivePrice - cost;
     final retailMargin =
-        (state.effectivePrice > 0)
-            ? (retailProfitUnit / state.effectivePrice) * 100
+        (metrics.effectivePrice > 0)
+            ? (retailProfitUnit / metrics.effectivePrice) * 100
             : 0.0;
 
     final wholesaleProfitUnit = wPrice != null ? wPrice - cost : 0.0;
@@ -43,7 +61,7 @@ class ProductAdminInfoCard extends StatelessWidget {
             ? (wholesaleProfitUnit / wPrice) * 100
             : 0.0;
 
-    final effectiveStock = state.effectiveStock;
+    final effectiveStock = metrics.effectiveStock;
     final projectedRetail = retailProfitUnit * effectiveStock;
     final projectedWholesale = wholesaleProfitUnit * effectiveStock;
     return Material(

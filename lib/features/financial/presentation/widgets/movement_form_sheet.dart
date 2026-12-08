@@ -321,7 +321,10 @@ class _MovementFormSheetState extends State<MovementFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final accState = context.watch<FinancialAccountsCubit>().state;
+    final accState = context.select<
+      FinancialAccountsCubit,
+      FinancialAccountsState
+    >((c) => c.state);
     final openAccountIds = context.select<CashShiftsCubit, Set<String>>(
       (c) => c.state.openAccountIds,
     );

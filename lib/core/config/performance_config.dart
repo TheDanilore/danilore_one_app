@@ -18,4 +18,9 @@ class PerformanceConfig {
 
   /// Indica entorno Web donde CanvasKit/SkWasm es sensible a saveLayer y blurs.
   static const bool isLowPowerWeb = kIsWeb;
+
+  /// En Web desactiva tweens continuos de [AnimatedContainer] para evitar
+  /// re-rasterizaciones por frame sobre SkWasm/CanvasKit.
+  static Duration animDuration(Duration mobileDuration) =>
+      kIsWeb ? Duration.zero : mobileDuration;
 }

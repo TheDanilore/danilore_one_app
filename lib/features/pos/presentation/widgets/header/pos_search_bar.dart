@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/utils/shortcut_utils.dart';
 
@@ -69,7 +70,8 @@ class PosSearchBar extends StatelessWidget {
                               )
                               : null,
                       boxShadow:
-                          !searchByIngredient
+                          !searchByIngredient &&
+                                  !PerformanceConfig.isLowPowerWeb
                               ? [
                                 BoxShadow(
                                   color: Colors.black.withValues(alpha: 0.06),
@@ -121,7 +123,7 @@ class PosSearchBar extends StatelessWidget {
                               )
                               : null,
                       boxShadow:
-                          searchByIngredient
+                          searchByIngredient && !PerformanceConfig.isLowPowerWeb
                               ? [
                                 BoxShadow(
                                   color: Colors.black.withValues(alpha: 0.06),
@@ -153,13 +155,16 @@ class PosSearchBar extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: activeBorderBlue, width: 1.5),
-              boxShadow: [
-                BoxShadow(
-                  color: activeBorderBlue.withValues(alpha: 0.08),
-                  blurRadius: 6,
-                  offset: const Offset(0, 1),
-                ),
-              ],
+              boxShadow:
+                  PerformanceConfig.isLowPowerWeb
+                      ? const []
+                      : [
+                        BoxShadow(
+                          color: activeBorderBlue.withValues(alpha: 0.08),
+                          blurRadius: 6,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
             ),
             child: Row(
               children: [

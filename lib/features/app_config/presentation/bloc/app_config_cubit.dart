@@ -177,44 +177,56 @@ class AppConfigCubit extends Cubit<AppConfigState> {
     ]);
   }
 
+  bool _isLoadingSettings = false;
+  bool _isLoadingBusinessInfo = false;
+
   Future<void> fetchSettings({bool force = false}) async {
-    if (state.status == ViewState.loading && !force) return;
+    if (_isLoadingSettings && !force) return;
     if (state.values.isNotEmpty && !force) return;
 
-    // SWR: Intentar cargar de caché local primero de inmediato (0ms shimmer)
-    if (state.values.isEmpty) {
-      try {
-        final cached = await _appConfigRepository.fetchCachedSettings();
-        if (cached != null && cached.isNotEmpty) {
-          emit(state.copyWith(values: cached, status: ViewState.success));
-        } else {
-          emit(
-            state.copyWith(status: ViewState.loading, clearErrorMessage: true),
-          );
+    _isLoadingSettings = true;
+    try {
+      // SWR: Intentar cargar de caché local primero de inmediato (0ms shimmer)
+      if (state.values.isEmpty) {
+        try {
+          final cached = await _appConfigRepository.fetchCachedSettings();
+          if (isClosed) return;
+          if (cached != null && cached.isNotEmpty) {
+            emit(state.copyWith(values: cached, status: ViewState.success));
+          } else {
+            emit(
+              state.copyWith(status: ViewState.loading, clearErrorMessage: true),
+            );
+          }
+        } catch (_) {
+          if (!isClosed) {
+            emit(
+              state.copyWith(status: ViewState.loading, clearErrorMessage: true),
+            );
+          }
         }
-      } catch (_) {
-        emit(
-          state.copyWith(status: ViewState.loading, clearErrorMessage: true),
-        );
       }
+
+      final result = await getAppSettingsUseCase(const NoParams());
+      if (isClosed) return;
+
+      result.fold(
+        (failure) {
+          if (state.values.isEmpty) {
+            emit(
+              state.copyWith(
+                status: ViewState.error,
+                errorMessage: failure.message,
+              ),
+            );
+          }
+        },
+        (settings) =>
+            emit(state.copyWith(status: ViewState.success, values: settings)),
+      );
+    } finally {
+      _isLoadingSettings = false;
     }
-
-    final result = await getAppSettingsUseCase(const NoParams());
-
-    result.fold(
-      (failure) {
-        if (state.values.isEmpty) {
-          emit(
-            state.copyWith(
-              status: ViewState.error,
-              errorMessage: failure.message,
-            ),
-          );
-        }
-      },
-      (settings) =>
-          emit(state.copyWith(status: ViewState.success, values: settings)),
-    );
   }
 
   Future<void> loadConnectionUrl() async {
@@ -226,59 +238,70 @@ class AppConfigCubit extends Cubit<AppConfigState> {
   }
 
   Future<void> loadBusinessInfo({bool force = false}) async {
-    if (state.status == ViewState.loading && !force) return;
+    if (_isLoadingBusinessInfo && !force) return;
     if (state.businessInfo != null && !force) return;
 
-    // SWR: Si no tenemos businessInfo en memoria, leemos caché local de inmediato
-    if (state.businessInfo == null) {
-      try {
-        final cached = await _appConfigRepository.fetchCachedBusinessInfo();
-        if (cached != null) {
-          emit(state.copyWith(businessInfo: cached, status: ViewState.success));
-        } else {
-          emit(
-            state.copyWith(status: ViewState.loading, clearErrorMessage: true),
-          );
+    _isLoadingBusinessInfo = true;
+    try {
+      // SWR: Si no tenemos businessInfo en memoria, leemos caché local de inmediato
+      if (state.businessInfo == null) {
+        try {
+          final cached = await _appConfigRepository.fetchCachedBusinessInfo();
+          if (isClosed) return;
+          if (cached != null) {
+            emit(
+              state.copyWith(businessInfo: cached, status: ViewState.success),
+            );
+          } else {
+            emit(
+              state.copyWith(status: ViewState.loading, clearErrorMessage: true),
+            );
+          }
+        } catch (_) {
+          if (!isClosed) {
+            emit(
+              state.copyWith(status: ViewState.loading, clearErrorMessage: true),
+            );
+          }
         }
-      } catch (_) {
-        emit(
-          state.copyWith(status: ViewState.loading, clearErrorMessage: true),
-        );
       }
-    }
 
-    final result = await getBusinessInfoUseCase(const NoParams());
+      final result = await getBusinessInfoUseCase(const NoParams());
+      if (isClosed) return;
 
-    result.fold(
-      (failure) {
-        LoggerService.e(
-          'Fallo al cargar información del negocio en Cubit: ${failure.message}',
-          tag: 'AppConfigCubit',
-        );
-        if (state.businessInfo == null) {
-          emit(
-            state.copyWith(
-              status: ViewState.error,
-              errorMessage: failure.message,
-              businessInfo: const BusinessInfoEntity(
-                businessName: 'Sin configurar',
-                taxId: '',
-                address: '',
-                phone: '',
-                logoUrl: '',
-                loyaltyGlobalEnabled: false,
-                loyaltyCustomerVisible: false,
-              ),
-            ),
+      result.fold(
+        (failure) {
+          LoggerService.e(
+            'Fallo al cargar información del negocio en Cubit: ${failure.message}',
+            tag: 'AppConfigCubit',
           );
-        }
-      },
-      (info) {
-        if (info != null) {
-          emit(state.copyWith(status: ViewState.success, businessInfo: info));
-        }
-      },
-    );
+          if (state.businessInfo == null) {
+            emit(
+              state.copyWith(
+                status: ViewState.error,
+                errorMessage: failure.message,
+                businessInfo: const BusinessInfoEntity(
+                  businessName: 'Sin configurar',
+                  taxId: '',
+                  address: '',
+                  phone: '',
+                  logoUrl: '',
+                  loyaltyGlobalEnabled: false,
+                  loyaltyCustomerVisible: false,
+                ),
+              ),
+            );
+          }
+        },
+        (info) {
+          if (info != null) {
+            emit(state.copyWith(status: ViewState.success, businessInfo: info));
+          }
+        },
+      );
+    } finally {
+      _isLoadingBusinessInfo = false;
+    }
   }
 
   Future<bool> saveBusinessInfo({

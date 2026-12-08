@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/services/app_feedback_service.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/utils/shortcut_utils.dart';
@@ -180,7 +181,9 @@ class _CatalogHeaderState extends State<CatalogHeader> {
         final isDesktop = constraints.maxWidth >= 900;
 
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
+          duration: PerformanceConfig.animDuration(
+            const Duration(milliseconds: 250),
+          ),
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkSurface : Colors.white,
             border: Border(
@@ -239,7 +242,9 @@ class _CatalogHeaderState extends State<CatalogHeader> {
                   mouseCursor: SystemMouseCursors.click,
                   borderRadius: BorderRadius.circular(8),
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
+                    duration: PerformanceConfig.animDuration(
+                      const Duration(milliseconds: 180),
+                    ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 8,
@@ -265,7 +270,8 @@ class _CatalogHeaderState extends State<CatalogHeader> {
                               )
                               : null,
                       boxShadow:
-                          !widget.searchByIngredient
+                          !widget.searchByIngredient &&
+                                  !PerformanceConfig.isLowPowerWeb
                               ? [
                                 BoxShadow(
                                   color: Colors.black.withValues(
@@ -305,7 +311,9 @@ class _CatalogHeaderState extends State<CatalogHeader> {
                   mouseCursor: SystemMouseCursors.click,
                   borderRadius: BorderRadius.circular(8),
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
+                    duration: PerformanceConfig.animDuration(
+                      const Duration(milliseconds: 180),
+                    ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 8,
@@ -331,7 +339,8 @@ class _CatalogHeaderState extends State<CatalogHeader> {
                               )
                               : null,
                       boxShadow:
-                          widget.searchByIngredient
+                          widget.searchByIngredient &&
+                                  !PerformanceConfig.isLowPowerWeb
                               ? [
                                 BoxShadow(
                                   color: Colors.black.withValues(
@@ -371,15 +380,18 @@ class _CatalogHeaderState extends State<CatalogHeader> {
                 color: isDark ? AppColors.darkSurfaceElevated : Colors.white,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: activeBorderBlue, width: 1.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: activeBorderBlue.withValues(
-                      alpha: isDark ? 0.15 : 0.08,
-                    ),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                boxShadow:
+                    PerformanceConfig.isLowPowerWeb
+                        ? const []
+                        : [
+                          BoxShadow(
+                            color: activeBorderBlue.withValues(
+                              alpha: isDark ? 0.15 : 0.08,
+                            ),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
               ),
               child: Row(
                 children: [
@@ -581,7 +593,9 @@ class _CatalogHeaderState extends State<CatalogHeader> {
                           onTap: () => widget.onToggleTableView!(false),
                           borderRadius: BorderRadius.circular(7),
                           child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
+                            duration: PerformanceConfig.animDuration(
+                              const Duration(milliseconds: 150),
+                            ),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
                               vertical: 7,
@@ -595,7 +609,8 @@ class _CatalogHeaderState extends State<CatalogHeader> {
                                       : Colors.transparent,
                               borderRadius: BorderRadius.circular(7),
                               boxShadow:
-                                  !widget.isTableView
+                                  !widget.isTableView &&
+                                          !PerformanceConfig.isLowPowerWeb
                                       ? [
                                         BoxShadow(
                                           color: Colors.black.withValues(
@@ -630,7 +645,9 @@ class _CatalogHeaderState extends State<CatalogHeader> {
                           onTap: () => widget.onToggleTableView!(true),
                           borderRadius: BorderRadius.circular(7),
                           child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
+                            duration: PerformanceConfig.animDuration(
+                              const Duration(milliseconds: 150),
+                            ),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
                               vertical: 7,
@@ -644,7 +661,8 @@ class _CatalogHeaderState extends State<CatalogHeader> {
                                       : Colors.transparent,
                               borderRadius: BorderRadius.circular(7),
                               boxShadow:
-                                  widget.isTableView
+                                  widget.isTableView &&
+                                          !PerformanceConfig.isLowPowerWeb
                                       ? [
                                         BoxShadow(
                                           color: Colors.black.withValues(

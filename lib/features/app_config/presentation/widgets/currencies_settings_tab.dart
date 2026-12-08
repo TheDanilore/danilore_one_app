@@ -34,8 +34,9 @@ class _CurrenciesSettingsTabState extends State<CurrenciesSettingsTab>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final user = context.watch<AuthCubit>().state.currentUser;
-    final canEdit = user?.hasPermission('settings.edit') ?? false;
+    final canEdit = context.select<AuthCubit, bool>(
+      (c) => c.state.currentUser?.hasPermission('settings.edit') ?? false,
+    );
 
     return BlocBuilder<AppConfigCubit, AppConfigState>(
       builder: (context, state) {

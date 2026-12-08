@@ -142,6 +142,7 @@ class _PosAddToCartSheetState extends State<PosAddToCartSheet> {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<PosAddToCartCubit, PosAddToCartState>(
+      buildWhen: (p, c) => p != c,
       builder: (context, state) {
         if (state is PosAddToCartInitial || state is PosAddToCartLoading) {
           return const _LoadingSheet();

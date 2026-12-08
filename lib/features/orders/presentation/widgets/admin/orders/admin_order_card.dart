@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/utils/app_date_formats.dart';
 import 'package:danilore_one_app/features/orders/domain/entities/order_entity.dart';
@@ -104,7 +105,7 @@ class _AdminOrderCardState extends State<AdminOrderCard> {
         width: (isSelected || hovered) ? 1.5 : 1.0,
       ),
       boxShadow:
-          isDark
+          (isDark || PerformanceConfig.isLowPowerWeb)
               ? const []
               : [
                 BoxShadow(
@@ -114,7 +115,7 @@ class _AdminOrderCardState extends State<AdminOrderCard> {
                           : Colors.black.withValues(
                             alpha: hovered ? 0.07 : 0.03,
                           ),
-                  blurRadius: isSelected ? 14 : (hovered ? 12 : 6),
+                  blurRadius: 6,
                   offset: Offset(0, hovered ? 4 : 2),
                 ),
               ],
@@ -506,7 +507,9 @@ class _AdminOrderCardState extends State<AdminOrderCard> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
+        duration: PerformanceConfig.animDuration(
+          const Duration(milliseconds: 160),
+        ),
         curve: Curves.easeOut,
         transform: Matrix4.translationValues(0, hovered ? -2 : 0, 0),
         decoration: decoration,

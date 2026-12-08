@@ -46,6 +46,9 @@ class FakeAppConfigCubit extends Cubit<AppConfigState>
   FakeAppConfigCubit() : super(const AppConfigState());
 
   @override
+  Future<void> loadConfig({bool force = false}) async {}
+
+  @override
   Future<void> fetchSettings({bool force = false}) async {}
 
   @override

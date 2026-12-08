@@ -96,8 +96,6 @@ import '../../features/catalog/domain/usecases/catalog_category_mutations_uc.dar
     as _i110;
 import '../../features/catalog/domain/usecases/catalog_form_mutations_uc.dart'
     as _i1067;
-import '../../features/catalog/domain/usecases/catalog_image_ucs.dart'
-    as _i1014;
 import '../../features/catalog/domain/usecases/catalog_ingredient_mutations_uc.dart'
     as _i538;
 import '../../features/catalog/domain/usecases/catalog_ingredient_ucs.dart'
@@ -114,8 +112,6 @@ import '../../features/catalog/domain/usecases/export_catalog_pdf_usecase.dart'
     as _i961;
 import '../../features/catalog/domain/usecases/export_product_pdf_usecase.dart'
     as _i967;
-import '../../features/catalog/domain/usecases/get_active_products_and_variants_uc.dart'
-    as _i753;
 import '../../features/catalog/domain/usecases/get_admin_financial_data_usecase.dart'
     as _i712;
 import '../../features/catalog/domain/usecases/get_attributes_uc.dart' as _i487;
@@ -144,8 +140,6 @@ import '../../features/catalog/presentation/bloc/bulk_import/bulk_import_cubit.d
     as _i314;
 import '../../features/catalog/presentation/bloc/categories/categories_cubit.dart'
     as _i1009;
-import '../../features/catalog/presentation/bloc/customer_catalog/customer_catalog_cubit.dart'
-    as _i991;
 import '../../features/catalog/presentation/bloc/ingredients/ingredients_cubit.dart'
     as _i635;
 import '../../features/catalog/presentation/bloc/product_detail/product_detail_cache.dart'
@@ -209,14 +203,8 @@ import '../../features/dashboard/data/repositories_impl/dashboard_repository_imp
     as _i583;
 import '../../features/dashboard/domain/repositories/dashboard_repository.dart'
     as _i665;
-import '../../features/dashboard/domain/usecases/get_critical_batches_usecase.dart'
-    as _i622;
 import '../../features/dashboard/domain/usecases/get_dashboard_bundle_usecase.dart'
-    as _i894;
-import '../../features/dashboard/domain/usecases/get_inventory_metrics_usecase.dart'
-    as _i139;
-import '../../features/dashboard/domain/usecases/get_sales_metrics_usecase.dart'
-    as _i407;
+    as _i893;
 import '../../features/dashboard/presentation/bloc/dashboard_cubit.dart'
     as _i58;
 import '../../features/financial/data/repositories_impl/account_movements_repository_impl.dart'
@@ -307,8 +295,6 @@ import '../../features/inventory/domain/usecases/get_open_cash_shifts_usecase.da
     as _i121;
 import '../../features/inventory/domain/usecases/get_warehouses_usecase.dart'
     as _i71;
-import '../../features/inventory/domain/usecases/save_warehouse_layout_usecase.dart'
-    as _i447;
 import '../../features/inventory/domain/usecases/save_warehouse_usecase.dart'
     as _i656;
 import '../../features/inventory/domain/usecases/toggle_warehouse_status_usecase.dart'
@@ -335,31 +321,10 @@ import '../../features/loyalty/data/repositories_impl/loyalty_repository_impl.da
     as _i643;
 import '../../features/loyalty/domain/repositories/loyalty_repository.dart'
     as _i747;
-import '../../features/loyalty/domain/usecases/claim_daily_checkin_uc.dart'
-    as _i380;
-import '../../features/loyalty/domain/usecases/get_latest_checkin_uc.dart'
-    as _i696;
-import '../../features/loyalty/domain/usecases/get_loyalty_dashboard_uc.dart'
-    as _i627;
-import '../../features/loyalty/domain/usecases/get_loyalty_profile_uc.dart'
-    as _i589;
-import '../../features/loyalty/domain/usecases/get_today_checkin_uc.dart'
-    as _i893;
-import '../../features/loyalty/domain/usecases/get_today_mini_games_uc.dart'
-    as _i232;
 import '../../features/loyalty/domain/usecases/get_top_customers_uc.dart'
     as _i34;
-import '../../features/loyalty/domain/usecases/get_wallet_balance_uc.dart'
-    as _i631;
-import '../../features/loyalty/domain/usecases/get_wallet_movements_uc.dart'
-    as _i829;
-import '../../features/loyalty/domain/usecases/record_mini_game_uc.dart'
-    as _i626;
-import '../../features/loyalty/presentation/bloc/points/points_cubit.dart'
-    as _i789;
 import '../../features/loyalty/presentation/bloc/top_customers/loyalty_top_customers_cubit.dart'
     as _i739;
-import '../../features/loyalty/presentation/bloc/wallet_cubit.dart' as _i1028;
 import '../../features/main_navigation/data/datasources/inventory_alert_source_impl.dart'
     as _i231;
 import '../../features/main_navigation/domain/entities/inventory_alert_rules.dart'
@@ -378,7 +343,6 @@ import '../../features/orders/domain/repositories/checkout_repository.dart'
     as _i760;
 import '../../features/orders/domain/repositories/orders_repository.dart'
     as _i992;
-import '../../features/orders/domain/usecases/cancel_order_uc.dart' as _i534;
 import '../../features/orders/domain/usecases/check_active_cash_shift_uc.dart'
     as _i864;
 import '../../features/orders/domain/usecases/get_customer_orders_uc.dart'
@@ -416,9 +380,6 @@ import '../../features/orders/domain/usecases/update_order_status_uc.dart'
 import '../../features/orders/domain/usecases/verify_stock_uc.dart' as _i713;
 import '../../features/orders/domain/usecases/watch_pending_orders_count_uc.dart'
     as _i981;
-import '../../features/orders/presentation/bloc/checkout_cubit.dart' as _i602;
-import '../../features/orders/presentation/bloc/customer_orders/customer_orders_cubit.dart'
-    as _i442;
 import '../../features/orders/presentation/bloc/order_detail/order_detail_cubit.dart'
     as _i808;
 import '../../features/orders/presentation/bloc/orders/orders_cubit.dart'
@@ -492,36 +453,26 @@ import '../../features/purchases/domain/usecases/get_active_cash_shift_usecase.d
     as _i1008;
 import '../../features/purchases/domain/usecases/get_active_suppliers_uc.dart'
     as _i664;
-import '../../features/purchases/domain/usecases/get_admin_profile_id_usecase.dart'
-    as _i964;
-import '../../features/purchases/domain/usecases/get_existing_credit_supplier_ids_usecase.dart'
-    as _i440;
 import '../../features/purchases/domain/usecases/get_financial_accounts_usecase.dart'
     as _i867;
 import '../../features/purchases/domain/usecases/get_pending_purchase_orders_typed_usecase.dart'
     as _i417;
-import '../../features/purchases/domain/usecases/get_pending_purchase_orders_usecase.dart'
-    as _i261;
 import '../../features/purchases/domain/usecases/get_purchase_order_by_id_usecase.dart'
     as _i611;
 import '../../features/purchases/domain/usecases/get_purchase_order_form_catalogs_usecase.dart'
     as _i913;
 import '../../features/purchases/domain/usecases/get_supplier_credit_usecase.dart'
     as _i348;
-import '../../features/purchases/domain/usecases/receive_purchase_order_items_usecase.dart'
-    as _i321;
 import '../../features/purchases/domain/usecases/register_order_payment_usecase.dart'
     as _i598;
 import '../../features/purchases/domain/usecases/register_supplier_payment_usecase.dart'
     as _i955;
 import '../../features/purchases/domain/usecases/save_supplier_credit_usecase.dart'
-    as _i323;
+    as _i321;
 import '../../features/purchases/domain/usecases/save_supplier_usecase.dart'
     as _i842;
 import '../../features/purchases/domain/usecases/search_available_suppliers_usecase.dart'
     as _i918;
-import '../../features/purchases/domain/usecases/search_suppliers_usecase.dart'
-    as _i142;
 import '../../features/purchases/domain/usecases/toggle_supplier_credit_usecase.dart'
     as _i349;
 import '../../features/purchases/domain/usecases/toggle_supplier_status_usecase.dart'
@@ -576,7 +527,6 @@ import '../../features/users/presentation/bloc/users/users_cubit.dart' as _i451;
 import '../localization/bloc/locale_cubit.dart' as _i119;
 import '../network/network_cubit.dart' as _i11;
 import '../services/logger_service.dart' as _i141;
-import '../theme/bloc/theme_cubit.dart' as _i735;
 import 'register_module.dart' as _i291;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -595,7 +545,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i119.LocaleCubit>(() => _i119.LocaleCubit());
     gh.lazySingleton<_i11.NetworkCubit>(() => _i11.NetworkCubit());
     gh.lazySingleton<_i141.LoggerService>(() => const _i141.LoggerService());
-    gh.lazySingleton<_i735.ThemeCubit>(() => _i735.ThemeCubit());
     gh.lazySingleton<_i679.ProductDetailCache>(
       () => _i679.ProductDetailCache(),
     );
@@ -745,15 +694,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i362.PurchaseOrdersRepository>(
       () => _i145.PurchaseOrdersRepositoryImpl(),
     );
-    gh.lazySingleton<_i622.GetCriticalBatchesUseCase>(
-      () => _i622.GetCriticalBatchesUseCase(gh<_i665.DashboardRepository>()),
-    );
-    gh.lazySingleton<_i139.GetInventoryMetricsUseCase>(
-      () => _i139.GetInventoryMetricsUseCase(gh<_i665.DashboardRepository>()),
-    );
-    gh.lazySingleton<_i407.GetSalesMetricsUseCase>(
-      () => _i407.GetSalesMetricsUseCase(gh<_i665.DashboardRepository>()),
-    );
     gh.lazySingleton<_i511.PosRepository>(() => _i125.PosRepositoryImpl());
     gh.factory<_i629.RolesCubit>(
       () => _i629.RolesCubit(gh<_i1024.RolesRepository>()),
@@ -806,11 +746,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1040.DeleteProductUC>(
       () => _i1040.DeleteProductUC(gh<_i570.ProductsRepository>()),
     );
-    gh.factory<_i753.GetActiveProductsAndVariantsUseCase>(
-      () => _i753.GetActiveProductsAndVariantsUseCase(
-        gh<_i570.ProductsRepository>(),
-      ),
-    );
     gh.lazySingleton<_i382.CreateAttributeUseCase>(
       () => _i382.CreateAttributeUseCase(gh<_i570.ProductsRepository>()),
     );
@@ -843,21 +778,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i1067.BulkSetProductsActiveUC>(
       () => _i1067.BulkSetProductsActiveUC(gh<_i570.ProductsRepository>()),
-    );
-    gh.lazySingleton<_i1014.GetProductImagesUC>(
-      () => _i1014.GetProductImagesUC(gh<_i570.ProductsRepository>()),
-    );
-    gh.lazySingleton<_i1014.UploadImageToStorageUC>(
-      () => _i1014.UploadImageToStorageUC(gh<_i570.ProductsRepository>()),
-    );
-    gh.lazySingleton<_i1014.DeleteProductImageUC>(
-      () => _i1014.DeleteProductImageUC(gh<_i570.ProductsRepository>()),
-    );
-    gh.lazySingleton<_i1014.SyncProductImagesUC>(
-      () => _i1014.SyncProductImagesUC(gh<_i570.ProductsRepository>()),
-    );
-    gh.lazySingleton<_i1014.ClearVariantImagesUC>(
-      () => _i1014.ClearVariantImagesUC(gh<_i570.ProductsRepository>()),
     );
     gh.lazySingleton<_i929.GetVariantByIdUC>(
       () => _i929.GetVariantByIdUC(gh<_i570.ProductsRepository>()),
@@ -1027,11 +947,6 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i348.GetSupplierCreditUseCase(gh<_i362.PurchaseOrdersRepository>()),
     );
-    gh.lazySingleton<_i321.ReceivePurchaseOrderItemsUseCase>(
-      () => _i321.ReceivePurchaseOrderItemsUseCase(
-        gh<_i362.PurchaseOrdersRepository>(),
-      ),
-    );
     gh.lazySingleton<_i598.RegisterOrderPaymentUseCase>(
       () => _i598.RegisterOrderPaymentUseCase(
         gh<_i362.PurchaseOrdersRepository>(),
@@ -1117,9 +1032,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i71.GetWarehousesUseCase>(
       () => _i71.GetWarehousesUseCase(gh<_i317.WarehousesRepository>()),
     );
-    gh.factory<_i447.SaveWarehouseLayoutUseCase>(
-      () => _i447.SaveWarehouseLayoutUseCase(gh<_i317.WarehousesRepository>()),
-    );
     gh.factory<_i656.SaveWarehouseUseCase>(
       () => _i656.SaveWarehouseUseCase(gh<_i317.WarehousesRepository>()),
     );
@@ -1127,35 +1039,8 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i275.ToggleWarehouseStatusUseCase(gh<_i317.WarehousesRepository>()),
     );
-    gh.factory<_i627.GetLoyaltyDashboardUC>(
-      () => _i627.GetLoyaltyDashboardUC(gh<_i747.LoyaltyRepository>()),
-    );
-    gh.lazySingleton<_i380.ClaimDailyCheckinUC>(
-      () => _i380.ClaimDailyCheckinUC(gh<_i747.LoyaltyRepository>()),
-    );
-    gh.lazySingleton<_i696.GetLatestCheckinUC>(
-      () => _i696.GetLatestCheckinUC(gh<_i747.LoyaltyRepository>()),
-    );
-    gh.lazySingleton<_i589.GetLoyaltyProfileUC>(
-      () => _i589.GetLoyaltyProfileUC(gh<_i747.LoyaltyRepository>()),
-    );
-    gh.lazySingleton<_i893.GetTodayCheckinUC>(
-      () => _i893.GetTodayCheckinUC(gh<_i747.LoyaltyRepository>()),
-    );
-    gh.lazySingleton<_i232.GetTodayMiniGamesUC>(
-      () => _i232.GetTodayMiniGamesUC(gh<_i747.LoyaltyRepository>()),
-    );
     gh.lazySingleton<_i34.GetTopCustomersUC>(
       () => _i34.GetTopCustomersUC(gh<_i747.LoyaltyRepository>()),
-    );
-    gh.lazySingleton<_i631.GetWalletBalanceUC>(
-      () => _i631.GetWalletBalanceUC(gh<_i747.LoyaltyRepository>()),
-    );
-    gh.lazySingleton<_i829.GetWalletMovementsUC>(
-      () => _i829.GetWalletMovementsUC(gh<_i747.LoyaltyRepository>()),
-    );
-    gh.lazySingleton<_i626.RecordMiniGameUC>(
-      () => _i626.RecordMiniGameUC(gh<_i747.LoyaltyRepository>()),
     );
     gh.lazySingleton<_i422.InventoryRepository>(
       () =>
@@ -1199,18 +1084,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i557.CustomerLocationsRepository>(),
       ),
     );
-    gh.lazySingleton<_i894.GetDashboardBundleUseCase>(
-      () => _i894.GetDashboardBundleUseCase(gh<_i665.DashboardRepository>()),
+    gh.lazySingleton<_i893.GetDashboardBundleUseCase>(
+      () => _i893.GetDashboardBundleUseCase(gh<_i665.DashboardRepository>()),
     );
-    gh.lazySingleton<_i894.GetDashboardSalesBundleUseCase>(
+    gh.lazySingleton<_i893.GetDashboardSalesBundleUseCase>(
       () =>
-          _i894.GetDashboardSalesBundleUseCase(gh<_i665.DashboardRepository>()),
+          _i893.GetDashboardSalesBundleUseCase(gh<_i665.DashboardRepository>()),
     );
-    gh.lazySingleton<_i894.GetTopCustomersPeriodUseCase>(
-      () => _i894.GetTopCustomersPeriodUseCase(gh<_i665.DashboardRepository>()),
+    gh.lazySingleton<_i893.GetTopCustomersPeriodUseCase>(
+      () => _i893.GetTopCustomersPeriodUseCase(gh<_i665.DashboardRepository>()),
     );
-    gh.lazySingleton<_i894.ClearDashboardCacheUseCase>(
-      () => _i894.ClearDashboardCacheUseCase(gh<_i665.DashboardRepository>()),
+    gh.lazySingleton<_i893.ClearDashboardCacheUseCase>(
+      () => _i893.ClearDashboardCacheUseCase(gh<_i665.DashboardRepository>()),
     );
     gh.lazySingleton<_i596.ClearCartUseCase>(
       () => _i596.ClearCartUseCase(gh<_i322.CartRepository>()),
@@ -1274,10 +1159,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i58.DashboardCubit>(
       () => _i58.DashboardCubit(
-        getDashboardBundle: gh<_i894.GetDashboardBundleUseCase>(),
-        getDashboardSalesBundle: gh<_i894.GetDashboardSalesBundleUseCase>(),
-        getTopCustomersPeriod: gh<_i894.GetTopCustomersPeriodUseCase>(),
-        clearDashboardCache: gh<_i894.ClearDashboardCacheUseCase>(),
+        getDashboardBundle: gh<_i893.GetDashboardBundleUseCase>(),
+        getDashboardSalesBundle: gh<_i893.GetDashboardSalesBundleUseCase>(),
+        getTopCustomersPeriod: gh<_i893.GetTopCustomersPeriodUseCase>(),
+        clearDashboardCache: gh<_i893.ClearDashboardCacheUseCase>(),
       ),
     );
     gh.lazySingleton<_i876.CustomersRepository>(
@@ -1412,15 +1297,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i123.SupplierCreditsRepository>(),
       ),
     );
-    gh.lazySingleton<_i964.GetAdminProfileIdUseCase>(
-      () =>
-          _i964.GetAdminProfileIdUseCase(gh<_i123.SupplierCreditsRepository>()),
-    );
-    gh.lazySingleton<_i440.GetExistingCreditSupplierIdsUseCase>(
-      () => _i440.GetExistingCreditSupplierIdsUseCase(
-        gh<_i123.SupplierCreditsRepository>(),
-      ),
-    );
     gh.lazySingleton<_i867.GetFinancialAccountsUseCase>(
       () => _i867.GetFinancialAccountsUseCase(
         gh<_i123.SupplierCreditsRepository>(),
@@ -1431,18 +1307,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i123.SupplierCreditsRepository>(),
       ),
     );
-    gh.lazySingleton<_i261.GetPendingPurchaseOrdersUseCase>(
-      () => _i261.GetPendingPurchaseOrdersUseCase(
-        gh<_i123.SupplierCreditsRepository>(),
-      ),
-    );
     gh.lazySingleton<_i955.RegisterSupplierPaymentUseCase>(
       () => _i955.RegisterSupplierPaymentUseCase(
         gh<_i123.SupplierCreditsRepository>(),
       ),
     );
-    gh.lazySingleton<_i323.SaveSupplierCreditUseCase>(
-      () => _i323.SaveSupplierCreditUseCase(
+    gh.lazySingleton<_i321.SaveSupplierCreditUseCase>(
+      () => _i321.SaveSupplierCreditUseCase(
         gh<_i123.SupplierCreditsRepository>(),
       ),
     );
@@ -1450,9 +1321,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i918.SearchAvailableSuppliersUseCase(
         gh<_i123.SupplierCreditsRepository>(),
       ),
-    );
-    gh.lazySingleton<_i142.SearchSuppliersUseCase>(
-      () => _i142.SearchSuppliersUseCase(gh<_i123.SupplierCreditsRepository>()),
     );
     gh.lazySingleton<_i349.ToggleSupplierCreditUseCase>(
       () => _i349.ToggleSupplierCreditUseCase(
@@ -1526,14 +1394,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i945.GetActiveWarehousesUseCase>(),
       ),
     );
-    gh.factory<_i991.CustomerCatalogCubit>(
-      () => _i991.CustomerCatalogCubit(
-        getCategoriesUC: gh<_i701.GetCategoriesUC>(),
-        getProductsUC: gh<_i222.GetProductsUC>(),
-        getProductStockUC: gh<_i958.GetProductStockUC>(),
-        catalogRepository: gh<_i540.CatalogSearchRepository>(),
-      ),
-    );
     gh.factory<_i761.CustomerCreditMovementsCubit>(
       () => _i761.CustomerCreditMovementsCubit(
         gh<_i4.CustomerCreditsRepository>(),
@@ -1580,12 +1440,6 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i121.GetOpenCashShiftsUseCase(gh<_i74.InventoryEntriesRepository>()),
     );
-    gh.factory<_i1028.WalletCubit>(
-      () => _i1028.WalletCubit(
-        getWalletBalanceUC: gh<_i631.GetWalletBalanceUC>(),
-        supabase: gh<_i454.SupabaseClient>(),
-      ),
-    );
     gh.lazySingleton<_i31.BulkToggleSuppliersStatusUseCase>(
       () => _i31.BulkToggleSuppliersStatusUseCase(
         gh<_i943.SuppliersRepository>(),
@@ -1602,14 +1456,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i177.ToggleSupplierStatusUseCase>(
       () => _i177.ToggleSupplierStatusUseCase(gh<_i943.SuppliersRepository>()),
-    );
-    gh.factory<_i602.CheckoutCubit>(
-      () => _i602.CheckoutCubit(
-        getDefaultAddressUc: gh<_i828.GetDefaultAddressUc>(),
-        verifyStockUc: gh<_i713.VerifyStockUc>(),
-        processCheckoutUc: gh<_i446.ProcessCheckoutUc>(),
-        sendWhatsAppOrderUc: gh<_i895.SendWhatsAppOrderUc>(),
-      ),
     );
     gh.factory<_i792.CustomerCreditsCubit>(
       () => _i792.CustomerCreditsCubit(
@@ -1641,9 +1487,6 @@ extension GetItInjectableX on _i174.GetIt {
         fetchPurchaseOrderItems: gh<_i731.FetchPurchaseOrderItemsUseCase>(),
         draftService: gh<_i262.PurchaseOrderDraftService>(),
       ),
-    );
-    gh.lazySingleton<_i534.CancelOrderUc>(
-      () => _i534.CancelOrderUc(gh<_i992.OrdersRepository>()),
     );
     gh.lazySingleton<_i617.GetFilteredOrdersUc>(
       () => _i617.GetFilteredOrdersUc(gh<_i992.OrdersRepository>()),
@@ -1742,15 +1585,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i13.TopCustomersCubit>(
       () => _i13.TopCustomersCubit(gh<_i1019.GetTopCustomersUseCase>()),
-    );
-    gh.factory<_i789.PointsCubit>(
-      () => _i789.PointsCubit(
-        getLoyaltyDashboardUC: gh<_i627.GetLoyaltyDashboardUC>(),
-        getWalletMovementsUC: gh<_i829.GetWalletMovementsUC>(),
-        claimDailyCheckinUC: gh<_i380.ClaimDailyCheckinUC>(),
-        recordMiniGameUC: gh<_i626.RecordMiniGameUC>(),
-        supabase: gh<_i454.SupabaseClient>(),
-      ),
     );
     gh.lazySingleton<_i70.CustomersCubit>(
       () => _i70.CustomersCubit(
@@ -1868,7 +1702,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i137.SupplierCreditAccountFormCubit>(
       () => _i137.SupplierCreditAccountFormCubit(
         gh<_i918.SearchAvailableSuppliersUseCase>(),
-        gh<_i323.SaveSupplierCreditUseCase>(),
+        gh<_i321.SaveSupplierCreditUseCase>(),
       ),
     );
     gh.lazySingleton<_i218.AccountMovementsCubit>(
@@ -1937,13 +1771,6 @@ extension GetItInjectableX on _i174.GetIt {
         getCachedOrderItemsUc: gh<_i517.GetCachedOrderItemsUc>(),
         shareOrderTicketPdfUc: gh<_i517.ShareOrderTicketPdfUc>(),
         getActiveWarehouses: gh<_i945.GetActiveWarehousesUseCase>(),
-      ),
-    );
-    gh.factory<_i442.CustomerOrdersCubit>(
-      () => _i442.CustomerOrdersCubit(
-        getCustomerOrdersUc: gh<_i857.GetCustomerOrdersUc>(),
-        getOrderItemsUc: gh<_i812.GetOrderItemsUc>(),
-        getCurrentProfileIdUc: gh<_i927.GetCurrentProfileIdUseCase>(),
       ),
     );
     gh.lazySingleton<_i1067.CatalogFormMutationsUC>(

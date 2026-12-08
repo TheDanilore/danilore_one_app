@@ -5,6 +5,7 @@ import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:danilore_one_app/core/services/app_feedback_service.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
+import 'package:danilore_one_app/features/customers/domain/entities/customer_entity.dart';
 import 'package:danilore_one_app/features/loyalty/presentation/bloc/top_customers/loyalty_top_customers_cubit.dart';
 import 'package:danilore_one_app/features/loyalty/presentation/widgets/top_customers/winner_dialog.dart';
 
@@ -59,7 +60,10 @@ class _GlassRouletteDialogState extends State<GlassRouletteDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<LoyaltyTopCustomersCubit>().state;
+    final roulette = context.select<
+      LoyaltyTopCustomersCubit,
+      ({List<CustomerEntity> participants, bool isSpinning})
+    >((c) => (participants: c.state.participants, isSpinning: c.state.isSpinning));
     final theme = Theme.of(context);
 
     return Dialog(
@@ -104,7 +108,7 @@ class _GlassRouletteDialogState extends State<GlassRouletteDialog> {
                           theme.colorScheme.surfaceContainerHighest,
                     ),
                     onPressed:
-                        state.isSpinning
+                        roulette.isSpinning
                             ? null
                             : () => Navigator.of(context).pop(),
                   ),
@@ -125,7 +129,7 @@ class _GlassRouletteDialogState extends State<GlassRouletteDialog> {
                     _spinWheel();
                   },
                   items: [
-                    for (var p in state.participants)
+                    for (var p in roulette.participants)
                       FortuneItem(
                         child: Text(
                           p.fullName.split(' ').first,
@@ -154,7 +158,7 @@ class _GlassRouletteDialogState extends State<GlassRouletteDialog> {
                 width: double.infinity,
                 height: 60,
                 child: FilledButton.icon(
-                  onPressed: state.isSpinning ? null : () => _spinWheel(),
+                  onPressed: roulette.isSpinning ? null : () => _spinWheel(),
                   icon: const Icon(Icons.play_arrow_rounded, size: 28),
                   label: const Text(
                     'GIRAR RULETA',

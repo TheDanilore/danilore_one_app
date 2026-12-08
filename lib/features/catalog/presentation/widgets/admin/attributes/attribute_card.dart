@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/features/catalog/domain/entities/attribute_entity.dart';
 import 'package:danilore_one_app/features/catalog/presentation/bloc/attributes/attributes_cubit.dart';
@@ -145,20 +146,23 @@ class _AttributeCardState extends State<AttributeCard> {
                           : AppColors.border,
                   width: 1,
                 ),
-                boxShadow: [
-                  if (isHovered)
-                    BoxShadow(
-                      color: themeColor.withValues(alpha: 0.08),
-                      blurRadius: 6,
-                      offset: const Offset(0, 4),
-                    )
-                  else
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.02),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                ],
+                boxShadow:
+                    PerformanceConfig.isLowPowerWeb
+                        ? const []
+                        : [
+                          if (isHovered)
+                            BoxShadow(
+                              color: themeColor.withValues(alpha: 0.08),
+                              blurRadius: 6,
+                              offset: const Offset(0, 4),
+                            )
+                          else
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.02),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                        ],
               ),
               child: child,
             );
@@ -333,12 +337,17 @@ class _AttributeCardState extends State<AttributeCard> {
                           color: AppColors.primary,
                           width: 1.5,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.12),
-                            blurRadius: 8,
-                          ),
-                        ],
+                        boxShadow:
+                            PerformanceConfig.isLowPowerWeb
+                                ? const []
+                                : [
+                                  BoxShadow(
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.12,
+                                    ),
+                                    blurRadius: 6,
+                                  ),
+                                ],
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/features/app_config/presentation/bloc/app_config_cubit.dart';
 import 'package:danilore_one_app/features/auth/presentation/bloc/auth_cubit.dart';
@@ -100,7 +101,9 @@ class _AdminSidebarState extends State<AdminSidebar> {
     );
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
+      duration: PerformanceConfig.animDuration(
+        const Duration(milliseconds: 220),
+      ),
       curve: Curves.easeOutCubic,
       width: width,
       decoration: BoxDecoration(

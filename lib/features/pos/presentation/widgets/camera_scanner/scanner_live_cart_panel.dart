@@ -29,6 +29,11 @@ class ScannerLiveCartPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<CartCubit, CartState>(
       bloc: cartCubit,
+      buildWhen:
+          (p, c) =>
+              p.items != c.items ||
+              p.totalAmount != c.totalAmount ||
+              p.itemCount != c.itemCount,
       builder: (context, cartState) {
         final items = cartState.sortedItems;
         final totalAmount = cartState.totalAmount;

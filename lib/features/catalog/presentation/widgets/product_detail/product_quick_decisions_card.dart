@@ -10,9 +10,27 @@ class ProductQuickDecisionsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<ProductDetailCubit>().state;
     final cubit = context.read<ProductDetailCubit>();
     if (!cubit.isAdmin) return const SizedBox.shrink();
+
+    final state = context.select<
+      ProductDetailCubit,
+      ({
+        int totalSold,
+        double inventoryValue,
+        double totalRevenue,
+        double reinvestmentNeeded,
+        List<VariantFinancialSummaryEntity> variantSummaries,
+      })
+    >(
+      (c) => (
+        totalSold: c.state.totalSold,
+        inventoryValue: c.state.inventoryValue,
+        totalRevenue: c.state.totalRevenue,
+        reinvestmentNeeded: c.state.reinvestmentNeeded,
+        variantSummaries: c.state.variantSummaries,
+      ),
+    );
 
     final totalSold = state.totalSold;
     final inventoryValue = state.inventoryValue;

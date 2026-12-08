@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/app_date_range_picker_modal.dart';
 import 'package:danilore_one_app/core/constants/app_permissions.dart';
@@ -126,13 +127,16 @@ class _DesktopToolbar extends StatelessWidget {
           color: theme.dividerColor.withValues(alpha: 0.4),
           width: 0.5,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow:
+            PerformanceConfig.isLowPowerWeb
+                ? const []
+                : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
       ),
       child: Row(
         children: [
@@ -282,7 +286,9 @@ class _MobileToolbar extends StatelessWidget {
             onTap: pickDateRange,
             borderRadius: BorderRadius.circular(10),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
+              duration: PerformanceConfig.animDuration(
+                const Duration(milliseconds: 160),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 color:
@@ -395,7 +401,9 @@ class _StatusChip extends StatelessWidget {
       onTap: () => cubit.setFilterStatus(status),
       borderRadius: BorderRadius.circular(8),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: PerformanceConfig.animDuration(
+          const Duration(milliseconds: 180),
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primary : Colors.transparent,
@@ -443,7 +451,9 @@ class _DateRangeButton extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
+        duration: PerformanceConfig.animDuration(
+          const Duration(milliseconds: 160),
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         decoration: BoxDecoration(
           color:

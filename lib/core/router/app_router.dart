@@ -427,30 +427,36 @@ class AppRouter {
                     GoRoute(
                       path: '/',
                       pageBuilder:
-                          (context, state) => CustomTransitionPage<void>(
-                            key: state.pageKey,
-                            child: const DashboardScreen(),
-                            transitionDuration: const Duration(
-                              milliseconds: 400,
-                            ),
-                            transitionsBuilder: (
-                              context,
-                              animation,
-                              secondaryAnimation,
-                              child,
-                            ) {
-                              return FadeTransition(
-                                opacity: CurvedAnimation(
-                                  parent: animation,
-                                  curve: Curves.easeOutCubic,
-                                ),
-                                child: ColoredBox(
-                                  color: AppColors.bg(context),
-                                  child: child,
-                                ),
-                              );
-                            },
-                          ),
+                          (context, state) =>
+                              kIsWeb
+                                  ? NoTransitionPage<void>(
+                                    key: state.pageKey,
+                                    child: const DashboardScreen(),
+                                  )
+                                  : CustomTransitionPage<void>(
+                                    key: state.pageKey,
+                                    child: const DashboardScreen(),
+                                    transitionDuration: const Duration(
+                                      milliseconds: 400,
+                                    ),
+                                    transitionsBuilder: (
+                                      context,
+                                      animation,
+                                      secondaryAnimation,
+                                      child,
+                                    ) {
+                                      return FadeTransition(
+                                        opacity: CurvedAnimation(
+                                          parent: animation,
+                                          curve: Curves.easeOutCubic,
+                                        ),
+                                        child: ColoredBox(
+                                          color: AppColors.bg(context),
+                                          child: child,
+                                        ),
+                                      );
+                                    },
+                                  ),
                     ),
                     GoRoute(
                       path: '/catalog',

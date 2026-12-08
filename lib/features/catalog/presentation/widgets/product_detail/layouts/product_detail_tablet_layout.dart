@@ -48,12 +48,27 @@ class _ProductDetailTabletLayoutState extends State<ProductDetailTabletLayout> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cubit = context.read<ProductDetailCubit>();
-    final state = context.watch<ProductDetailCubit>().state;
     final product = widget.product;
-    final gallery = state.images;
-    final mergedDetails = state.mergedDetails;
 
-    return SingleChildScrollView(
+    return BlocBuilder<ProductDetailCubit, ProductDetailState>(
+      buildWhen:
+          (p, c) =>
+              p.images != c.images ||
+              p.mergedDetails != c.mergedDetails ||
+              p.isActive != c.isActive ||
+              p.effectiveStock != c.effectiveStock ||
+              p.selectedVariantId != c.selectedVariantId ||
+              p.variants != c.variants ||
+              p.selectedImageIndex != c.selectedImageIndex ||
+              p.showVariantImage != c.showVariantImage ||
+              p.activeIngredients != c.activeIngredients ||
+              p.averageRating != c.averageRating ||
+              p.reviewsList != c.reviewsList,
+      builder: (context, state) {
+        final gallery = state.images;
+        final mergedDetails = state.mergedDetails;
+
+        return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
@@ -141,6 +156,8 @@ class _ProductDetailTabletLayoutState extends State<ProductDetailTabletLayout> {
           ),
         ],
       ),
+    );
+      },
     );
   }
 

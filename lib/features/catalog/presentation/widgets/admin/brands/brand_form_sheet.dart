@@ -118,7 +118,9 @@ class _BrandFormSheetState extends State<BrandFormSheet> {
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.brand != null;
-    final cubitState = context.watch<BrandsCubit>().state;
+    final isSaving = context.select<BrandsCubit, bool>(
+      (c) => c.state.isSaving,
+    );
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     final content = Form(
@@ -373,7 +375,7 @@ class _BrandFormSheetState extends State<BrandFormSheet> {
               children: [
                 OutlinedButton(
                   onPressed:
-                      cubitState.isSaving
+                      isSaving
                           ? null
                           : () => Navigator.of(context).pop(),
                   style: OutlinedButton.styleFrom(
@@ -393,7 +395,7 @@ class _BrandFormSheetState extends State<BrandFormSheet> {
                 ),
                 const SizedBox(width: 12),
                 ElevatedButton.icon(
-                  onPressed: cubitState.isSaving ? null : _handleSubmit,
+                  onPressed: isSaving ? null : _handleSubmit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
@@ -407,7 +409,7 @@ class _BrandFormSheetState extends State<BrandFormSheet> {
                     ),
                   ),
                   icon:
-                      cubitState.isSaving
+                      isSaving
                           ? const SizedBox(
                             width: 16,
                             height: 16,
@@ -418,7 +420,7 @@ class _BrandFormSheetState extends State<BrandFormSheet> {
                           )
                           : const Icon(Icons.check_rounded, size: 18),
                   label: Text(
-                    cubitState.isSaving
+                    isSaving
                         ? 'Guardando...'
                         : (isEdit ? 'Actualizar Marca' : 'Guardar Marca'),
                     style: const TextStyle(fontWeight: FontWeight.bold),

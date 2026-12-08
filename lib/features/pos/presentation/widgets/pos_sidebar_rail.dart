@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 
 /// Sidebar vertical exclusivo para el módulo POS inspirado en terminales
 /// de punto de venta modernas (estilo Clover, Shopify POS y sistemas agronómicos).
@@ -30,13 +31,16 @@ class PosSidebarRail extends StatelessWidget {
       width: 84,
       decoration: BoxDecoration(
         color: sidebarBg,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 6,
-            offset: const Offset(4, 0),
-          ),
-        ],
+        boxShadow:
+            PerformanceConfig.isLowPowerWeb
+                ? const []
+                : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.15),
+                    blurRadius: 6,
+                    offset: const Offset(4, 0),
+                  ),
+                ],
       ),
       child: SafeArea(
         child: Column(
@@ -56,13 +60,16 @@ class PosSidebarRail extends StatelessWidget {
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: limeAccent.withValues(alpha: 0.35),
-                      blurRadius: 6,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  boxShadow:
+                      PerformanceConfig.isLowPowerWeb
+                          ? const []
+                          : [
+                            BoxShadow(
+                              color: limeAccent.withValues(alpha: 0.35),
+                              blurRadius: 6,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                 ),
                 child: const Center(
                   child: Icon(Icons.eco_rounded, color: Colors.white, size: 28),
@@ -190,11 +197,11 @@ class PosSidebarRail extends StatelessWidget {
                       )
                       : Border.all(color: Colors.transparent, width: 1),
               boxShadow:
-                  isSelected
+                  isSelected && !PerformanceConfig.isLowPowerWeb
                       ? [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.2),
-                          blurRadius: 8,
+                          blurRadius: 6,
                           offset: const Offset(0, 2),
                         ),
                       ]

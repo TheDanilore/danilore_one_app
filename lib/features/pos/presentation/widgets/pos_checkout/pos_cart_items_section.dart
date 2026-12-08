@@ -18,6 +18,7 @@ class PosCartItemsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CartCubit, CartState>(
+      buildWhen: (p, c) => p.items != c.items,
       builder: (context, state) {
         if (state.items.isEmpty) {
           return Container(

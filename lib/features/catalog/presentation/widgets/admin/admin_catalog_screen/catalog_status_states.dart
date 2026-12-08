@@ -57,7 +57,7 @@ class CatalogErrorState extends StatelessWidget {
   Widget build(BuildContext context) {
     final isOffline =
         isNetworkError ||
-        !context.watch<NetworkCubit>().isOnline ||
+        !context.select<NetworkCubit, bool>((c) => c.isOnline) ||
         message.toLowerCase().contains('conexión') ||
         message.toLowerCase().contains('internet') ||
         message.toLowerCase().contains('offline');

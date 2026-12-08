@@ -10,9 +10,23 @@ class ProductAvailabilityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final state = context.watch<ProductDetailCubit>().state;
     final cubit = context.read<ProductDetailCubit>();
     if (!cubit.isAdmin) return const SizedBox.shrink();
+
+    final state = context.select<
+      ProductDetailCubit,
+      ({
+        String? selectedVariantId,
+        List<Map<String, dynamic>> warehouseStocks,
+        ViewState viewState,
+      })
+    >(
+      (c) => (
+        selectedVariantId: c.state.selectedVariantId,
+        warehouseStocks: c.state.warehouseStocks,
+        viewState: c.state.viewState,
+      ),
+    );
 
     final List<Map<String, dynamic>> displayStocks;
     if (state.selectedVariantId != null) {

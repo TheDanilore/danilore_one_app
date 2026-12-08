@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/features/dashboard/domain/entities/sales_overview.dart';
 import 'package:danilore_one_app/features/dashboard/presentation/widgets/sales_charts/sales_chart_painters.dart';
@@ -82,7 +83,9 @@ class _Pill extends StatelessWidget {
     borderRadius: BorderRadius.circular(20),
     onTap: onTap,
     child: AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
+      duration: PerformanceConfig.animDuration(
+        const Duration(milliseconds: 150),
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: selected ? color.withValues(alpha: 0.12) : Colors.transparent,
@@ -884,7 +887,9 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
                       : null,
             ),
             AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
+              duration: PerformanceConfig.animDuration(
+                const Duration(milliseconds: 160),
+              ),
               curve: Curves.easeOutCubic,
               width: 24,
               height: h,

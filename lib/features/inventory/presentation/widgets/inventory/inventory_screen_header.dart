@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/app_snackbar.dart';
 import 'package:danilore_one_app/features/inventory/presentation/bloc/inventory/inventory_cubit.dart';
@@ -285,7 +286,9 @@ class _HealthUrgentBadgeState extends State<HealthUrgentBadge> {
         child: GestureDetector(
           onTap: widget.onTap,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
+            duration: PerformanceConfig.animDuration(
+              const Duration(milliseconds: 150),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color:
@@ -363,7 +366,9 @@ class _DesktopWarehouseDropdownState extends State<DesktopWarehouseDropdown> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+        duration: PerformanceConfig.animDuration(
+          const Duration(milliseconds: 150),
+        ),
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
@@ -592,7 +597,9 @@ class _AdaptiveExportButtonState extends State<AdaptiveExportButton> {
           onTap: widget.onPressed,
           borderRadius: BorderRadius.circular(10),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
+            duration: PerformanceConfig.animDuration(
+              const Duration(milliseconds: 150),
+            ),
             height: 40,
             padding: EdgeInsets.symmetric(
               horizontal: widget.isCompact ? 12 : 14,
@@ -671,7 +678,9 @@ class _QuickRefreshButtonState extends State<QuickRefreshButton> {
           onTap: widget.onPressed,
           borderRadius: BorderRadius.circular(10),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
+            duration: PerformanceConfig.animDuration(
+              const Duration(milliseconds: 150),
+            ),
             height: 40,
             width: 40,
             decoration: BoxDecoration(

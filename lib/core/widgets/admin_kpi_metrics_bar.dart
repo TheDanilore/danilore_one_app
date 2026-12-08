@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/app_shimmer.dart';
 
@@ -353,7 +354,9 @@ class _AdminKpiCardState extends State<AdminKpiCard> {
           onEnter: (_) => setState(() => _isHovered = true),
           onExit: (_) => setState(() => _isHovered = false),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: PerformanceConfig.animDuration(
+              const Duration(milliseconds: 200),
+            ),
             curve: Curves.easeOutCubic,
             transform: Matrix4.translationValues(0, _isHovered ? -2.0 : 0, 0),
             padding:
@@ -377,13 +380,19 @@ class _AdminKpiCardState extends State<AdminKpiCard> {
                         : effectiveBorder,
                 width: 1.2,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: _isHovered ? effectiveGlow : const Color(0x060F172A),
-                  blurRadius: _isHovered ? 14 : 6,
-                  offset: Offset(0, _isHovered ? 4 : 2),
-                ),
-              ],
+              boxShadow:
+                  PerformanceConfig.isLowPowerWeb
+                      ? const []
+                      : [
+                        BoxShadow(
+                          color:
+                              _isHovered
+                                  ? effectiveGlow
+                                  : const Color(0x060F172A),
+                          blurRadius: 6,
+                          offset: Offset(0, _isHovered ? 4 : 2),
+                        ),
+                      ],
             ),
             child:
                 isNarrowCard
@@ -547,13 +556,16 @@ class _AdminKpiCardState extends State<AdminKpiCard> {
             colors: widget.iconGradient!,
           ),
           borderRadius: borderRadius,
-          boxShadow: [
-            BoxShadow(
-              color: effectiveGlow,
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          boxShadow:
+              PerformanceConfig.isLowPowerWeb
+                  ? const []
+                  : [
+                    BoxShadow(
+                      color: effectiveGlow,
+                      blurRadius: 6,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
         ),
         child: Icon(
           widget.icon,
@@ -590,13 +602,16 @@ class _AdminKpiCardState extends State<AdminKpiCard> {
           colors: [effectiveAccent, effectiveAccent.withValues(alpha: 0.85)],
         ),
         borderRadius: borderRadius,
-        boxShadow: [
-          BoxShadow(
-            color: effectiveGlow,
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        boxShadow:
+            PerformanceConfig.isLowPowerWeb
+                ? const []
+                : [
+                  BoxShadow(
+                    color: effectiveGlow,
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
       ),
       child: Icon(
         widget.icon,
