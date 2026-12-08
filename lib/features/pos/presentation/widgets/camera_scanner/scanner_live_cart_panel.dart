@@ -365,6 +365,8 @@ class ScannerCartItemTile extends StatelessWidget {
                     ? Image.network(
                       item.imageUrl!,
                       fit: BoxFit.cover,
+                      cacheWidth: 96,
+                      cacheHeight: 96,
                       errorBuilder:
                           (context, error, stackTrace) => const Icon(
                             Icons.inventory_2_outlined,

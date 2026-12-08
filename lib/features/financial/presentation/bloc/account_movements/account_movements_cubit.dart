@@ -290,7 +290,7 @@ class AccountMovementsCubit extends Cubit<AccountMovementsState> {
       ),
     );
     try {
-      final userResult = await _getCurrentUser(NoParams());
+      final userResult = await _getCurrentUser(const NoParams());
       final profileId = userResult.fold(
         (failure) => throw Exception(failure.message),
         (user) => user.id,
@@ -358,7 +358,7 @@ class AccountMovementsCubit extends Cubit<AccountMovementsState> {
       ),
     );
     try {
-      final userResult = await _getCurrentUser(NoParams());
+      final userResult = await _getCurrentUser(const NoParams());
       final profileId = userResult.fold(
         (failure) => throw Exception(failure.message),
         (user) => user.id,

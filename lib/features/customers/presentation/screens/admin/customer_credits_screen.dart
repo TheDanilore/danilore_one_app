@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -319,35 +318,30 @@ class _CustomerCreditsScreenContentState
                           return const SizedBox.shrink();
                         }
                         final collapsed = _isScrolledNotifier.value;
-                        return ClipRRect(
+                        return Material(
+                          color: brandPrimary,
                           borderRadius: BorderRadius.circular(28),
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                            child: Material(
-                              color: brandPrimary.withValues(alpha: 0.92),
-                              borderRadius: BorderRadius.circular(28),
-                              child: InkWell(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(28),
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              _openCreateAccountModal();
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 220),
+                              curve: Curves.easeOutCubic,
+                              height: 50,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: collapsed ? 14 : 18,
+                              ),
+                              decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(28),
-                                onTap: () {
-                                  HapticFeedback.lightImpact();
-                                  _openCreateAccountModal();
-                                },
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 220),
-                                  curve: Curves.easeOutCubic,
-                                  height: 50,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: collapsed ? 14 : 18,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(28),
-                                    border: Border.all(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.22,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Row(
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.22),
+                                ),
+                                boxShadow: AppColors.cardShadow(opacity: 0.14),
+                              ),
+                              child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       const Icon(
@@ -382,9 +376,7 @@ class _CustomerCreditsScreenContentState
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
-                        );
+                            );
                       },
                     )
                     : null,

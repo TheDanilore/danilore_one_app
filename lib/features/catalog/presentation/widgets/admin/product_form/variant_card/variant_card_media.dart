@@ -205,6 +205,8 @@ class VariantCardMedia extends StatelessWidget {
                 _buildThumbnail(
                   CachedNetworkImage(
                     imageUrl: draft.urlsExistentes.first,
+                    memCacheWidth: 180,
+                    memCacheHeight: 180,
                     fit: BoxFit.cover,
                     placeholder:
                         (_, _) =>
@@ -216,6 +218,8 @@ class VariantCardMedia extends StatelessWidget {
                 _buildThumbnail(
                   CachedNetworkImage(
                     imageUrl: draft.externalImageUrl!,
+                    memCacheWidth: 180,
+                    memCacheHeight: 180,
                     fit: BoxFit.cover,
                     placeholder:
                         (_, _) =>
@@ -227,7 +231,11 @@ class VariantCardMedia extends StatelessWidget {
                 ),
               if (draft.nuevasImagenes.isNotEmpty)
                 _buildThumbnail(
-                  Image.memory(draft.nuevasImagenes.first, fit: BoxFit.cover),
+                  Image.memory(
+                    draft.nuevasImagenes.first,
+                    fit: BoxFit.cover,
+                    cacheWidth: 180,
+                  ),
                 ),
             ],
           ),

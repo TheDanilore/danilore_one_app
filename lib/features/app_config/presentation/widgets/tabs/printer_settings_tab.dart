@@ -223,15 +223,15 @@ class _PrinterSettingsTabState extends State<PrinterSettingsTab>
                       child: LayoutBuilder(
                         builder: (context, boxConstraints) {
                           final isNarrow = boxConstraints.maxWidth < 460;
-                          final infoCol = Row(
+                          const infoCol = Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.copy_rounded,
                                 color: Color(0xFF2563EB),
                                 size: 20,
                               ),
-                              const SizedBox(width: 12),
-                              const Expanded(
+                              SizedBox(width: 12),
+                              Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -290,7 +290,7 @@ class _PrinterSettingsTabState extends State<PrinterSettingsTab>
 
                           return Row(
                             children: [
-                              Expanded(child: infoCol),
+                              const Expanded(child: infoCol),
                               const SizedBox(width: 12),
                               segButton,
                             ],

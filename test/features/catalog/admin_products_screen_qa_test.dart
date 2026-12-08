@@ -588,14 +588,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Solo Activos'));
         await tester.pumpAndSettle();
-        expect(
-          tester
-              .widget<AdminProFloatingBulkBar>(
-                find.byType(AdminProFloatingBulkBar),
-              )
-              .visible,
-          isFalse,
-        );
+        expect(find.byType(AdminProFloatingBulkBar), findsNothing);
 
         // Restablecer estado para probar acciones de fila
         await tester.tap(find.text('Solo Activos'));

@@ -1,4 +1,5 @@
 import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -110,6 +111,15 @@ class ThemeCircularWaveState extends State<ThemeCircularWave>
     final screenSize = MediaQuery.sizeOf(context);
     final pixelRatio = MediaQuery.devicePixelRatioOf(context).clamp(0.75, 1.0);
 
+    if (kIsWeb || MediaQuery.disableAnimationsOf(context)) {
+      if (targetMode != null) {
+        cubit.setThemeMode(targetMode);
+      } else {
+        cubit.toggleTheme(platformBrightness: platformBrightness);
+      }
+      return;
+    }
+
     final boundary =
         _boundaryKey.currentContext?.findRenderObject()
             as RenderRepaintBoundary?;
@@ -169,6 +179,9 @@ class ThemeCircularWaveState extends State<ThemeCircularWave>
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb || MediaQuery.disableAnimationsOf(context)) {
+      return widget.child;
+    }
     return Stack(
       fit: StackFit.passthrough,
       children: [

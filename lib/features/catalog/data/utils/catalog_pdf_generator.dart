@@ -141,7 +141,7 @@ class CatalogPdfGenerator {
             (context) => [
               pw.Text(
                 'Catálogo de productos',
-                style: pw.TextStyle(
+                style: const pw.TextStyle(
                   fontSize: 20,
                   fontWeight: pw.FontWeight.bold,
                 ),
@@ -219,7 +219,7 @@ class CatalogPdfGenerator {
                     ),
                     child: pw.Text(
                       'Sin imagen',
-                      style: pw.TextStyle(
+                      style: const pw.TextStyle(
                         fontSize: 8,
                         color: PdfColors.grey600,
                       ),
@@ -235,7 +235,7 @@ class CatalogPdfGenerator {
                   children: [
                     pw.Text(
                       product.name,
-                      style: pw.TextStyle(
+                      style: const pw.TextStyle(
                         fontSize: 13,
                         fontWeight: pw.FontWeight.bold,
                       ),
@@ -245,7 +245,7 @@ class CatalogPdfGenerator {
                         product.categoryName!.trim().isNotEmpty) ...[
                       pw.Text(
                         'Categoría: ${product.categoryName}',
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           fontSize: 10,
                           color: PdfColors.grey700,
                           fontStyle: pw.FontStyle.italic,
@@ -257,7 +257,7 @@ class CatalogPdfGenerator {
                         product.description!.trim().isNotEmpty) ...[
                       pw.Text(
                         product.description!,
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           fontSize: 9,
                           color: PdfColors.grey700,
                         ),
@@ -267,7 +267,7 @@ class CatalogPdfGenerator {
                     // Siempre mostrar resumen de precio y stock por defecto
                     pw.Text(
                       'Precio base: ${_getCurrencyFormat(currencySymbol).format(product.displaySalePrice ?? 0.0)}   |   Stock total: ${product.totalStock}',
-                      style: pw.TextStyle(
+                      style: const pw.TextStyle(
                         fontSize: 10,
                         fontWeight: pw.FontWeight.bold,
                         color: PdfColors.blueGrey800,
@@ -284,7 +284,7 @@ class CatalogPdfGenerator {
             pw.SizedBox(height: 8),
             pw.Text(
               'Variantes / Desglose de Stock',
-              style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
+              style: const pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
             ),
             pw.SizedBox(height: 4),
             pw.Table(
@@ -304,7 +304,7 @@ class CatalogPdfGenerator {
                           padding: const pw.EdgeInsets.all(6),
                           child: pw.Text(
                             label,
-                            style: pw.TextStyle(
+                            style: const pw.TextStyle(
                               fontWeight: pw.FontWeight.bold,
                               fontSize: 9,
                             ),

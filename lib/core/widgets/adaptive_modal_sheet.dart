@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
@@ -56,7 +55,6 @@ class AdaptiveModalSheet {
         },
         pageBuilder: (dialogCtx, _, _) {
           final size = MediaQuery.sizeOf(dialogCtx);
-          final disableAnimations = MediaQuery.disableAnimationsOf(dialogCtx);
           final isDark = AppColors.isDark(dialogCtx);
 
           return _AdaptiveModalScope(
@@ -72,13 +70,7 @@ class AdaptiveModalSheet {
                           barrierDismissible
                               ? () => Navigator.of(dialogCtx).maybePop()
                               : null,
-                      child:
-                          disableAnimations
-                              ? const SizedBox.expand()
-                              : BackdropFilter(
-                                filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                                child: const SizedBox.expand(),
-                              ),
+                      child: const SizedBox.expand(),
                     ),
                   ),
                   Center(

@@ -46,6 +46,7 @@ app.*.map.json
 
 # Archivos de configuración
 env.json
+env.agronico.json
 
 
 *.sql

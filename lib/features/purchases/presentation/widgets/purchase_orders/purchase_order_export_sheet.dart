@@ -294,10 +294,10 @@ class _PurchaseOrderExportSheetState extends State<PurchaseOrderExportSheet> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
+                    const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'DANILORE ONE APP',
                           style: TextStyle(
                             fontSize: 13,
@@ -306,13 +306,13 @@ class _PurchaseOrderExportSheetState extends State<PurchaseOrderExportSheet> {
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        SizedBox(height: 2),
                         Text(
                           'ORDEN DE COMPRA OFICIAL',
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF0F766E),
+                            color: Color(0xFF0F766E),
                           ),
                         ),
                       ],

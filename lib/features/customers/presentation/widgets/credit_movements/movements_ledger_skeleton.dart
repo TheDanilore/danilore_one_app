@@ -20,8 +20,8 @@ class DesktopLedgerSkeleton extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             color: AppColors.surfElevated(context),
-            child: Row(
-              children: const [
+            child: const Row(
+              children: [
                 Expanded(
                   flex: 2,
                   child: AppShimmer(width: 80, height: 12, borderRadius: 4),
@@ -61,10 +61,10 @@ class DesktopLedgerSkeleton extends StatelessWidget {
           ),
           Divider(height: 1, color: AppColors.brd(context)),
           for (int i = 0; i < 6; i++) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
-                children: const [
+                children: [
                   Expanded(
                     flex: 2,
                     child: AppShimmer(width: 90, height: 16, borderRadius: 4),

@@ -73,12 +73,12 @@ class _AdminProTableRowState<T> extends State<AdminProTableRow<T>> {
           widget.onRowFocused?.call();
           widget.onRowTap?.call(widget.item);
         },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 110),
-          padding: EdgeInsets.symmetric(
-            horizontal: kAdminTableRowHPad,
-            vertical: widget.rowVerticalPadding,
-          ),
+        child: RepaintBoundary(
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: kAdminTableRowHPad,
+              vertical: widget.rowVerticalPadding,
+            ),
           decoration: BoxDecoration(
             color: rowColor,
             border:
@@ -137,6 +137,7 @@ class _AdminProTableRowState<T> extends State<AdminProTableRow<T>> {
                 _buildDataCell(context, col, widget.item),
             ],
           ),
+        ),
         ),
       ),
     );

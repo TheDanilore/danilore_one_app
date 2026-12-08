@@ -66,9 +66,10 @@ class LoginMobileBackdrop extends StatelessWidget {
                         ).createShader(rect),
                     blendMode: BlendMode.dstIn,
                     child: Image.asset(
-                      'assets/images/login_bg.png',
+                      'assets/images/login_bg.jpg',
                       width: double.infinity,
                       fit: BoxFit.fitWidth,
+                      cacheHeight: 720,
                       errorBuilder:
                           (context, error, stackTrace) => const SizedBox(
                             height: 240,

@@ -328,7 +328,7 @@ class _MobileToolbar extends StatelessWidget {
                   if (hasDateFilter)
                     GestureDetector(
                       onTap: () => cubit.setDateRange(null, null),
-                      child: Icon(
+                      child: const Icon(
                         Icons.close_rounded,
                         size: 16,
                         color: AppColors.primary,

@@ -522,13 +522,13 @@ class _CustomerDetailSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isTabletRightColumn) {
-      return SingleChildScrollView(
-        physics: const NeverScrollableScrollPhysics(),
+      return const SingleChildScrollView(
+        physics: NeverScrollableScrollPhysics(),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
+            children: [
               AppShimmer(height: 120, borderRadius: 16),
               SizedBox(height: 24),
               AppShimmer(height: 200, borderRadius: 16),
@@ -548,8 +548,8 @@ class _CustomerDetailSkeleton extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (!isTabletLeftColumn) const SizedBox(height: 16),
-            Row(
-              children: const [
+            const Row(
+              children: [
                 Expanded(child: AppShimmer(height: 80, borderRadius: 16)),
                 SizedBox(width: 10),
                 Expanded(child: AppShimmer(height: 80, borderRadius: 16)),

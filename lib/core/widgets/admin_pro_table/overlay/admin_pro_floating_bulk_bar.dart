@@ -1,4 +1,3 @@
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 
@@ -170,90 +169,73 @@ class _AdminProFloatingBulkBarState extends State<AdminProFloatingBulkBar>
 
     return Material(
       type: MaterialType.transparency,
-      child: DecoratedBox(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
+          color: const Color(0xFF0F172A),
           borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: slate, width: 1.1),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
-              blurRadius: 32,
-              spreadRadius: 1,
-              offset: const Offset(0, 12),
-            ),
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.10),
-              blurRadius: 18,
-              offset: const Offset(0, 2),
+              color: Colors.black.withValues(alpha: 0.28),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.90),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: slate, width: 1.1),
-              ),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _countPill(),
-                    if (!compact && widget.onSelectPage != null) ...[
-                      const SizedBox(width: 4),
-                      TextButton(
-                        onPressed: widget.onSelectPage,
-                        style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFF93C5FD),
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          minimumSize: const Size(0, 30),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          textStyle: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        child: Text('Seleccionar todos (${widget.pageCount})'),
-                      ),
-                    ],
-                    if (widget.actions.isNotEmpty) ...[
-                      const SizedBox(width: 6),
-                      const SizedBox(
-                        height: 22,
-                        child: VerticalDivider(color: slate, thickness: 1.1),
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    for (final a in widget.actions) ...[
-                      _actionButton(a, compact),
-                      const SizedBox(width: 2),
-                    ],
-                    const SizedBox(width: 4),
-                    Tooltip(
-                      message: 'Deseleccionar todo (Esc)',
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(9),
-                        hoverColor: Colors.white.withValues(alpha: 0.10),
-                        onTap: widget.onClear,
-                        child: const Padding(
-                          padding: EdgeInsets.all(7),
-                          child: Icon(
-                            Icons.close_rounded,
-                            size: 18,
-                            color: Color(0xFF94A3B8),
-                          ),
-                        ),
-                      ),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _countPill(),
+              if (!compact && widget.onSelectPage != null) ...[
+                const SizedBox(width: 4),
+                TextButton(
+                  onPressed: widget.onSelectPage,
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF93C5FD),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    minimumSize: const Size(0, 30),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    textStyle: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
                     ),
-                  ],
+                  ),
+                  child: Text('Seleccionar todos (${widget.pageCount})'),
+                ),
+              ],
+              if (widget.actions.isNotEmpty) ...[
+                const SizedBox(width: 6),
+                const SizedBox(
+                  height: 22,
+                  child: VerticalDivider(color: slate, thickness: 1.1),
+                ),
+                const SizedBox(width: 6),
+              ],
+              for (final a in widget.actions) ...[
+                _actionButton(a, compact),
+                const SizedBox(width: 2),
+              ],
+              const SizedBox(width: 4),
+              Tooltip(
+                message: 'Deseleccionar todo (Esc)',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(9),
+                  hoverColor: Colors.white.withValues(alpha: 0.10),
+                  onTap: widget.onClear,
+                  child: const Padding(
+                    padding: EdgeInsets.all(7),
+                    child: Icon(
+                      Icons.close_rounded,
+                      size: 18,
+                      color: Color(0xFF94A3B8),
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),

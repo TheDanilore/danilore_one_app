@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -8,7 +6,8 @@ import 'package:danilore_one_app/features/customers/domain/entities/customer_ent
 import 'package:danilore_one_app/features/loyalty/presentation/bloc/top_customers/loyalty_top_customers_cubit.dart';
 import 'package:danilore_one_app/features/loyalty/presentation/bloc/top_customers/loyalty_top_customers_state.dart';
 import 'package:danilore_one_app/features/loyalty/presentation/widgets/top_customers/animated_entrance.dart';
-import 'package:danilore_one_app/features/loyalty/presentation/widgets/top_customers/glass_roulette_dialog.dart';
+import 'package:danilore_one_app/features/loyalty/presentation/widgets/top_customers/glass_roulette_dialog.dart'
+    deferred as roulette;
 import 'package:danilore_one_app/features/loyalty/presentation/widgets/top_customers/premium_customer_card.dart';
 import 'package:danilore_one_app/features/loyalty/presentation/widgets/top_customers/ranked_customer_row.dart';
 import 'package:danilore_one_app/features/loyalty/presentation/widgets/top_customers/top_customers_shimmer_list.dart';
@@ -24,7 +23,7 @@ class TopCustomersScreen extends StatefulWidget {
 class _TopCustomersScreenState extends State<TopCustomersScreen> {
   static const _limits = [5, 10, 20, 50, 100];
 
-  void _openRoulette() {
+  Future<void> _openRoulette() async {
     final cubit = context.read<LoyaltyTopCustomersCubit>();
     if (cubit.state.participants.length < 2) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -36,6 +35,9 @@ class _TopCustomersScreenState extends State<TopCustomersScreen> {
       return;
     }
 
+    await roulette.loadLibrary();
+    if (!mounted) return;
+
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
@@ -45,20 +47,17 @@ class _TopCustomersScreenState extends State<TopCustomersScreen> {
       pageBuilder:
           (context, _, _) => BlocProvider.value(
             value: cubit,
-            child: const GlassRouletteDialog(),
+            child: roulette.GlassRouletteDialog(),
           ),
       transitionBuilder: (context, animation, _, child) {
         return FadeTransition(
           opacity: animation,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: ScaleTransition(
-              scale: CurvedAnimation(
-                parent: animation,
-                curve: Curves.easeOutBack,
-              ),
-              child: child,
+          child: ScaleTransition(
+            scale: CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutBack,
             ),
+            child: child,
           ),
         );
       },

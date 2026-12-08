@@ -124,9 +124,9 @@ class _CatalogProductCardState extends State<CatalogProductCard> {
                     fit: StackFit.expand,
                     children: [
                       Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: const BorderRadius.vertical(
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.vertical(
                             top: Radius.circular(17),
                           ),
                         ),

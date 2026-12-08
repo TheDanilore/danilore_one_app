@@ -32,12 +32,12 @@ class KardexLedgerTable extends StatelessWidget {
           Container(
             height: 40,
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: AppColors.background,
-              border: const Border(bottom: BorderSide(color: AppColors.border)),
+              border: Border(bottom: BorderSide(color: AppColors.border)),
             ),
-            child: Row(
-              children: const [
+            child: const Row(
+              children: [
                 SizedBox(
                   width: 120,
                   child: Text(
@@ -155,23 +155,16 @@ class KardexLedgerTable extends StatelessWidget {
           ),
 
           // ── Rows ──
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: items.length,
-            separatorBuilder:
-                (context, index) =>
-                    const Divider(height: 1, color: AppColors.border),
-            itemBuilder: (context, index) {
-              final item = items[index];
-              final isSelected = selectedItem?.id == item.id;
-              return _LedgerRow(
-                item: item,
-                isSelected: isSelected,
-                onTap: () => onSelect(item),
-              );
-            },
-          ),
+          for (int index = 0; index < items.length; index++) ...[
+            if (index > 0) const Divider(height: 1, color: AppColors.border),
+            RepaintBoundary(
+              child: _LedgerRow(
+                item: items[index],
+                isSelected: selectedItem?.id == items[index].id,
+                onTap: () => onSelect(items[index]),
+              ),
+            ),
+          ],
         ],
       ),
     );

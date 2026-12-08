@@ -384,6 +384,10 @@ class ProductThumbnail extends StatelessWidget {
         imageUrl: imageUrl!.trim(),
         width: width,
         height: height,
+        memCacheWidth:
+            width != null ? (width! * 2).round().clamp(64, 400) : 320,
+        memCacheHeight:
+            height != null ? (height! * 2).round().clamp(64, 400) : 320,
         fit: fit,
         placeholder: (context, url) => placeholder,
         errorWidget: (context, url, error) => placeholder,

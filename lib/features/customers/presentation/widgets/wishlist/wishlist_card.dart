@@ -79,6 +79,8 @@ class WishlistCard extends StatelessWidget {
                                 imageUrl: imageUrl,
                                 width: 88,
                                 height: 88,
+                                memCacheWidth: 176,
+                                memCacheHeight: 176,
                                 fit: BoxFit.cover,
                                 placeholder:
                                     (context, url) => Container(

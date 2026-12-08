@@ -209,11 +209,11 @@ ProductEntity _createDummyProduct(
     stockControl: true,
     usesBatches: false,
     productType: 'STANDARD',
-    details: {},
-    images: [],
+    details: const {},
+    images: const [],
     totalStock: 10,
-    productVariants: [],
-    warehouseStockBatches: [],
+    productVariants: const [],
+    warehouseStockBatches: const [],
   );
 }
 

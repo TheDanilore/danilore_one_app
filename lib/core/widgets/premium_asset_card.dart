@@ -73,6 +73,10 @@ class AppAssetMedia extends StatelessWidget {
           imageUrl: path,
           width: width,
           height: height,
+          memCacheWidth:
+              width != null ? (width! * 2).round().clamp(48, 512) : 256,
+          memCacheHeight:
+              height != null ? (height! * 2).round().clamp(48, 512) : 256,
           fit: fit,
           placeholder: (_, _) => _buildShimmer(),
           errorWidget: (_, _, _) => _buildFallback(),
@@ -96,6 +100,7 @@ class AppAssetMedia extends StatelessWidget {
         path,
         width: width,
         height: height,
+        cacheWidth: width != null ? (width! * 2).round().clamp(48, 512) : 256,
         fit: fit,
         filterQuality: FilterQuality.high,
         errorBuilder: (context, error, stackTrace) => _buildFallback(),
@@ -201,21 +206,7 @@ class PremiumAssetCard extends StatelessWidget {
         color: backgroundColor,
         borderRadius: BorderRadius.circular(borderRadius),
         border: effectiveBorder,
-        boxShadow:
-            elevated
-                ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 4,
-                    offset: const Offset(0, 1),
-                  ),
-                ]
-                : null,
+        boxShadow: elevated ? AppColors.cardShadow() : null,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius),

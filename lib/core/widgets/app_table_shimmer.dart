@@ -116,117 +116,111 @@ class AppTableShimmer extends StatelessWidget {
                     ),
                   ),
 
-                  // --- Filas Skeleton ---
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: rowCount,
-                    separatorBuilder:
-                        (_, _) =>
-                            Divider(height: 1, thickness: 1, color: border),
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 14,
-                        ),
-                        child: Row(
-                          children: [
-                            // ID Badge skeleton
-                            const AppShimmer(
-                              width: 65,
-                              height: 22,
-                              borderRadius: 6,
-                            ),
-                            const SizedBox(width: 35),
+                  // --- Filas Skeleton (Column sin shrinkWrap para evitar doble medición) ---
+                  for (int index = 0; index < rowCount; index++) ...[
+                    if (index > 0)
+                      Divider(height: 1, thickness: 1, color: border),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 14,
+                      ),
+                      child: Row(
+                        children: [
+                          // ID Badge skeleton
+                          AppShimmer(
+                            width: 65,
+                            height: 22,
+                            borderRadius: 6,
+                          ),
+                          SizedBox(width: 35),
 
-                            // Fecha / hora skeleton
-                            const Column(
+                          // Fecha / hora skeleton
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              AppShimmer(
+                                width: 95,
+                                height: 12,
+                                borderRadius: 4,
+                              ),
+                              SizedBox(height: 4),
+                              AppShimmer(
+                                width: 60,
+                                height: 9,
+                                borderRadius: 3,
+                              ),
+                            ],
+                          ),
+                          SizedBox(width: 35),
+
+                          // Nombre / Descripción principal
+                          Expanded(
+                            flex: 4,
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 AppShimmer(
-                                  width: 95,
-                                  height: 12,
+                                  width: 160,
+                                  height: 13,
                                   borderRadius: 4,
                                 ),
-                                SizedBox(height: 4),
+                                SizedBox(height: 5),
                                 AppShimmer(
-                                  width: 60,
-                                  height: 9,
+                                  width: 100,
+                                  height: 10,
                                   borderRadius: 3,
                                 ),
                               ],
                             ),
-                            const SizedBox(width: 35),
+                          ),
+                          SizedBox(width: 20),
 
-                            // Nombre / Descripción principal
-                            const Expanded(
-                              flex: 4,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  AppShimmer(
-                                    width: 160,
-                                    height: 13,
-                                    borderRadius: 4,
-                                  ),
-                                  SizedBox(height: 5),
-                                  AppShimmer(
-                                    width: 100,
-                                    height: 10,
-                                    borderRadius: 3,
-                                  ),
-                                ],
+                          // Badge de estado skeleton
+                          AppShimmer(
+                            width: 80,
+                            height: 22,
+                            borderRadius: 6,
+                          ),
+                          SizedBox(width: 30),
+
+                          // Badge de pago skeleton
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              AppShimmer(
+                                width: 60,
+                                height: 18,
+                                borderRadius: 5,
                               ),
-                            ),
-                            const SizedBox(width: 20),
+                              SizedBox(height: 3),
+                              AppShimmer(
+                                width: 45,
+                                height: 9,
+                                borderRadius: 3,
+                              ),
+                            ],
+                          ),
+                          SizedBox(width: 30),
 
-                            // Badge de estado skeleton
-                            const AppShimmer(
-                              width: 80,
-                              height: 22,
-                              borderRadius: 6,
-                            ),
-                            const SizedBox(width: 30),
+                          // Monto numérico skeleton
+                          AppShimmer(
+                            width: 65,
+                            height: 14,
+                            borderRadius: 4,
+                          ),
+                          SizedBox(width: 30),
 
-                            // Badge de pago skeleton
-                            const Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                AppShimmer(
-                                  width: 60,
-                                  height: 18,
-                                  borderRadius: 5,
-                                ),
-                                SizedBox(height: 3),
-                                AppShimmer(
-                                  width: 45,
-                                  height: 9,
-                                  borderRadius: 3,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(width: 30),
-
-                            // Monto numérico skeleton
-                            const AppShimmer(
-                              width: 65,
-                              height: 14,
-                              borderRadius: 4,
-                            ),
-                            const SizedBox(width: 30),
-
-                            // Acción / Chevron skeleton
-                            const AppShimmer(
-                              width: 28,
-                              height: 28,
-                              borderRadius: 6,
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+                          // Acción / Chevron skeleton
+                          AppShimmer(
+                            width: 28,
+                            height: 28,
+                            borderRadius: 6,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

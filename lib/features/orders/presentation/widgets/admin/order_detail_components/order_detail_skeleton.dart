@@ -11,22 +11,22 @@ class OrderDetailSkeleton extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Header Row
-        Row(
+        const Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AppShimmer(width: 150, height: 24),
-                const SizedBox(height: 8),
-                const AppShimmer(width: 250, height: 14),
+                AppShimmer(width: 150, height: 24),
+                SizedBox(height: 8),
+                AppShimmer(width: 250, height: 14),
               ],
             ),
             Row(
               children: [
-                const AppShimmer(width: 36, height: 36, borderRadius: 18),
-                const SizedBox(width: 8),
-                const AppShimmer(width: 36, height: 36, borderRadius: 18),
+                AppShimmer(width: 36, height: 36, borderRadius: 18),
+                SizedBox(width: 8),
+                AppShimmer(width: 36, height: 36, borderRadius: 18),
               ],
             ),
           ],
@@ -43,12 +43,12 @@ class OrderDetailSkeleton extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.border),
             ),
-            child: Column(
+            child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AppShimmer(width: 120, height: 16),
-                const SizedBox(height: 12),
-                const AppShimmer(width: double.infinity, height: 48),
+                AppShimmer(width: 120, height: 16),
+                SizedBox(height: 12),
+                AppShimmer(width: double.infinity, height: 48),
               ],
             ),
           ),
@@ -60,17 +60,17 @@ class OrderDetailSkeleton extends StatelessWidget {
         const SizedBox(height: 12),
 
         // Item row
-        Row(
+        const Row(
           children: [
-            const AppShimmer(width: 60, height: 60),
-            const SizedBox(width: 12),
+            AppShimmer(width: 60, height: 60),
+            SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AppShimmer(width: double.infinity, height: 16),
-                  const SizedBox(height: 8),
-                  const AppShimmer(width: 100, height: 14),
+                  AppShimmer(width: double.infinity, height: 16),
+                  SizedBox(height: 8),
+                  AppShimmer(width: 100, height: 14),
                 ],
               ),
             ),

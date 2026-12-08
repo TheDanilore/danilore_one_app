@@ -12,7 +12,7 @@ import 'package:danilore_one_app/features/customers/domain/entities/customers_pa
 /// navegación entre rutas para garantizar renderizado Frame 0 (Zero-Shimmer).
 @lazySingleton
 class CustomersLruCache {
-  static const int maxPages = 12;
+  static const int maxPages = 6;
   static const int maxTopEntries = 6;
   static const int maxCreditEntries = 30;
 

@@ -941,7 +941,7 @@ class BulkImportTableRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cols = _BulkImportReviewViewState.cols;
+    const cols = _BulkImportReviewViewState.cols;
     Text t(String s, {Color? color, FontWeight? w}) => Text(
       s,
       maxLines: 2,

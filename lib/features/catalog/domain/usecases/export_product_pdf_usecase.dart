@@ -3,7 +3,8 @@ import 'package:injectable/injectable.dart';
 import 'package:danilore_one_app/core/errors/failure.dart';
 import 'package:danilore_one_app/features/catalog/domain/entities/product_entity.dart';
 import 'package:danilore_one_app/features/catalog/domain/entities/product_variant_entity.dart';
-import 'package:danilore_one_app/features/catalog/data/utils/catalog_pdf_generator.dart';
+import 'package:danilore_one_app/features/catalog/data/utils/catalog_pdf_generator.dart'
+    deferred as catalog_pdf;
 
 @injectable
 class ExportProductPdfUseCase {
@@ -16,7 +17,8 @@ class ExportProductPdfUseCase {
     String currencySymbol = 'S/',
   }) async {
     try {
-      await CatalogPdfGenerator.shareProduct(
+      await catalog_pdf.loadLibrary();
+      await catalog_pdf.CatalogPdfGenerator.shareProduct(
         product,
         variants: variants,
         stockByVariant: stockByVariant,

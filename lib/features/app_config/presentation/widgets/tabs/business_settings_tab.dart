@@ -268,6 +268,8 @@ class _BusinessSettingsTabState extends State<BusinessSettingsTab>
                                   ? Image.network(
                                     logoUrl,
                                     fit: BoxFit.cover,
+                                    cacheWidth: 160,
+                                    cacheHeight: 160,
                                     errorBuilder:
                                         (c, e, s) => const Icon(
                                           Icons.broken_image_rounded,

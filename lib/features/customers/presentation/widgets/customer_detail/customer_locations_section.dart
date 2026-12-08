@@ -7,7 +7,8 @@ import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/app_confirm_dialog.dart';
 import 'package:danilore_one_app/core/widgets/app_snackbar.dart';
 import 'package:danilore_one_app/features/customers/presentation/widgets/customer_location/customer_location_form_sheet.dart';
-import 'package:danilore_one_app/features/customers/presentation/screens/customer_location_map_screen.dart';
+import 'package:danilore_one_app/features/customers/presentation/screens/customer_location_map_screen.dart'
+    deferred as location_map;
 import 'package:danilore_one_app/features/customers/presentation/widgets/customer_detail/customer_section_card.dart';
 
 class CustomerLocationsSection extends StatelessWidget {
@@ -61,12 +62,15 @@ class CustomerLocationsSection extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
 
     // 1. Abrir primero el mapa interactivo para seleccionar el punto exacto
+    await location_map.loadLibrary();
+    if (!context.mounted) return;
     final place = await Navigator.of(
       context,
       rootNavigator: true,
     ).push<PlaceResult?>(
       MaterialPageRoute(
-        builder: (_) => const CustomerLocationMapScreen(isPickerMode: true),
+        builder:
+            (_) => location_map.CustomerLocationMapScreen(isPickerMode: true),
       ),
     );
 
@@ -154,11 +158,13 @@ class CustomerLocationsSection extends StatelessWidget {
     }
   }
 
-  void _openMap(BuildContext context, CustomerLocationEntity loc) {
+  Future<void> _openMap(BuildContext context, CustomerLocationEntity loc) async {
+    await location_map.loadLibrary();
+    if (!context.mounted) return;
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute(
         builder:
-            (_) => CustomerLocationMapScreen(
+            (_) => location_map.CustomerLocationMapScreen(
               locations: locations,
               focusedLocation: loc,
             ),
@@ -166,10 +172,13 @@ class CustomerLocationsSection extends StatelessWidget {
     );
   }
 
-  void _openAllMap(BuildContext context) {
+  Future<void> _openAllMap(BuildContext context) async {
+    await location_map.loadLibrary();
+    if (!context.mounted) return;
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute(
-        builder: (_) => CustomerLocationMapScreen(locations: locations),
+        builder:
+            (_) => location_map.CustomerLocationMapScreen(locations: locations),
       ),
     );
   }

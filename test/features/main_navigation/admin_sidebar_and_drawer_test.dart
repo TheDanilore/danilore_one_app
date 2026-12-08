@@ -21,6 +21,7 @@ import 'package:danilore_one_app/features/orders/domain/usecases/watch_pending_o
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeOrdersRepo implements OrdersRepository {
+  // ignore: close_sinks
   final StreamController<Either<Failure, int>> controller =
       StreamController<Either<Failure, int>>.broadcast();
 

@@ -41,6 +41,7 @@ class VariantCardHeader extends StatelessWidget {
         fit: BoxFit.cover,
         width: 34,
         height: 34,
+        cacheWidth: 80,
       );
     } else if (draft.urlsExistentes.isNotEmpty) {
       img = CachedNetworkImage(
@@ -48,6 +49,8 @@ class VariantCardHeader extends StatelessWidget {
         fit: BoxFit.cover,
         width: 34,
         height: 34,
+        memCacheWidth: 80,
+        memCacheHeight: 80,
         placeholder: (_, _) => Container(color: Colors.grey.shade100),
         errorWidget:
             (_, _, _) =>
@@ -60,6 +63,8 @@ class VariantCardHeader extends StatelessWidget {
         fit: BoxFit.cover,
         width: 34,
         height: 34,
+        memCacheWidth: 80,
+        memCacheHeight: 80,
         placeholder: (_, _) => Container(color: Colors.grey.shade100),
         errorWidget:
             (_, _, _) =>

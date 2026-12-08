@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
@@ -42,39 +41,20 @@ class ProductFormFloatingBar extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 820),
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 20),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                ),
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
-                ),
-              ],
+            padding: const EdgeInsets.symmetric(
+              horizontal: 18,
+              vertical: 10,
             ),
-            child: ClipRRect(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface.withValues(alpha: 0.88),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: AppColors.border.withValues(alpha: 0.85),
-                      width: 1.2,
-                    ),
-                  ),
-                  child: Row(
+              border: Border.all(
+                color: AppColors.border,
+                width: 1.2,
+              ),
+              boxShadow: AppColors.cardShadow(opacity: 0.06),
+            ),
+            child: Row(
                     children: [
                       // Micro-estado reactivo vía BlocSelector
                       BlocSelector<ProductFormCubit, ProductFormState, bool>(
@@ -239,9 +219,6 @@ class ProductFormFloatingBar extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -253,34 +230,20 @@ class ProductFormFloatingBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 20,
-                offset: const Offset(0, 6),
-              ),
-            ],
+          padding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 9,
           ),
-          child: ClipRRect(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 9,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.surface.withValues(alpha: 0.90),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: AppColors.border.withValues(alpha: 0.85),
-                    width: 1.2,
-                  ),
-                ),
-                child: Row(
+            border: Border.all(
+              color: AppColors.border,
+              width: 1.2,
+            ),
+            boxShadow: AppColors.cardShadow(opacity: 0.06),
+          ),
+          child: Row(
                   children: [
                     BlocSelector<ProductFormCubit, ProductFormState, bool>(
                       selector: (s) => s.isDirty,
@@ -418,9 +381,6 @@ class ProductFormFloatingBar extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }

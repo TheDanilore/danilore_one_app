@@ -269,8 +269,8 @@ class _UserCardState extends State<UserCard> {
                         InkWell(
                           borderRadius: BorderRadius.circular(6),
                           onTap: widget.onDelete,
-                          child: Padding(
-                            padding: const EdgeInsets.all(4.0),
+                          child: const Padding(
+                            padding: EdgeInsets.all(4.0),
                             child: Icon(
                               Icons.delete_outline_rounded,
                               size: 18,

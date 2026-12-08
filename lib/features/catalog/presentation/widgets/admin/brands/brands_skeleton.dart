@@ -29,20 +29,20 @@ class BrandsSkeleton extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: Colors.grey.shade100),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
+          child: const Padding(
+            padding: EdgeInsets.all(14),
             child: Row(
               children: [
                 // Logo placeholder shimmer
-                const AppShimmer(width: 52, height: 52, borderRadius: 12),
-                const SizedBox(width: 14),
+                AppShimmer(width: 52, height: 52, borderRadius: 12),
+                SizedBox(width: 14),
 
                 // Name and Description Shimmer
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
+                    children: [
                       AppShimmer(width: 120, height: 16, borderRadius: 4),
                       SizedBox(height: 8),
                       AppShimmer(
@@ -54,13 +54,13 @@ class BrandsSkeleton extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
 
                 // Status & Switch Shimmer
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
+                  children: [
                     AppShimmer(width: 48, height: 18, borderRadius: 6),
                     SizedBox(height: 8),
                     AppShimmer(width: 36, height: 18, borderRadius: 10),

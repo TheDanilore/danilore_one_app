@@ -206,9 +206,9 @@ class PosClientSelectorCard extends StatelessWidget {
                     width: 1,
                   ),
                 ),
-                child: Row(
+                child: const Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
+                  children: [
                     Icon(
                       Icons.person_add_alt_1_rounded,
                       size: 14,

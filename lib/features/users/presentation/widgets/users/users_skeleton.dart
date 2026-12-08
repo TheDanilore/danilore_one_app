@@ -71,18 +71,18 @@ class UsersSkeleton extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Fila Superior: Avatar + Info Usuario + Badge Estado
-              Row(
+              const Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Avatar circular
-                  const AppShimmer(width: 44, height: 44, isCircular: true),
-                  const SizedBox(width: 12),
+                  AppShimmer(width: 44, height: 44, isCircular: true),
+                  SizedBox(width: 12),
 
                   // Nombre y Correo
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
+                      children: [
                         AppShimmer(width: 140, height: 15, borderRadius: 6),
                         SizedBox(height: 6),
                         AppShimmer(width: 180, height: 12, borderRadius: 5),
@@ -91,7 +91,7 @@ class UsersSkeleton extends StatelessWidget {
                   ),
 
                   // Badge de estado Activo/Inactivo
-                  const AppShimmer(width: 52, height: 20, borderRadius: 6),
+                  AppShimmer(width: 52, height: 20, borderRadius: 6),
                 ],
               ),
               const SizedBox(height: 12),
@@ -101,18 +101,18 @@ class UsersSkeleton extends StatelessWidget {
               const SizedBox(height: 10),
 
               // Fila Inferior: Chips de Rol, Almacén y Switch
-              Row(
+              const Row(
                 children: [
                   // Rol Pill
-                  const AppShimmer(width: 58, height: 22, borderRadius: 6),
-                  const SizedBox(width: 8),
+                  AppShimmer(width: 58, height: 22, borderRadius: 6),
+                  SizedBox(width: 8),
 
                   // Almacén Chip
-                  const AppShimmer(width: 90, height: 22, borderRadius: 6),
-                  const Spacer(),
+                  AppShimmer(width: 90, height: 22, borderRadius: 6),
+                  Spacer(),
 
                   // Switch de activación
-                  const AppShimmer(width: 38, height: 20, borderRadius: 10),
+                  AppShimmer(width: 38, height: 20, borderRadius: 10),
                 ],
               ),
             ],

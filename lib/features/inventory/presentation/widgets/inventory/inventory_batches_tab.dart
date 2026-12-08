@@ -891,21 +891,21 @@ class _InventoryBatchesSkeleton extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: InventoryPalette.of(context).border),
           ),
-          child: Row(
+          child: const Row(
             children: [
-              const AppShimmer(width: 48, height: 48, borderRadius: 10),
-              const SizedBox(width: 12),
+              AppShimmer(width: 48, height: 48, borderRadius: 10),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     AppShimmer(width: 140, height: 16, borderRadius: 4),
                     SizedBox(height: 6),
                     AppShimmer(width: 100, height: 12, borderRadius: 4),
                   ],
                 ),
               ),
-              const AppShimmer(width: 65, height: 24, borderRadius: 8),
+              AppShimmer(width: 65, height: 24, borderRadius: 8),
             ],
           ),
         );

@@ -28,13 +28,13 @@ class CategoriesSkeleton extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: Colors.grey.shade100),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
+          child: const Padding(
+            padding: EdgeInsets.all(16),
             child: Row(
               children: [
                 // Icon Shimmer
                 AppShimmer(width: 46, height: 46, borderRadius: 12),
-                const SizedBox(width: 16),
+                SizedBox(width: 16),
 
                 // Text Shimmer
                 Expanded(
@@ -43,7 +43,7 @@ class CategoriesSkeleton extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       AppShimmer(width: 100, height: 16, borderRadius: 4),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8),
                       AppShimmer(
                         width: double.infinity,
                         height: 12,
@@ -53,7 +53,7 @@ class CategoriesSkeleton extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(width: 16),
+                SizedBox(width: 16),
 
                 // Status Shimmer
                 Column(
@@ -61,7 +61,7 @@ class CategoriesSkeleton extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     AppShimmer(width: 50, height: 18, borderRadius: 6),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     AppShimmer(width: 40, height: 20, borderRadius: 10),
                   ],
                 ),

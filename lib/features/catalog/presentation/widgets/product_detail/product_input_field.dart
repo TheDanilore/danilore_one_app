@@ -37,7 +37,7 @@ class ProductInputField extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppColors.radiusSm),
         ),
         focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
           borderRadius: BorderRadius.circular(AppColors.radiusSm),
         ),
         isDense: true,

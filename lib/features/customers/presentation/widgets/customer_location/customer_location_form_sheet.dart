@@ -4,7 +4,8 @@ import 'package:danilore_one_app/features/customers/domain/entities/customer_loc
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/app_sheet_drag_handle.dart';
 import 'package:danilore_one_app/core/services/geocoding_service.dart';
-import 'package:danilore_one_app/features/customers/presentation/screens/customer_location_map_screen.dart';
+import 'package:danilore_one_app/features/customers/presentation/screens/customer_location_map_screen.dart'
+    deferred as location_map;
 
 /// Bottom sheet para agregar o editar una ubicación de cliente.
 class CustomerLocationFormSheet extends StatefulWidget {
@@ -120,13 +121,15 @@ class _CustomerLocationFormSheetState extends State<CustomerLocationFormSheet> {
 
   Future<void> _pickFromMap() async {
     final initialPoint = (_lat != 0 && _lng != 0) ? LatLng(_lat, _lng) : null;
+    await location_map.loadLibrary();
+    if (!mounted) return;
     final placeResult = await Navigator.of(
       context,
       rootNavigator: true,
     ).push<PlaceResult?>(
       MaterialPageRoute(
         builder:
-            (_) => CustomerLocationMapScreen(
+            (_) => location_map.CustomerLocationMapScreen(
               isPickerMode: true,
               initialPickerPoint: initialPoint,
             ),
@@ -263,7 +266,7 @@ class _CustomerLocationFormSheetState extends State<CustomerLocationFormSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Nombre
-                    _SectionLabel('Nombre corto para esta ubicación'),
+                    const _SectionLabel('Nombre corto para esta ubicación'),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _nameCtrl,
@@ -281,7 +284,7 @@ class _CustomerLocationFormSheetState extends State<CustomerLocationFormSheet> {
                     const SizedBox(height: 16),
 
                     // Tipo de ubicación
-                    _SectionLabel('Tipo de lugar'),
+                    const _SectionLabel('Tipo de lugar'),
                     const SizedBox(height: 8),
                     _TypeSelector(
                       selected: _selectedType,
@@ -371,7 +374,7 @@ class _CustomerLocationFormSheetState extends State<CustomerLocationFormSheet> {
                     const SizedBox(height: 12),
 
                     // Referencia
-                    _SectionLabel('Referencia (opcional)'),
+                    const _SectionLabel('Referencia (opcional)'),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _referenceCtrl,
@@ -384,7 +387,7 @@ class _CustomerLocationFormSheetState extends State<CustomerLocationFormSheet> {
                     const SizedBox(height: 12),
 
                     // Notas
-                    _SectionLabel('Notas adicionales (opcional)'),
+                    const _SectionLabel('Notas adicionales (opcional)'),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _notesCtrl,

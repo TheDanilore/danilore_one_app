@@ -35,7 +35,7 @@ class AccountFormEntityPicker extends StatelessWidget {
     final muted = AppColors.txtSecondary(context);
     final tealText = AppColors.tealText(context);
 
-    final all = FinancialBrandHelper.presets;
+    const all = FinancialBrandHelper.presets;
     var visible = <FinancialBrandPreset>[
       for (final k in _quickKeys) ...all.where((p) => p.key == k),
     ];

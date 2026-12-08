@@ -248,6 +248,8 @@ class _QuickProductSearchSheetState extends State<QuickProductSearchSheet> {
                                           ? Image.network(
                                             product.primaryImageUrl!,
                                             fit: BoxFit.cover,
+                                            cacheWidth: 96,
+                                            cacheHeight: 96,
                                             errorBuilder:
                                                 (context, error, stackTrace) =>
                                                     const Icon(

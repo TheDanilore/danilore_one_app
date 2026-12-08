@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:danilore_one_app/core/services/app_feedback_service.dart';
 
 import 'package:danilore_one_app/core/services/logger_service.dart';
@@ -278,10 +277,7 @@ class _AdminGoalDialogState extends State<AdminGoalDialog> {
           const SizedBox(height: 14),
 
           // ── Live Forecast Progress Card ─────────────────────────────
-          _buildForecastPreview(isDark)
-              .animate()
-              .fadeIn(duration: const Duration(milliseconds: 300))
-              .slideY(begin: 0.05, end: 0, curve: Curves.easeOutCubic),
+          _buildForecastPreview(isDark),
           const SizedBox(height: 16),
 
           // ── Acción primaria: abonar ──────────────────────────────────

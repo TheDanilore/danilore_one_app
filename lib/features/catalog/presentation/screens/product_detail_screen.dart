@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -287,39 +286,34 @@ class _ProductDetailScreenContentState
 
   Widget _buildMobileStickyActionBar(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            10,
-            16,
-            MediaQuery.of(context).padding.bottom > 0
-                ? MediaQuery.of(context).padding.bottom + 6
-                : 14,
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        10,
+        16,
+        MediaQuery.of(context).padding.bottom > 0
+            ? MediaQuery.of(context).padding.bottom + 6
+            : 14,
+      ),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface : Colors.white,
+        border: Border(
+          top: BorderSide(
+            color: isDark ? AppColors.darkBorder : AppColors.border,
+            width: 1,
           ),
-          decoration: BoxDecoration(
-            color: (isDark ? AppColors.darkSurface : Colors.white).withValues(
-              alpha: 0.94,
-            ),
-            border: Border(
-              top: BorderSide(
-                color: isDark ? AppColors.darkBorder : AppColors.border,
-                width: 1,
-              ),
-            ),
-            boxShadow:
-                isDark
-                    ? []
-                    : [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.04),
-                        blurRadius: 10,
-                        offset: const Offset(0, -3),
-                      ),
-                    ],
-          ),
+        ),
+        boxShadow:
+            isDark
+                ? []
+                : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 6,
+                    offset: const Offset(0, -2),
+                  ),
+                ],
+      ),
           child: Row(
             children: [
               Expanded(
@@ -382,9 +376,7 @@ class _ProductDetailScreenContentState
               ),
             ],
           ),
-        ),
-      ),
-    );
+        );
   }
 
   Widget _buildShortcutsWrapper(BuildContext context) {

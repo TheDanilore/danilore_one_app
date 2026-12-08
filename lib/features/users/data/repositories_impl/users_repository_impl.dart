@@ -228,7 +228,7 @@ class UsersRepositoryImpl implements UsersRepository {
         name: 'UsersRepositoryImpl',
       );
       if (e.toString().toLowerCase().contains('socketexception')) {
-        return Left(ServerFailure(message: 'Sin conexión a internet.'));
+        return const Left(ServerFailure(message: 'Sin conexión a internet.'));
       }
       return Left(
         ServerFailure(message: 'Error al cargar usuarios: ${e.toString()}'),
@@ -341,7 +341,7 @@ class UsersRepositoryImpl implements UsersRepository {
         stackTrace: st,
         name: 'UsersRepositoryImpl',
       );
-      return Left(
+      return const Left(
         ServerFailure(message: 'Error al cargar conteo de usuarios.'),
       );
     }
@@ -390,7 +390,7 @@ class UsersRepositoryImpl implements UsersRepository {
         stackTrace: st,
         name: 'UsersRepositoryImpl',
       );
-      return Left(
+      return const Left(
         ServerFailure(message: 'Error al cargar detalles del usuario.'),
       );
     }
@@ -464,13 +464,13 @@ class UsersRepositoryImpl implements UsersRepository {
         name: 'UsersRepositoryImpl',
       );
       if (e.toString().contains('already been registered')) {
-        return Left(
+        return const Left(
           ServerFailure(
             message: 'Este correo ya está registrado en el sistema.',
           ),
         );
       }
-      return Left(ServerFailure(message: 'Error al crear usuario.'));
+      return const Left(ServerFailure(message: 'Error al crear usuario.'));
     }
   }
 
@@ -515,7 +515,7 @@ class UsersRepositoryImpl implements UsersRepository {
         );
 
         if (passResponse.status != 200) {
-          return Left(
+          return const Left(
             ServerFailure(
               message: 'Perfil actualizado pero falló la contraseña.',
             ),
@@ -542,7 +542,7 @@ class UsersRepositoryImpl implements UsersRepository {
         stackTrace: st,
         name: 'UsersRepositoryImpl',
       );
-      return Left(ServerFailure(message: 'Error al actualizar usuario.'));
+      return const Left(ServerFailure(message: 'Error al actualizar usuario.'));
     }
   }
 
@@ -637,7 +637,7 @@ class UsersRepositoryImpl implements UsersRepository {
         stackTrace: st,
         name: 'UsersRepositoryImpl',
       );
-      return Left(ServerFailure(message: 'Error al cargar historial.'));
+      return const Left(ServerFailure(message: 'Error al cargar historial.'));
     }
   }
 
@@ -675,7 +675,7 @@ class UsersRepositoryImpl implements UsersRepository {
         stackTrace: st,
         name: 'UsersRepositoryImpl',
       );
-      return Left(ServerFailure(message: 'Error al actualizar saldo.'));
+      return const Left(ServerFailure(message: 'Error al actualizar saldo.'));
     }
   }
 }

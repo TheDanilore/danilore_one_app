@@ -186,7 +186,7 @@ class KardexCard extends StatelessWidget {
                           children: [
                             Row(
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.schedule_rounded,
                                   size: 14,
                                   color: AppColors.textMuted,
@@ -194,7 +194,7 @@ class KardexCard extends StatelessWidget {
                                 const SizedBox(width: 5),
                                 Text(
                                   _formatDate(item.date),
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -284,7 +284,7 @@ class KardexCard extends StatelessWidget {
                                     const SizedBox(height: 3),
                                     Text(
                                       metaParts.join(' · '),
-                                      style: TextStyle(
+                                      style: const TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w500,
                                         color: AppColors.textSecondary,
@@ -297,7 +297,7 @@ class KardexCard extends StatelessWidget {
                                     const SizedBox(height: 3),
                                     Row(
                                       children: [
-                                        Icon(
+                                        const Icon(
                                           Icons.tag_rounded,
                                           size: 13,
                                           color: AppColors.textMuted,
@@ -306,7 +306,7 @@ class KardexCard extends StatelessWidget {
                                         Flexible(
                                           child: Text(
                                             formattedReference,
-                                            style: TextStyle(
+                                            style: const TextStyle(
                                               fontSize: 11,
                                               color: AppColors.textMuted,
                                               fontWeight: FontWeight.w500,
@@ -397,7 +397,7 @@ class _Metric extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w700,
             color: AppColors.textMuted,

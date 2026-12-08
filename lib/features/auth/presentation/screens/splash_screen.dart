@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:danilore_one_app/core/services/logger_service.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
@@ -109,157 +108,122 @@ class _SplashScreenState extends State<SplashScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // Contenedor del Logo con Aura luminosa y Shimmer
-                              Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: const Color(
-                                            0xFF3B82F6,
-                                          ).withValues(alpha: 0.18),
-                                          blurRadius: 36,
-                                          spreadRadius: 4,
-                                          offset: const Offset(0, 8),
-                                        ),
-                                        BoxShadow(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.45,
-                                          ),
-                                          blurRadius: 24,
-                                          offset: const Offset(0, 12),
-                                        ),
-                                      ],
+                              // Contenedor del Logo
+                              TweenAnimationBuilder<double>(
+                                tween: Tween(begin: 0.0, end: 1.0),
+                                duration: const Duration(milliseconds: 450),
+                                curve: Curves.easeOutCubic,
+                                builder: (context, t, child) {
+                                  return Opacity(
+                                    opacity: t,
+                                    child: Transform.scale(
+                                      scale: 0.9 + 0.1 * t,
+                                      child: child,
                                     ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(32),
-                                      child: Image.asset(
-                                        'assets/app_icon.png',
-                                        width: 124,
-                                        height: 124,
-                                        fit: BoxFit.contain,
-                                        errorBuilder:
-                                            (context, error, stackTrace) =>
-                                                const Icon(
-                                                  Icons.storefront_rounded,
-                                                  size: 100,
-                                                  color: Colors.white,
-                                                ),
+                                  );
+                                },
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.35,
+                                        ),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 6),
                                       ),
-                                    ),
-                                  )
-                                  .animate()
-                                  .fadeIn(
-                                    duration: 650.ms,
-                                    curve: Curves.easeOut,
-                                  )
-                                  .scale(
-                                    begin: const Offset(0.85, 0.85),
-                                    end: const Offset(1.0, 1.0),
-                                    duration: 750.ms,
-                                    curve: Curves.easeOutBack,
-                                  )
-                                  .then()
-                                  .shimmer(
-                                    duration: 1600.ms,
-                                    color: Colors.white.withValues(alpha: 0.25),
+                                    ],
                                   ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(32),
+                                    child: Image.asset(
+                                      'assets/app_icon.png',
+                                      width: 124,
+                                      height: 124,
+                                      cacheWidth: 248,
+                                      cacheHeight: 248,
+                                      fit: BoxFit.contain,
+                                      errorBuilder:
+                                          (context, error, stackTrace) =>
+                                              const Icon(
+                                                Icons.storefront_rounded,
+                                                size: 100,
+                                                color: Colors.white,
+                                              ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                               const SizedBox(height: 22),
                               const Text(
-                                    'Todo tu negocio en un solo lugar.',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.white70,
-                                      letterSpacing: 0.4,
-                                    ),
-                                  )
-                                  .animate()
-                                  .fadeIn(delay: 250.ms, duration: 500.ms)
-                                  .slideY(
-                                    begin: 0.25,
-                                    end: 0,
-                                    curve: Curves.easeOut,
-                                  ),
+                                'Todo tu negocio en un solo lugar.',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white70,
+                                  letterSpacing: 0.4,
+                                ),
+                              ),
                               const SizedBox(height: 28),
                               if (state.authStatus == AuthStatus.error) ...[
                                 Container(
-                                      constraints: const BoxConstraints(
-                                        maxWidth: 340,
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 340,
+                                  ),
+                                  padding: const EdgeInsets.all(18),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.10),
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.2,
                                       ),
-                                      padding: const EdgeInsets.all(18),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.10,
-                                        ),
-                                        borderRadius: BorderRadius.circular(16),
-                                        border: Border.all(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.2,
-                                          ),
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black.withValues(
-                                              alpha: 0.25,
-                                            ),
-                                            blurRadius: 16,
-                                          ),
-                                        ],
-                                      ),
-                                      child: Column(
-                                        children: [
-                                          const Icon(
-                                            Icons.cloud_off_rounded,
-                                            color: Colors.white,
-                                            size: 34,
-                                          ),
-                                          const SizedBox(height: 10),
-                                          Text(
-                                            state.errorMessage ??
-                                                'Error de conexión con el servidor',
-                                            textAlign: TextAlign.center,
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 16),
-                                          ElevatedButton.icon(
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: Colors.white,
-                                              foregroundColor:
-                                                  AppColors.primary,
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 20,
-                                                    vertical: 12,
-                                                  ),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                              ),
-                                            ),
-                                            onPressed:
-                                                () =>
-                                                    _checkSession(force: true),
-                                            icon: const Icon(
-                                              Icons.refresh_rounded,
-                                            ),
-                                            label: const Text(
-                                              'Reintentar conexión',
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    )
-                                    .animate()
-                                    .fadeIn(duration: 400.ms)
-                                    .scale(
-                                      begin: const Offset(0.95, 0.95),
-                                      end: const Offset(1, 1),
                                     ),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      const Icon(
+                                        Icons.cloud_off_rounded,
+                                        color: Colors.white,
+                                        size: 34,
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        state.errorMessage ??
+                                            'Error de conexión con el servidor',
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      ElevatedButton.icon(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.white,
+                                          foregroundColor: AppColors.primary,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 20,
+                                            vertical: 12,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                          ),
+                                        ),
+                                        onPressed:
+                                            () => _checkSession(force: true),
+                                        icon: const Icon(Icons.refresh_rounded),
+                                        label: const Text(
+                                          'Reintentar conexión',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ] else ...[
                                 SizedBox(
                                   width: 28,
@@ -268,9 +232,6 @@ class _SplashScreenState extends State<SplashScreen> {
                                     color: Colors.white.withValues(alpha: 0.85),
                                     strokeWidth: 2.8,
                                   ),
-                                ).animate().fadeIn(
-                                  delay: 400.ms,
-                                  duration: 400.ms,
                                 ),
                               ],
                             ],

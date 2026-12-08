@@ -64,8 +64,8 @@ class WarehousesTableView extends StatelessWidget {
                         bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
                       ),
                     ),
-                    child: Row(
-                      children: const [
+                    child: const Row(
+                      children: [
                         Expanded(
                           flex: 4,
                           child: Text(
@@ -122,29 +122,28 @@ class WarehousesTableView extends StatelessWidget {
                   ),
 
                   // ── Filas de Almacén ─────────────────────────────────
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: warehouses.length,
-                    separatorBuilder:
-                        (context, index) => const Divider(
-                          height: 1,
-                          thickness: 1,
-                          color: Color(0xFFF1F5F9),
-                        ),
-                    itemBuilder: (context, index) {
-                      final wh = warehouses[index];
-                      return _WarehouseTableRow(
-                        key: ValueKey(wh.id),
-                        warehouse: wh,
-                        onEdit: () => onEdit(wh),
-                        onDelete: () => onDelete(wh),
-                        onToggleStatus: (val) => onToggleStatus(wh, val),
-                        onViewStock: () => onViewStock?.call(wh),
-                        onViewOperations: () => onViewOperations?.call(wh),
-                      );
-                    },
-                  ),
+                  for (int index = 0; index < warehouses.length; index++) ...[
+                    if (index > 0)
+                      const Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: Color(0xFFF1F5F9),
+                      ),
+                    RepaintBoundary(
+                      child: _WarehouseTableRow(
+                        key: ValueKey(warehouses[index].id),
+                        warehouse: warehouses[index],
+                        onEdit: () => onEdit(warehouses[index]),
+                        onDelete: () => onDelete(warehouses[index]),
+                        onToggleStatus:
+                            (val) => onToggleStatus(warehouses[index], val),
+                        onViewStock:
+                            () => onViewStock?.call(warehouses[index]),
+                        onViewOperations:
+                            () => onViewOperations?.call(warehouses[index]),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

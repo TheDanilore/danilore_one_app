@@ -154,9 +154,9 @@ class PosStickyActionBar extends StatelessWidget {
                                   horizontal: 14,
                                 ),
                               ),
-                              child: Row(
+                              child: const Row(
                                 mainAxisSize: MainAxisSize.min,
-                                children: const [
+                                children: [
                                   Icon(Icons.bookmark_add_outlined, size: 18),
                                   SizedBox(width: 6),
                                   Text(

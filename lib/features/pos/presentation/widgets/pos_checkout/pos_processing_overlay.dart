@@ -27,9 +27,9 @@ class PosProcessingOverlay extends StatelessWidget {
                 ),
               ],
             ),
-            child: Column(
+            child: const Column(
               mainAxisSize: MainAxisSize.min,
-              children: const [
+              children: [
                 CircularProgressIndicator(
                   valueColor: AlwaysStoppedAnimation(AppColors.teal),
                 ),

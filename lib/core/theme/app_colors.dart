@@ -174,27 +174,49 @@ class AppColors {
     FontFeature.tabularFigures(),
   ];
 
-  // --- 5. COMPONENTES VISUALES Y SOMBRAS PREMIUM ---
+  // --- 5. COMPONENTES VISUALES Y SOMBRAS LIGERAS (OPTIMIZADO GPU 60 FPS) ---
   static const double radiusSm = 8.0;
   static const double radius = 16.0;
   static const double radiusLg = 20.0;
   static const double radiusXl = 24.0;
 
-  static List<BoxShadow> cardShadow({double opacity = 0.04}) => [
+  static const List<BoxShadow> _defaultCardShadow = [
     BoxShadow(
-      color: const Color(0xFF0D1B2E).withValues(alpha: opacity),
-      blurRadius: 18,
-      offset: const Offset(0, 4),
+      color: Color(0x0A0D1B2E),
+      blurRadius: 6,
+      offset: Offset(0, 2),
     ),
   ];
 
-  static List<BoxShadow> darkCardShadow({double opacity = 0.25}) => [
+  static const List<BoxShadow> _defaultDarkCardShadow = [
     BoxShadow(
-      color: Colors.black.withValues(alpha: opacity),
-      blurRadius: 18,
-      offset: const Offset(0, 4),
+      color: Color(0x33000000),
+      blurRadius: 6,
+      offset: Offset(0, 2),
     ),
   ];
+
+  static List<BoxShadow> cardShadow({double opacity = 0.04}) {
+    if (opacity == 0.04) return _defaultCardShadow;
+    return [
+      BoxShadow(
+        color: const Color(0xFF0D1B2E).withValues(alpha: opacity),
+        blurRadius: 6,
+        offset: const Offset(0, 2),
+      ),
+    ];
+  }
+
+  static List<BoxShadow> darkCardShadow({double opacity = 0.25}) {
+    if (opacity == 0.25) return _defaultDarkCardShadow;
+    return [
+      BoxShadow(
+        color: Colors.black.withValues(alpha: opacity),
+        blurRadius: 6,
+        offset: const Offset(0, 2),
+      ),
+    ];
+  }
 
   static BoxDecoration card({Color? borderColor, bool elevated = true}) =>
       BoxDecoration(

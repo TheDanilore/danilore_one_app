@@ -18,6 +18,7 @@ class CartCubit extends Cubit<CartState> {
   final GetCurrentUserUseCase _getCurrentUser;
 
   String _cartType = 'customer';
+  bool _initialized = false;
 
   CartCubit({
     required LoadCartUseCase loadCart,
@@ -36,7 +37,13 @@ class CartCubit extends Cubit<CartState> {
     _cartType = cartType;
   }
 
+  Future<void> initCartIfNeeded({String cartType = 'customer'}) {
+    if (_initialized && _cartType == cartType) return Future.value();
+    return initCart(cartType: cartType);
+  }
+
   Future<void> initCart({String cartType = 'customer'}) async {
+    _initialized = true;
     _cartType = cartType;
     emit(state.copyWith(isLoading: true));
 

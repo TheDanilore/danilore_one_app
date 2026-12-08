@@ -358,7 +358,7 @@ class WarehouseLayoutConfig extends Equatable {
     );
 
     // 6. Puerta de Acceso Principal (Esquina inferior derecha, frente a la entrada del cliente)
-    final doorW = 2.4;
+    const doorW = 2.4;
     zones.add(
       WarehouseZone(
         id: 'door_main',
@@ -401,7 +401,7 @@ class WarehouseLayoutConfig extends Equatable {
 
     // 1. Muelles de Carga y Descarga (Docks)
     zones.add(
-      WarehouseZone(
+      const WarehouseZone(
         id: 'dock_1',
         name: 'Muelle 1 (Recepción)',
         type: 'loading_dock',
@@ -450,10 +450,10 @@ class WarehouseLayoutConfig extends Equatable {
     );
 
     // 3. Racks Industriales de Alta Capacidad
-    final startX = 2.5;
-    final startY = 7.0;
-    final rackWidth = 2.2;
-    final rackLength = 5.0;
+    const startX = 2.5;
+    const startY = 7.0;
+    const rackWidth = 2.2;
+    const rackLength = 5.0;
     final aisleSpacingX = (width - 5.0) / aisles;
 
     for (int a = 0; a < aisles; a++) {
@@ -523,10 +523,10 @@ class WarehouseLayoutConfig extends Equatable {
     );
 
     // Racks de picking denso
-    final startX = 1.5;
-    final startY = 4.5;
-    final rackWidth = 1.6;
-    final rackLength = 4.2;
+    const startX = 1.5;
+    const startY = 4.5;
+    const rackWidth = 1.6;
+    const rackLength = 4.2;
     final spacingX = (width - 3.0) / aisles;
 
     for (int a = 0; a < aisles; a++) {

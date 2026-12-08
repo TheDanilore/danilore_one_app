@@ -9,7 +9,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: AppColors.colorScheme,
       scaffoldBackgroundColor: AppColors.background,
-      fontFamily: 'Inter',
+      fontFamilyFallback: const ['Inter', 'Segoe UI', 'Roboto', 'sans-serif'],
       splashColor: AppColors.primary.withValues(alpha: 0.1),
       highlightColor: AppColors.primary.withValues(alpha: 0.05),
 
@@ -28,7 +28,6 @@ class AppTheme {
         iconTheme: IconThemeData(color: AppColors.textPrimary),
         actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
         titleTextStyle: TextStyle(
-          fontFamily: 'Inter',
           fontSize: 20,
           fontWeight: FontWeight.w700, // Títulos más robustos
           color: AppColors.textPrimary,
@@ -92,7 +91,6 @@ class AppTheme {
             borderRadius: BorderRadius.circular(AppColors.radius),
           ),
           textStyle: const TextStyle(
-            fontFamily: 'Inter',
             fontSize: 15,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.1,
@@ -119,7 +117,6 @@ class AppTheme {
             borderRadius: BorderRadius.circular(AppColors.radiusSm),
           ),
           textStyle: const TextStyle(
-            fontFamily: 'Inter',
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -136,7 +133,6 @@ class AppTheme {
             borderRadius: BorderRadius.circular(AppColors.radius),
           ),
           textStyle: const TextStyle(
-            fontFamily: 'Inter',
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -159,14 +155,12 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const TextStyle(
-              fontFamily: 'Inter',
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.primary,
             );
           }
           return const TextStyle(
-            fontFamily: 'Inter',
             fontSize: 12,
             fontWeight: FontWeight.w500,
             color: AppColors.textMuted,
@@ -208,7 +202,6 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.primaryDark,
         contentTextStyle: const TextStyle(
-          fontFamily: 'Inter',
           color: Colors.white,
           fontWeight: FontWeight.w500,
         ),
@@ -236,13 +229,11 @@ class AppTheme {
           borderRadius: BorderRadius.circular(AppColors.radiusXl),
         ),
         titleTextStyle: const TextStyle(
-          fontFamily: 'Inter',
           fontSize: 20,
           fontWeight: FontWeight.w700,
           color: AppColors.textPrimary,
         ),
         contentTextStyle: const TextStyle(
-          fontFamily: 'Inter',
           fontSize: 15,
           color: AppColors.textSecondary,
         ),
@@ -273,7 +264,6 @@ class AppTheme {
           border: Border.all(color: AppColors.darkBorderSubtle),
         ),
         textStyle: const TextStyle(
-          fontFamily: 'Inter',
           fontSize: 12,
           fontWeight: FontWeight.w500,
           color: Colors.white,
@@ -308,7 +298,7 @@ class AppTheme {
       brightness: Brightness.dark,
       colorScheme: AppColors.darkColorScheme,
       scaffoldBackgroundColor: AppColors.darkBackground,
-      fontFamily: 'Inter',
+      fontFamilyFallback: const ['Inter', 'Segoe UI', 'Roboto', 'sans-serif'],
       splashColor: AppColors.darkPrimary.withValues(alpha: 0.1),
       highlightColor: AppColors.darkPrimary.withValues(alpha: 0.05),
 
@@ -323,7 +313,6 @@ class AppTheme {
         iconTheme: IconThemeData(color: AppColors.darkTextPrimary),
         actionsIconTheme: IconThemeData(color: AppColors.darkTextPrimary),
         titleTextStyle: TextStyle(
-          fontFamily: 'Inter',
           fontSize: 20,
           fontWeight: FontWeight.w700,
           color: AppColors.darkTextPrimary,
@@ -390,7 +379,6 @@ class AppTheme {
             borderRadius: BorderRadius.circular(AppColors.radius),
           ),
           textStyle: const TextStyle(
-            fontFamily: 'Inter',
             fontSize: 15,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.1,
@@ -407,7 +395,6 @@ class AppTheme {
             borderRadius: BorderRadius.circular(AppColors.radiusSm),
           ),
           textStyle: const TextStyle(
-            fontFamily: 'Inter',
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -424,7 +411,6 @@ class AppTheme {
             borderRadius: BorderRadius.circular(AppColors.radius),
           ),
           textStyle: const TextStyle(
-            fontFamily: 'Inter',
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -448,14 +434,12 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const TextStyle(
-              fontFamily: 'Inter',
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.darkPrimarySoft,
             );
           }
           return const TextStyle(
-            fontFamily: 'Inter',
             fontSize: 12,
             fontWeight: FontWeight.w500,
             color: AppColors.darkTextMuted,
@@ -495,7 +479,6 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.darkSurfaceElevated,
         contentTextStyle: const TextStyle(
-          fontFamily: 'Inter',
           color: AppColors.darkTextPrimary,
           fontWeight: FontWeight.w500,
         ),
@@ -524,13 +507,11 @@ class AppTheme {
           side: const BorderSide(color: AppColors.darkBorderSubtle),
         ),
         titleTextStyle: const TextStyle(
-          fontFamily: 'Inter',
           fontSize: 20,
           fontWeight: FontWeight.w700,
           color: AppColors.darkTextPrimary,
         ),
         contentTextStyle: const TextStyle(
-          fontFamily: 'Inter',
           fontSize: 15,
           color: AppColors.darkTextSecondary,
         ),
@@ -561,7 +542,6 @@ class AppTheme {
           border: Border.all(color: AppColors.darkBorderSubtle),
         ),
         textStyle: const TextStyle(
-          fontFamily: 'Inter',
           fontSize: 12,
           fontWeight: FontWeight.w500,
           color: AppColors.darkTextPrimary,

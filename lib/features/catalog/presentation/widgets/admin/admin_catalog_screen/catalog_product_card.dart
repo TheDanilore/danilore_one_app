@@ -631,24 +631,13 @@ class _AdminProductCardState extends State<AdminProductCard> {
                   boxShadow:
                       isDesactivado
                           ? null
-                          : [
-                            if (interaction.hovered)
-                              BoxShadow(
-                                color: Colors.black.withValues(
-                                  alpha: isDark ? 0.25 : 0.08,
-                                ),
-                                blurRadius: 16,
-                                offset: const Offset(0, 8),
+                          : (interaction.hovered
+                              ? AppColors.cardShadow(
+                                opacity: isDark ? 0.22 : 0.06,
                               )
-                            else
-                              BoxShadow(
-                                color: Colors.black.withValues(
-                                  alpha: isDark ? 0.15 : 0.02,
-                                ),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                          ],
+                              : AppColors.cardShadow(
+                                opacity: isDark ? 0.12 : 0.02,
+                              )),
                 ),
                 child: child,
               ),

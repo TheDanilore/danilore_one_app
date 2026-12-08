@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -119,10 +118,7 @@ class _AdaptiveSurfaceCardState extends State<AdaptiveSurfaceCard> {
                     : AppColors.brdSubtle(context)))
             : baseBorder;
 
-    Widget surface = AnimatedContainer(
-      duration:
-          disableAnimations ? Duration.zero : const Duration(milliseconds: 120),
-      curve: Curves.easeOutCubic,
+    Widget surface = Container(
       padding: widget.padding,
       decoration: BoxDecoration(
         color: resolvedBg,
@@ -134,22 +130,12 @@ class _AdaptiveSurfaceCardState extends State<AdaptiveSurfaceCard> {
         boxShadow:
             (!isDark && widget.elevated)
                 ? AppColors.cardShadow(
-                  opacity: (_isHovered || widget.isSelected) ? 0.06 : 0.035,
+                  opacity: (_isHovered || widget.isSelected) ? 0.05 : 0.03,
                 )
                 : null,
       ),
       child: widget.child,
     );
-
-    if (widget.translucent) {
-      surface = ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: surface,
-        ),
-      );
-    }
 
     if (isInteractive) {
       surface = MouseRegion(
@@ -163,15 +149,15 @@ class _AdaptiveSurfaceCardState extends State<AdaptiveSurfaceCard> {
           onTapCancel: () => setState(() => _isPressed = false),
           onTap: widget.onTap != null ? _handleTap : null,
           onLongPress: widget.onLongPress != null ? _handleLongPress : null,
-          child: AnimatedScale(
-            scale: _isPressed ? 0.985 : 1.0,
-            duration:
-                disableAnimations
-                    ? Duration.zero
-                    : const Duration(milliseconds: 110),
-            curve: Curves.easeOutCubic,
-            child: surface,
-          ),
+          child:
+              disableAnimations
+                  ? surface
+                  : AnimatedScale(
+                    scale: _isPressed ? 0.985 : 1.0,
+                    duration: const Duration(milliseconds: 90),
+                    curve: Curves.easeOutCubic,
+                    child: surface,
+                  ),
         ),
       );
     }

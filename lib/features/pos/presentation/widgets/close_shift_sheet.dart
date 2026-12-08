@@ -9,6 +9,7 @@ import 'package:danilore_one_app/features/pos/domain/entities/cash_shift_entity.
 import 'package:danilore_one_app/features/pos/domain/entities/shift_breakdown_entity.dart';
 import 'package:danilore_one_app/features/pos/presentation/bloc/cash_shifts/cash_shifts_cubit.dart';
 import 'package:danilore_one_app/features/pos/presentation/bloc/cash_shifts/cash_shifts_state.dart';
+import 'package:danilore_one_app/features/pos/presentation/widgets/close_shift/close_shift_components.dart';
 
 class CloseShiftSheet {
   /// Muestra un Dialog centrado en desktop y un BottomSheet en mobile.
@@ -360,18 +361,18 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _SummaryRow('Cuenta', accountName),
+                          CloseShiftSummaryRow('Cuenta', accountName),
                           if (widget.shift.openedByName?.trim().isNotEmpty ==
                               true) ...[
                             const SizedBox(height: 6),
-                            _SummaryRow(
+                            CloseShiftSummaryRow(
                               'Abierto por',
                               widget.shift.openedByName!.trim(),
                             ),
                           ],
                           const SizedBox(height: 8),
                           if (!widget.canViewTreasury) ...[
-                            _SummaryRow('Monto inicial', _fmt(openingAmount)),
+                            CloseShiftSummaryRow('Monto inicial', _fmt(openingAmount)),
                             const SizedBox(height: 10),
                             Text(
                               'Cuenta todo el efectivo físico del cajón (fondo inicial + ventas - egresos) e ingresa el total exacto para el arqueo.',
@@ -383,17 +384,17 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                             ),
                           ] else ...[
                             if (hasLegacyOpeningGap)
-                              _SummaryRow(
+                              CloseShiftSummaryRow(
                                 'Saldo previo en caja',
                                 _fmt(preShiftBalance),
                                 subtitle:
                                     'Apertura registrada: ${_fmt(openingAmount)}',
                               )
                             else
-                              _SummaryRow('Monto inicial', _fmt(openingAmount)),
+                              CloseShiftSummaryRow('Monto inicial', _fmt(openingAmount)),
                             if (breakdown != null) ...[
                               const SizedBox(height: 6),
-                              _SummaryRow(
+                              CloseShiftSummaryRow(
                                 '+ Ingresos del turno',
                                 '+ ${_fmt(breakdown.totalIncomes)}',
                                 color:
@@ -402,7 +403,7 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                                         : mutedColor,
                               ),
                               const SizedBox(height: 6),
-                              _SummaryRow(
+                              CloseShiftSummaryRow(
                                 '- Egresos del turno',
                                 breakdown.totalExpenses > 0
                                     ? '- ${_fmt(breakdown.totalExpenses)}'
@@ -414,7 +415,7 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                               ),
                               if (breakdown.netAdjustments.abs() >= 0.01) ...[
                                 const SizedBox(height: 6),
-                                _SummaryRow(
+                                CloseShiftSummaryRow(
                                   'Ajustes del turno',
                                   breakdown.netAdjustments >= 0
                                       ? '+ ${_fmt(breakdown.netAdjustments)}'
@@ -424,7 +425,7 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                               ],
                             ] else ...[
                               const SizedBox(height: 6),
-                              _SummaryRow(
+                              CloseShiftSummaryRow(
                                 'Movimientos netos del turno',
                                 shiftNet >= 0
                                     ? '+ ${_fmt(shiftNet)}'
@@ -438,7 +439,7 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                               ),
                             ],
                             Divider(height: 18, color: dividerColor),
-                            _SummaryRow(
+                            CloseShiftSummaryRow(
                               'Efectivo esperado en caja',
                               expectedReal >= 0
                                   ? _fmt(expectedReal)
@@ -500,12 +501,12 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                         spacing: 8,
                         runSpacing: 6,
                         children: [
-                          _fieldLabel(
+                          closeShiftFieldLabel(
                             'Monto Físico/Real contado',
                             color: titleColor,
                           ),
                           if (widget.canViewTreasury && expectedReal >= 0)
-                            _QuickFillChip(
+                            CloseShiftQuickFillChip(
                               label: 'Usar esperado (${_fmt(expectedReal)})',
                               onTap: () => _setActualAmount(expectedReal),
                             ),
@@ -760,7 +761,7 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                                               color: dividerColor,
                                             ),
                                             const SizedBox(height: 6),
-                                            _fieldLabel(
+                                            closeShiftFieldLabel(
                                               'Cuenta destino',
                                               color: titleColor,
                                             ),
@@ -839,7 +840,7 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                                                 spacing: 8,
                                                 runSpacing: 6,
                                                 children: [
-                                                  _fieldLabel(
+                                                  closeShiftFieldLabel(
                                                     'Monto a retirar',
                                                     color: titleColor,
                                                   ),
@@ -849,7 +850,7 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                                                       spacing: 6,
                                                       runSpacing: 6,
                                                       children: [
-                                                        _QuickFillChip(
+                                                        CloseShiftQuickFillChip(
                                                           label: 'Todo',
                                                           onTap:
                                                               () => _setWithdrawAmount(
@@ -858,7 +859,7 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                                                         ),
                                                         if (_actualParsed! >
                                                             100)
-                                                          _QuickFillChip(
+                                                          CloseShiftQuickFillChip(
                                                             label:
                                                                 'Dejar S/ 100',
                                                             onTap:
@@ -869,7 +870,7 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                                                           ),
                                                         if (_actualParsed! >
                                                             200)
-                                                          _QuickFillChip(
+                                                          CloseShiftQuickFillChip(
                                                             label:
                                                                 'Dejar S/ 200',
                                                             onTap:
@@ -981,7 +982,7 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
                     ],
                     const SizedBox(height: 14),
 
-                    _fieldLabel(
+                    closeShiftFieldLabel(
                       requiresNote
                           ? 'Motivo de la diferencia *'
                           : 'Observaciones (opcional)',
@@ -1151,110 +1152,8 @@ class _CloseShiftContentState extends State<_CloseShiftContent> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.teal, width: 1.5),
+        borderSide: const BorderSide(color: AppColors.teal, width: 1.5),
       ),
-    );
-  }
-}
-
-Widget _fieldLabel(String text, {required Color color}) => Padding(
-  padding: const EdgeInsets.only(bottom: 6),
-  child: Text(
-    text,
-    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: color),
-  ),
-);
-
-class _QuickFillChip extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-
-  const _QuickFillChip({required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: AppColors.teal.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.teal.withValues(alpha: 0.3)),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: AppColors.brandPrimarySoft(context),
-            fontFeatures: AppColors.tabularFigures,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SummaryRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final String? subtitle;
-  final bool isHighlight;
-  final Color? color;
-
-  const _SummaryRow(
-    this.label,
-    this.value, {
-    this.subtitle,
-    this.isHighlight = false,
-    this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final titleColor = AppColors.txtPrimary(context);
-    final mutedColor = AppColors.txtSecondary(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  color: isHighlight ? titleColor : mutedColor,
-                  fontWeight: isHighlight ? FontWeight.w700 : FontWeight.w500,
-                  fontSize: isHighlight ? 14 : 13,
-                ),
-              ),
-              if (subtitle != null)
-                Text(
-                  subtitle!,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppColors.txtMuted(context),
-                    fontFeatures: AppColors.tabularFigures,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          value,
-          style: TextStyle(
-            color: color ?? titleColor,
-            fontWeight: FontWeight.w700,
-            fontSize: isHighlight ? 15.5 : 13,
-            fontFeatures: AppColors.tabularFigures,
-          ),
-        ),
-      ],
     );
   }
 }

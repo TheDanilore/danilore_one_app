@@ -798,7 +798,7 @@ void main() {
     );
 
     test('SalesOverview.fromJson tolera campos faltantes y tipos String', () {
-      final overview = SalesOverview.fromJson({
+      final overview = SalesOverview.fromJson(const {
         'total_revenue': '250.75',
         'total_profit': null,
         'total_orders': '3',
@@ -826,7 +826,7 @@ void main() {
     test(
       'SupplierCreditPayableEntity calcula statusKey y utilizationRatio',
       () {
-        final overdue = SupplierCreditPayableEntity(
+        const overdue = SupplierCreditPayableEntity(
           creditId: 'c1',
           supplierId: 's1',
           supplierName: 'Prov A',
@@ -834,7 +834,7 @@ void main() {
           creditLimit: 1000,
           isOverdue: true,
         );
-        final dueSoon = SupplierCreditPayableEntity(
+        const dueSoon = SupplierCreditPayableEntity(
           creditId: 'c2',
           supplierId: 's2',
           supplierName: 'Prov B',

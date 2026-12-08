@@ -102,19 +102,19 @@ class _LoginScreenState extends State<LoginScreen>
     _blobCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 4200),
+      value: 0.5,
     );
     _blobAnim = Tween<double>(
       begin: 0.94,
       end: 1.06,
     ).animate(_curve(_blobCtrl, 0.0, 1.0, Curves.easeInOutSine));
-    _blobCtrl.repeat(reverse: true);
 
     _floatCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 6400),
+      value: 0.5,
     );
     _floatAnim = _curve(_floatCtrl, 0.0, 1.0, Curves.easeInOutSine);
-    _floatCtrl.repeat(reverse: true);
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -453,11 +453,8 @@ class _LoginScreenState extends State<LoginScreen>
         Positioned(
           top: 0,
           left: 0,
-          child: AnimatedBuilder(
-            animation: _contentOutAnim,
-            builder:
-                (context, child) =>
-                    Opacity(opacity: 1.0 - _contentOutAnim.value, child: child),
+          child: FadeTransition(
+            opacity: ReverseAnimation(_contentOutAnim),
             child: const SafeArea(
               child: Padding(
                 padding: EdgeInsets.only(left: 8.0, top: 4.0),
@@ -470,11 +467,8 @@ class _LoginScreenState extends State<LoginScreen>
         Positioned(
           top: 0,
           right: 0,
-          child: AnimatedBuilder(
-            animation: _contentOutAnim,
-            builder:
-                (context, child) =>
-                    Opacity(opacity: 1.0 - _contentOutAnim.value, child: child),
+          child: FadeTransition(
+            opacity: ReverseAnimation(_contentOutAnim),
             child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.only(right: 14.0, top: 4.0),

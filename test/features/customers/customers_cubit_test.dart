@@ -242,28 +242,34 @@ CustomerEntity _sampleCustomer(String id, String name, {double revenue = 100}) {
 
 void main() {
   group('CustomersLruCache', () {
-    test('evicts oldest page when exceeding maxPages (12)', () {
-      final cache = CustomersLruCache();
-      for (int i = 0; i < 15; i++) {
-        cache.putPage(
-          query: 'q$i',
-          showOnlyWithDebt: false,
-          offset: 0,
-          limit: 20,
-          data: CustomersPageEntity(
-            customers: [_sampleCustomer('c$i', 'Cliente $i')],
-            totalCount: 1,
-            hasMore: false,
-          ),
-        );
-      }
+    test(
+      'evicts oldest page when exceeding maxPages (${CustomersLruCache.maxPages})',
+      () {
+        final cache = CustomersLruCache();
+        for (int i = 0; i < CustomersLruCache.maxPages + 3; i++) {
+          cache.putPage(
+            query: 'q$i',
+            showOnlyWithDebt: false,
+            offset: 0,
+            limit: 20,
+            data: CustomersPageEntity(
+              customers: [_sampleCustomer('c$i', 'Cliente $i')],
+              totalCount: 1,
+              hasMore: false,
+            ),
+          );
+        }
 
-      // q0, q1, q2 evicted; q3..q14 retained
-      expect(cache.getPage(query: 'q0'), isNull);
-      expect(cache.getPage(query: 'q2'), isNull);
-      expect(cache.getPage(query: 'q3'), isNotNull);
-      expect(cache.getPage(query: 'q14'), isNotNull);
-    });
+        // q0, q1, q2 evicted; q3..q${maxPages + 2} retained
+        expect(cache.getPage(query: 'q0'), isNull);
+        expect(cache.getPage(query: 'q2'), isNull);
+        expect(cache.getPage(query: 'q3'), isNotNull);
+        expect(
+          cache.getPage(query: 'q${CustomersLruCache.maxPages + 2}'),
+          isNotNull,
+        );
+      },
+    );
 
     test(
       'invalidateAll clears pages, stats, topCustomers, and credit cache',

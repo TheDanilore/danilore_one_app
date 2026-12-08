@@ -97,6 +97,8 @@ class BrandLogoHelper {
           hasRemoteUrl
               ? CachedNetworkImage(
                 imageUrl: logoUrl.trim(),
+                memCacheWidth: (size * 2).round().clamp(48, 256),
+                memCacheHeight: (size * 2).round().clamp(48, 256),
                 fit: fit,
                 placeholder:
                     (ctx, url) => Center(
@@ -132,6 +134,7 @@ class BrandLogoHelper {
                 : Image.asset(
                   presetAsset,
                   fit: fit,
+                  cacheWidth: (size * 2).round().clamp(48, 256),
                   errorBuilder:
                       (ctx, err, stack) => _buildStylizedAvatar(name, size),
                 ),

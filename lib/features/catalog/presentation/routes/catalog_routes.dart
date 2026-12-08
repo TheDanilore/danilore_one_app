@@ -8,7 +8,9 @@ import 'package:danilore_one_app/features/catalog/presentation/screens/admin/att
 import 'package:danilore_one_app/features/catalog/presentation/screens/admin/brands_management_screen.dart';
 import 'package:danilore_one_app/features/catalog/presentation/screens/admin/categories_management_screen.dart';
 import 'package:danilore_one_app/features/catalog/presentation/screens/admin/product_form_screen.dart';
-import 'package:danilore_one_app/features/catalog/presentation/screens/admin/bulk_import_screen.dart';
+import 'package:danilore_one_app/core/widgets/deferred_loader.dart';
+import 'package:danilore_one_app/features/catalog/presentation/screens/admin/bulk_import_screen.dart'
+    deferred as bulk_import;
 import 'package:danilore_one_app/features/catalog/presentation/screens/product_detail_screen.dart';
 import 'package:danilore_one_app/features/catalog/presentation/widgets/product_loader.dart';
 import 'package:danilore_one_app/features/catalog/presentation/widgets/product_detail/full_screen_gallery.dart';
@@ -106,11 +108,15 @@ class CatalogRoutes {
     GoRoute(
       path: '/products/bulk-import',
       builder: (context, state) {
+        Widget buildImport() => DeferredWidgetLoader(
+          loadLibrary: bulk_import.loadLibrary,
+          builder: (_) => bulk_import.BulkImportScreen(),
+        );
         try {
           context.read<AdminCatalogCubit>();
           return BlocProvider(
             create: (_) => sl<BulkImportCubit>(),
-            child: const BulkImportScreen(),
+            child: buildImport(),
           );
         } catch (_) {
           return MultiBlocProvider(
@@ -118,7 +124,7 @@ class CatalogRoutes {
               BlocProvider.value(value: sl<AdminCatalogCubit>()),
               BlocProvider(create: (_) => sl<BulkImportCubit>()),
             ],
-            child: const BulkImportScreen(),
+            child: buildImport(),
           );
         }
       },

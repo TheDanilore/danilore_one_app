@@ -26,7 +26,7 @@ class KardexPdfGenerator {
                 children: [
                   pw.Text(
                     'Reporte de Kardex',
-                    style: pw.TextStyle(
+                    style: const pw.TextStyle(
                       fontSize: 24,
                       fontWeight: pw.FontWeight.bold,
                     ),
@@ -48,7 +48,7 @@ class KardexPdfGenerator {
             pw.SizedBox(height: 20),
 
             pw.TableHelper.fromTextArray(
-              headerStyle: pw.TextStyle(
+              headerStyle: const pw.TextStyle(
                 fontWeight: pw.FontWeight.bold,
                 fontSize: 10,
               ),

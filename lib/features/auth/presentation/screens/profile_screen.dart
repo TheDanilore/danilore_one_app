@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -700,9 +699,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  StaggeredReveal(
+                  const StaggeredReveal(
                     index: 1,
-                    child: const ProfileAppearanceCard(compact: true),
+                    child: ProfileAppearanceCard(compact: true),
                   ),
                   const SizedBox(height: 20),
                   StaggeredReveal(
@@ -807,14 +806,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Positioned.fill(
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(20),
-                              child: BackdropFilter(
-                                filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                                child: Container(
-                                  color: AppColors.glassSurface(context),
-                                  child: Center(
-                                    child: CircularProgressIndicator(
-                                      color: AppColors.brandPrimary(context),
-                                    ),
+                              child: ColoredBox(
+                                color: AppColors.glassSurface(context),
+                                child: Center(
+                                  child: CircularProgressIndicator(
+                                    color: AppColors.brandPrimary(context),
                                   ),
                                 ),
                               ),

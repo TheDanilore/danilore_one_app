@@ -9,7 +9,7 @@ import 'package:danilore_one_app/features/customers/domain/entities/customer_cre
 /// permitiendo renderizado Frame 0 (Zero-Shimmer) y revalidación SWR.
 @lazySingleton
 class CustomerCreditsLruCache {
-  static const int maxPages = 15;
+  static const int maxPages = 8;
   static const Duration pageTtl = Duration(minutes: 3);
   static const Duration statsTtl = Duration(minutes: 2);
   static const Duration maxStaleAge = Duration(minutes: 30);

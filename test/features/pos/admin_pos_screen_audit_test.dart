@@ -113,7 +113,7 @@ void main() {
 
   group('CurrencyModel (Fix HTTP 400 PostgreSQL schema)', () {
     test('parsea code sin id y suggested_exchange_rate reales', () {
-      final model = CurrencyModel.fromJson({
+      final model = CurrencyModel.fromJson(const {
         'code': 'USD',
         'name': 'Dólares Americanos',
         'symbol': '\$',
@@ -130,7 +130,7 @@ void main() {
     });
 
     test('mantiene compatibilidad legacy si llega exchange_rate en caché', () {
-      final model = CurrencyModel.fromJson({
+      final model = CurrencyModel.fromJson(const {
         'id': 'eur-legacy',
         'code': 'eur',
         'name': 'Euro',
@@ -267,7 +267,7 @@ void main() {
     test(
       'cambia de filterIsActive null a true usando CatalogLruCache sin emitir ViewState.loading',
       () async {
-        final activeProduct = const ProductEntity(
+        const activeProduct = ProductEntity(
           id: 'p-active-1',
           name: 'Semilla Maíz',
           isActive: true,

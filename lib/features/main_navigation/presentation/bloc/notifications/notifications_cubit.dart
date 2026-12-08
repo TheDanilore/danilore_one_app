@@ -67,7 +67,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   }
 
   /// Hidrata desde L1/L2 sin bloquear con shimmer y programa refresco periódico.
-  Future<void> start() async {
+  Future<void> start({Duration deferFetchDelay = Duration.zero}) async {
     try {
       _prefs ??= await SharedPreferences.getInstance();
       if (isClosed) return;
@@ -113,6 +113,11 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     }
 
     if (isClosed) return;
+
+    if (deferFetchDelay > Duration.zero) {
+      await Future<void>.delayed(deferFetchDelay);
+      if (isClosed) return;
+    }
 
     final isFresh =
         state.lastUpdatedAt != null &&

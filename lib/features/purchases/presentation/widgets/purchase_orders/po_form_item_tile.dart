@@ -227,7 +227,7 @@ class POFormItemTile extends StatelessWidget {
                         memCacheWidth: 120,
                         memCacheHeight: 120,
                         placeholder:
-                            (_, _) => AppShimmer(
+                            (_, _) => const AppShimmer(
                               width: 60,
                               height: 60,
                               borderRadius: 10,

@@ -9,7 +9,7 @@ class LoyaltyTopCustomersCubit extends Cubit<TopCustomersState> {
   final GetTopCustomersUC getTopCustomersUC;
 
   LoyaltyTopCustomersCubit({required this.getTopCustomersUC})
-    : super(TopCustomersState()) {
+    : super(const TopCustomersState()) {
     _fetchParticipants();
   }
 

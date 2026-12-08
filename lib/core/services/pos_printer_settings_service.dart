@@ -276,7 +276,7 @@ class PosPrinterSettingsService {
                 pw.Center(
                   child: pw.Text(
                     '- - - - CORTE AQUÍ - - - -',
-                    style: pw.TextStyle(fontSize: 7),
+                    style: const pw.TextStyle(fontSize: 7),
                   ),
                 ),
               ],

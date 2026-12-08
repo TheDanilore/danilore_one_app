@@ -1,26 +1,14 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <meta name="description" content="Danilore One · Todo tu negocio en un solo lugar.">
 
-  <!-- iOS meta tags & icons -->
+  <!-- iOS / PWA meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Danilore One">
@@ -34,21 +22,70 @@
 
   <title>Danilore One · Todo tu negocio en un solo lugar</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      html, body { background-color: #0b0f19; }
+      #app-splash-title { color: #f8fafc; }
+      #app-splash-sub { color: #94a3b8; }
+      #app-splash-ring { border-color: rgba(59,130,246,0.22); border-top-color: #3b82f6; }
+    }
+    #app-splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 9999;
+      transition: opacity 0.18s ease-out;
+    }
+    #app-splash-ring {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid rgba(26, 26, 46, 0.14);
+      border-top-color: #1a1a2e;
+      animation: app-spin 0.75s linear infinite;
+    }
+    #app-splash-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: #0f172a;
+    }
+    #app-splash-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+    }
+    @keyframes app-spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
+  <div id="app-splash" aria-label="Cargando Danilore One">
+    <div id="app-splash-ring"></div>
+    <div id="app-splash-title">DANILORE <span style="color:#2563eb">ONE</span></div>
+    <div id="app-splash-sub">Iniciando sistema...</div>
+  </div>
   <script>
-    // Interceptor global de atajos de teclado para ERP en navegadores web.
-    // Evita que Chrome / Edge secuestren Ctrl+K (omnibox), Ctrl+N (nueva ventana),
-    // Ctrl+1..4 (pestañas), Ctrl+P (imprimir), etc., permitiendo que Flutter los procese.
-    window.addEventListener('keydown', function(e) {
-      if (e.ctrlKey || e.metaKey || e.altKey) {
-        var key = (e.key || '').toLowerCase();
-        if (['k', 'n', 'b', 'p', 's', 'i', 'v', 't', '1', '2', '3', '4'].includes(key)) {
-          // Prevenir la acción nativa del navegador web
-          e.preventDefault();
-        }
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('app-splash');
+      if (el) {
+        el.style.opacity = '0';
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 200);
       }
-    }, { capture: true });
+    }, { once: true });
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>

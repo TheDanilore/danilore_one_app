@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -420,18 +419,12 @@ class _ProductFormScreenContentState extends State<_ProductFormScreenContent> {
                                       return const SizedBox.shrink();
                                     }
                                     return Positioned.fill(
-                                      child: BackdropFilter(
-                                        filter: ImageFilter.blur(
-                                          sigmaX: 5.0,
-                                          sigmaY: 5.0,
+                                      child: ColoredBox(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.14,
                                         ),
-                                        child: Container(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.1,
-                                          ),
-                                          child: const Center(
-                                            child: CircularProgressIndicator(),
-                                          ),
+                                        child: const Center(
+                                          child: CircularProgressIndicator(),
                                         ),
                                       ),
                                     );

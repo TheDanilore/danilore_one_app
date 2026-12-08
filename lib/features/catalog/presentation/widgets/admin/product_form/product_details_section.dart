@@ -49,7 +49,7 @@ class ProductDetailsSection extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(
+                  const Expanded(
                     child: Text(
                       'Especifica propiedades fijas como Marca, Material, Garantía, etc.',
                       style: TextStyle(
@@ -198,7 +198,7 @@ class _DetailItemRowState extends State<_DetailItemRow> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
               ),
               isDense: true,
             ),
@@ -240,7 +240,7 @@ class _DetailItemRowState extends State<_DetailItemRow> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
               ),
               isDense: true,
             ),

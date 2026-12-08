@@ -191,7 +191,7 @@ class QuickViewBatchesSection extends StatelessWidget {
                   size: 16,
                   color: AppColors.tealDark,
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Text(
                   'Lotes registrados en sistema ($activeVariantStock uds. disponibles)',
                   style: const TextStyle(

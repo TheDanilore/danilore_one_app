@@ -779,7 +779,7 @@ Future<Uint8List> _generateLabelPdfBytes(_LabelPdfArgs args) async {
                 args.productName,
                 maxLines: 1,
                 textAlign: pw.TextAlign.center,
-                style: pw.TextStyle(
+                style: const pw.TextStyle(
                   fontSize: 8.5,
                   fontWeight: pw.FontWeight.bold,
                 ),

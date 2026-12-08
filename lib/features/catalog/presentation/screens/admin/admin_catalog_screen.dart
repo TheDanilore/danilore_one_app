@@ -77,7 +77,11 @@ class _AdminCatalogScreenState extends State<AdminCatalogScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _searchCtrl.text = context.read<AdminCatalogCubit>().state.searchTerm;
+      final catalogCubit = context.read<AdminCatalogCubit>();
+      _searchCtrl.text = catalogCubit.state.searchTerm;
+      if (catalogCubit.state.products.isEmpty) {
+        catalogCubit.loadInitialData();
+      }
     });
   }
 

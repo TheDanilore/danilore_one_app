@@ -153,12 +153,12 @@ class KardexActiveFiltersBar extends StatelessWidget {
                   InkWell(
                     onTap: () => cubit.clearVariantFilter(),
                     borderRadius: BorderRadius.circular(6),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(
                         horizontal: 6,
                         vertical: 3,
                       ),
-                      child: const Text(
+                      child: Text(
                         'Ver todas las variantes',
                         style: TextStyle(
                           fontSize: 11,
@@ -174,14 +174,14 @@ class KardexActiveFiltersBar extends StatelessWidget {
                 InkWell(
                   onTap: onClearProduct,
                   borderRadius: BorderRadius.circular(6),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(
                       horizontal: 6,
                       vertical: 3,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
+                      children: [
                         Text(
                           'Limpiar',
                           style: TextStyle(

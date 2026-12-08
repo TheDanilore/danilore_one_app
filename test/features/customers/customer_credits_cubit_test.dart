@@ -295,9 +295,11 @@ CustomerCreditEntity _sampleAccount(
 
 void main() {
   group('CustomerCreditsLruCache', () {
-    test('evicts oldest entry beyond maxPages (15)', () {
-      final cache = CustomerCreditsLruCache();
-      for (int i = 0; i < 18; i++) {
+    test(
+      'evicts oldest entry beyond maxPages (${CustomerCreditsLruCache.maxPages})',
+      () {
+        final cache = CustomerCreditsLruCache();
+        for (int i = 0; i < CustomerCreditsLruCache.maxPages + 3; i++) {
         final key = CustomerCreditsLruCache.buildKey(
           page: 1,
           pageSize: 15,

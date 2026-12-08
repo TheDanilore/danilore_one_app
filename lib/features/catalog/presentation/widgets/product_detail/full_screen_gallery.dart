@@ -30,7 +30,8 @@ class FullScreenGallery extends StatelessWidget {
               minScale: 1.0,
               maxScale: 4.0,
               child: CachedNetworkImage(
-                imageUrl: imageUrls[index], // <-- CAMBIO AQUÍ
+                imageUrl: imageUrls[index],
+                memCacheWidth: 1080,
                 fit: BoxFit.contain,
                 placeholder:
                     (context, url) => const Center(

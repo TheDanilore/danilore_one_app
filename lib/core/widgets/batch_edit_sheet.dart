@@ -222,9 +222,9 @@ class _BatchEditSheetState extends State<BatchEditSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        const Text(
                           'Asignación de Lotes',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
                             color: AppColors.textPrimary,
@@ -236,7 +236,7 @@ class _BatchEditSheetState extends State<BatchEditSheet> {
                           widget.variantLabel != null
                               ? '${widget.productName} · ${widget.variantLabel}'
                               : widget.productName,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
                             fontWeight: FontWeight.w500,
@@ -567,7 +567,7 @@ class _BatchEditSheetState extends State<BatchEditSheet> {
                     ),
                     Text(
                       'Disponible: ${b.available} u',
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w600,

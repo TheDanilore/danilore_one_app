@@ -17,8 +17,8 @@ class EntryProductCache {
 
   static final EntryProductCache instance = EntryProductCache._();
 
-  static const int _maxEntries = 30;
-  static const int _maxEntryItems = 20;
+  static const int _maxEntries = 15;
+  static const int _maxEntryItems = 12;
   static const Duration _ttl = Duration(minutes: 5);
 
   final LinkedHashMap<String, _CacheEntry<List<ProductModel>>> _searchCache =

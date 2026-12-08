@@ -25,7 +25,7 @@ class CreditMovementsPdfGenerator {
                 children: [
                   pw.Text(
                     'Estado de Cuenta',
-                    style: pw.TextStyle(
+                    style: const pw.TextStyle(
                       fontSize: 24,
                       fontWeight: pw.FontWeight.bold,
                     ),
@@ -39,7 +39,7 @@ class CreditMovementsPdfGenerator {
             pw.SizedBox(height: 10),
             pw.Text(
               'Proveedor: $supplierName',
-              style: pw.TextStyle(fontSize: 16),
+              style: const pw.TextStyle(fontSize: 16),
             ),
             pw.SizedBox(height: 20),
             pw.TableHelper.fromTextArray(

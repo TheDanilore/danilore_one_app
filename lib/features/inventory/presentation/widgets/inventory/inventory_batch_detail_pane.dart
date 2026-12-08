@@ -344,7 +344,7 @@ class InventoryBatchDetailPane extends StatelessWidget {
                       size: 15,
                       color: InventoryPalette.of(context).textSecondary,
                     ),
-                    SizedBox(width: 6),
+                    const SizedBox(width: 6),
                     Text(
                       'Stock Disponible',
                       style: TextStyle(
@@ -588,8 +588,8 @@ class InventoryBatchDetailPane extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
-            title: Row(
-              children: const [
+            title: const Row(
+              children: [
                 Icon(Icons.warning_amber_rounded, color: AppColors.warning),
                 SizedBox(width: 8),
                 Text(

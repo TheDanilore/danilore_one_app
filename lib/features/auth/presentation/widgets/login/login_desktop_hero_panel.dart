@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 const Color _kBackdrop = Color(0xFF01091D);
 const Color _kCyan = Color(0xFF22D3EE);
@@ -26,39 +25,29 @@ class LoginDesktopHeroPanel extends StatelessWidget {
     required int delayMs,
   }) {
     return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: Colors.white.withValues(alpha: 0.9)),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.2,
+            ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: Colors.white.withValues(alpha: 0.9)),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.2,
-                ),
-              ),
-            ],
-          ),
-        )
-        .animate()
-        .fadeIn(delay: Duration(milliseconds: delayMs), duration: 400.ms)
-        .slideX(begin: -0.1, end: 0, curve: Curves.easeOutCubic);
+        ],
+      ),
+    );
   }
 
   @override
@@ -120,9 +109,10 @@ class LoginDesktopHeroPanel extends StatelessWidget {
                           );
                         },
                         child: Image.asset(
-                          'assets/images/login_bg.png',
+                          'assets/images/login_bg.jpg',
                           fit: BoxFit.cover,
                           alignment: Alignment.topCenter,
+                          cacheHeight: 960,
                           errorBuilder:
                               (context, error, stackTrace) =>
                                   const SizedBox.shrink(),

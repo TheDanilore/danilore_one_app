@@ -3,8 +3,10 @@ import 'package:injectable/injectable.dart';
 import 'package:danilore_one_app/core/errors/failure.dart';
 import 'package:danilore_one_app/core/services/file_export_service.dart';
 import 'package:danilore_one_app/core/services/logger_service.dart';
-import 'package:danilore_one_app/features/catalog/data/utils/catalog_excel_exporter.dart';
-import 'package:danilore_one_app/features/catalog/data/utils/catalog_pdf_generator.dart';
+import 'package:danilore_one_app/features/catalog/data/utils/catalog_excel_exporter.dart'
+    deferred as catalog_excel;
+import 'package:danilore_one_app/features/catalog/data/utils/catalog_pdf_generator.dart'
+    deferred as catalog_pdf;
 import 'package:danilore_one_app/features/catalog/domain/entities/product_entity.dart';
 import 'package:danilore_one_app/features/catalog/domain/enums/catalog_enums.dart';
 import 'package:danilore_one_app/features/catalog/domain/services/catalog_export_service.dart';
@@ -39,7 +41,8 @@ class CatalogExportServiceImpl implements CatalogExportService {
               }
             }
           }
-          await CatalogPdfGenerator.shareCatalog(
+          await catalog_pdf.loadLibrary();
+          await catalog_pdf.CatalogPdfGenerator.shareCatalog(
             products: products,
             variantsByProduct: variantsByProduct,
             stockByVariant: stockByVariant,
@@ -48,14 +51,16 @@ class CatalogExportServiceImpl implements CatalogExportService {
           return right(CatalogExportOutcome.saved);
 
         case CatalogExportFormat.excel:
-          final result = await CatalogExcelExporter.exportToExcel(
+          await catalog_excel.loadLibrary();
+          final result = await catalog_excel.CatalogExcelExporter.exportToExcel(
             products,
             currencySymbol: currencySymbol,
           );
           return _mapFileExportResult(result);
 
         case CatalogExportFormat.csv:
-          final result = await CatalogExcelExporter.exportToCsv(
+          await catalog_excel.loadLibrary();
+          final result = await catalog_excel.CatalogExcelExporter.exportToCsv(
             products,
             currencySymbol: currencySymbol,
           );

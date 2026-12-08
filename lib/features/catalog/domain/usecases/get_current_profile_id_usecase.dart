@@ -11,7 +11,7 @@ class GetCurrentProfileIdUseCase {
   GetCurrentProfileIdUseCase(this.getCurrentUserUC);
 
   Future<Either<Failure, String?>> call() async {
-    final result = await getCurrentUserUC(NoParams());
+    final result = await getCurrentUserUC(const NoParams());
     return result.map((user) => user.id);
   }
 }

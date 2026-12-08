@@ -86,7 +86,7 @@ class _ProductPreviewSheetState extends State<ProductPreviewSheet> {
 
   Widget _buildImageWidget(FormImageItem item) {
     if (item.newBytes != null) {
-      return Image.memory(item.newBytes!, fit: BoxFit.cover);
+      return Image.memory(item.newBytes!, fit: BoxFit.cover, cacheWidth: 480);
     }
     final rawUrl =
         item.isExisting ? item.existing!.imageUrl : item.externalUrl ?? '';
@@ -100,6 +100,7 @@ class _ProductPreviewSheetState extends State<ProductPreviewSheet> {
 
     return CachedNetworkImage(
       imageUrl: resolvedUrl,
+      memCacheWidth: 480,
       fit: BoxFit.cover,
       placeholder:
           (context, url) =>
@@ -117,12 +118,17 @@ class _ProductPreviewSheetState extends State<ProductPreviewSheet> {
 
   Widget _buildVariantImageWidget(VariantDraftFormModel variant) {
     if (variant.nuevasImagenes.isNotEmpty) {
-      return Image.memory(variant.nuevasImagenes.first, fit: BoxFit.cover);
+      return Image.memory(
+        variant.nuevasImagenes.first,
+        fit: BoxFit.cover,
+        cacheWidth: 480,
+      );
     }
     if (variant.urlsExistentes.isNotEmpty) {
       final resolvedUrl = _resolveImageUrl(variant.urlsExistentes.first);
       return CachedNetworkImage(
         imageUrl: resolvedUrl,
+        memCacheWidth: 480,
         fit: BoxFit.cover,
         placeholder:
             (context, url) =>
@@ -142,6 +148,7 @@ class _ProductPreviewSheetState extends State<ProductPreviewSheet> {
       final resolvedUrl = _resolveImageUrl(variant.externalImageUrl!);
       return CachedNetworkImage(
         imageUrl: resolvedUrl,
+        memCacheWidth: 480,
         fit: BoxFit.cover,
         placeholder:
             (context, url) =>
@@ -169,7 +176,11 @@ class _ProductPreviewSheetState extends State<ProductPreviewSheet> {
 
   Widget _buildVariantMiniThumbnail(VariantDraftFormModel v) {
     if (v.nuevasImagenes.isNotEmpty) {
-      return Image.memory(v.nuevasImagenes.first, fit: BoxFit.cover);
+      return Image.memory(
+        v.nuevasImagenes.first,
+        fit: BoxFit.cover,
+        cacheWidth: 160,
+      );
     }
     final rawUrl =
         v.urlsExistentes.isNotEmpty
@@ -181,6 +192,7 @@ class _ProductPreviewSheetState extends State<ProductPreviewSheet> {
     }
     return CachedNetworkImage(
       imageUrl: resolvedUrl,
+      memCacheWidth: 160,
       fit: BoxFit.cover,
       placeholder: (context, url) => Container(color: Colors.grey.shade200),
       errorWidget:

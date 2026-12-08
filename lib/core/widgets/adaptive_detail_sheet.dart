@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
@@ -28,7 +27,7 @@ class AdaptiveDetailSheet {
     double tabletMaxWidth = 600,
     String barrierLabel = 'Cerrar detalle',
     double mobileMaxHeightFactor = 0.92,
-    bool enableGlassmorphism = true,
+    bool enableGlassmorphism = false,
     Widget Function(Widget child)? wrap,
   }) {
     Widget wrapped(Widget child) => wrap != null ? wrap(child) : child;
@@ -67,16 +66,7 @@ class AdaptiveDetailSheet {
                     Positioned.fill(
                       child: GestureDetector(
                         onTap: () => Navigator.of(dialogContext).maybePop(),
-                        child:
-                            enableGlassmorphism
-                                ? BackdropFilter(
-                                  filter: ImageFilter.blur(
-                                    sigmaX: 6,
-                                    sigmaY: 6,
-                                  ),
-                                  child: Container(color: Colors.transparent),
-                                )
-                                : Container(color: Colors.transparent),
+                        child: const SizedBox.expand(),
                       ),
                     ),
                     Align(
@@ -152,16 +142,7 @@ class AdaptiveDetailSheet {
                     Positioned.fill(
                       child: GestureDetector(
                         onTap: () => Navigator.of(dialogContext).maybePop(),
-                        child:
-                            enableGlassmorphism
-                                ? BackdropFilter(
-                                  filter: ImageFilter.blur(
-                                    sigmaX: 6,
-                                    sigmaY: 6,
-                                  ),
-                                  child: Container(color: Colors.transparent),
-                                )
-                                : Container(color: Colors.transparent),
+                        child: const SizedBox.expand(),
                       ),
                     ),
                     Center(
@@ -247,18 +228,7 @@ class AdaptiveDetailSheet {
         return wrapped(
           _DetailSheetScope(
             presentation: presentation,
-            child:
-                enableGlassmorphism
-                    ? ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(24),
-                      ),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                        child: sheetContent,
-                      ),
-                    )
-                    : sheetContent,
+            child: sheetContent,
           ),
         );
       },

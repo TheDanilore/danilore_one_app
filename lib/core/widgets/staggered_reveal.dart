@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:danilore_one_app/core/config/performance_config.dart';
 
 /// Coreografía de entrada escalonada (Fade + Slide vertical sutil) con curva
 /// orgánica de desaceleración estilo Apple HIG.
@@ -54,7 +56,9 @@ class _StaggeredRevealState extends State<StaggeredReveal>
     if (_started) return;
     _started = true;
 
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (kIsWeb ||
+        !PerformanceConfig.enableStaggerAnimations ||
+        MediaQuery.disableAnimationsOf(context)) {
       _controller.value = 1.0;
       return;
     }
@@ -79,7 +83,9 @@ class _StaggeredRevealState extends State<StaggeredReveal>
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (kIsWeb ||
+        !PerformanceConfig.enableStaggerAnimations ||
+        MediaQuery.disableAnimationsOf(context)) {
       return widget.child;
     }
 

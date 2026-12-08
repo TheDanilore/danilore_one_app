@@ -130,8 +130,24 @@ class _AdminProTableState<T> extends State<AdminProTable<T>> {
     super.initState();
     _tableFocusNode = FocusNode(debugLabel: 'AdminProTable');
     _tableFocusNode.addListener(_onFocusChange);
+    _syncPortalVisibility();
+  }
+
+  @override
+  void didUpdateWidget(covariant AdminProTable<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncPortalVisibility();
+  }
+
+  void _syncPortalVisibility() {
+    final shouldShow = _isMultiSelectEnabled && widget.selectedIds.isNotEmpty;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !_barPortal.isShowing) _barPortal.show();
+      if (!mounted) return;
+      if (shouldShow && !_barPortal.isShowing) {
+        _barPortal.show();
+      } else if (!shouldShow && _barPortal.isShowing) {
+        _barPortal.hide();
+      }
     });
   }
 
@@ -295,6 +311,8 @@ class _AdminProTableState<T> extends State<AdminProTable<T>> {
         widget.mobileCardBuilder != null &&
         (isMobile || widget.forceCardLayout);
     if (useCards) {
+      final bottomPad =
+          _isMultiSelectEnabled && widget.selectedIds.isNotEmpty ? 88.0 : 12.0;
       final cards = AdminProTableCardLayout<T>(
         items: widget.items,
         selectedIds: widget.selectedIds,
@@ -308,79 +326,94 @@ class _AdminProTableState<T> extends State<AdminProTable<T>> {
         onClearSelection: _clearSelection,
         margin: widget.margin,
         cardMinWidth: widget.cardMinWidth,
+        isVirtualized: widget.verticalScroll,
+        scrollController: widget.scrollController,
+        bottomPadding: bottomPad,
       );
-      final cardsContent =
-          widget.verticalScroll ? _wrapVerticalScroll(cards) : cards;
-      return _wrapBackgroundLoading(cardsContent);
+      return _wrapBackgroundLoading(cards);
     }
 
     // 4. Modo Desktop & Tablet (Tabla Pro de Alta Densidad)
     final hasFooter = widget.paginationConfig != null;
-    final tableBlock = Padding(
-      padding: widget.margin,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TapRegion(
-            onTapOutside: (_) {
-              _tableFocusNode.unfocus();
-              if (_focusedRowIndex != -1) {
-                setState(() => _focusedRowIndex = -1);
-              }
-            },
-            child: Container(
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurface : AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.border,
-                  width: 1.2,
-                ),
-                boxShadow:
-                    isDark
-                        ? AppColors.darkCardShadow(opacity: 0.12)
-                        : AppColors.cardShadow(opacity: 0.03),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Focus(
-                focusNode: _tableFocusNode,
-                onKeyEvent: _handleKeyEvent,
-                child: GestureDetector(
-                  onTap: () => _tableFocusNode.requestFocus(),
-                  behavior: HitTestBehavior.opaque,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Indicador no bloqueante cuando revalida con datos en caché
-                      if (widget.isLoading)
-                        const LinearProgressIndicator(
-                          minHeight: 2.5,
-                          backgroundColor: Colors.transparent,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            AppColors.primary,
-                          ),
-                        ),
-
-                      // Cuerpo con scroll horizontal y scrollbar visible
-                      HorizontalScrollableTable(
-                        minTableWidth: widget.minTableWidth,
-                        header: _buildTableHeader(),
-                        rows: _buildTableRows(isDark),
-                      ),
-
-                      // Pie de Tabla integrado
-                      if (hasFooter && !widget.detachedFooter)
-                        AdminProTableIntegratedFooter(
-                          config: widget.paginationConfig!,
-                        ),
-                    ],
+    final tableCard = TapRegion(
+      onTapOutside: (_) {
+        _tableFocusNode.unfocus();
+        if (_focusedRowIndex != -1) {
+          setState(() => _focusedRowIndex = -1);
+        }
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkSurface : AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isDark ? AppColors.darkBorder : AppColors.border,
+            width: 1.2,
+          ),
+          boxShadow:
+              isDark
+                  ? AppColors.darkCardShadow(opacity: 0.12)
+                  : AppColors.cardShadow(opacity: 0.03),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Focus(
+          focusNode: _tableFocusNode,
+          onKeyEvent: _handleKeyEvent,
+          child: GestureDetector(
+            onTap: () => _tableFocusNode.requestFocus(),
+            behavior: HitTestBehavior.opaque,
+            child: Column(
+              mainAxisSize:
+                  widget.verticalScroll ? MainAxisSize.max : MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Indicador no bloqueante cuando revalida con datos en caché
+                if (widget.isLoading)
+                  const LinearProgressIndicator(
+                    minHeight: 2.5,
+                    backgroundColor: Colors.transparent,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.primary,
+                    ),
                   ),
-                ),
-              ),
+
+                // Cuerpo con scroll horizontal y scrollbar visible
+                if (widget.verticalScroll)
+                  Expanded(
+                    child: HorizontalScrollableTable(
+                      minTableWidth: widget.minTableWidth,
+                      header: _buildTableHeader(),
+                      rows: _buildTableRows(isDark),
+                      expandRows: true,
+                    ),
+                  )
+                else
+                  HorizontalScrollableTable(
+                    minTableWidth: widget.minTableWidth,
+                    header: _buildTableHeader(),
+                    rows: _buildTableRows(isDark),
+                  ),
+
+                // Pie de Tabla integrado
+                if (hasFooter && !widget.detachedFooter)
+                  AdminProTableIntegratedFooter(
+                    config: widget.paginationConfig!,
+                  ),
+              ],
             ),
           ),
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: widget.margin,
+      child: Column(
+        mainAxisSize:
+            widget.verticalScroll ? MainAxisSize.max : MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.verticalScroll) Expanded(child: tableCard) else tableCard,
 
           // Pie de tabla como tarjeta independiente
           if (hasFooter && widget.detachedFooter) ...[
@@ -390,8 +423,6 @@ class _AdminProTableState<T> extends State<AdminProTable<T>> {
         ],
       ),
     );
-
-    return widget.verticalScroll ? _wrapVerticalScroll(tableBlock) : tableBlock;
   }
 
   Widget _wrapBackgroundLoading(Widget child) {
@@ -410,17 +441,6 @@ class _AdminProTableState<T> extends State<AdminProTable<T>> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _wrapVerticalScroll(Widget child) {
-    return SingleChildScrollView(
-      controller: widget.scrollController,
-      padding: EdgeInsets.only(
-        bottom:
-            _isMultiSelectEnabled && widget.selectedIds.isNotEmpty ? 88 : 12,
-      ),
-      child: child,
     );
   }
 
@@ -448,7 +468,46 @@ class _AdminProTableState<T> extends State<AdminProTable<T>> {
   }
 
   // ── FILAS DE LA TABLA CON HOVER Y FOCO ATÓMICOS ───────────────────────────
+  Widget _buildRowItem(int i) {
+    final item = widget.items[i];
+    final id = widget.itemId(item);
+    return AdminProTableRow<T>(
+      item: item,
+      index: i,
+      itemId: id,
+      isSelected: widget.selectedIds.contains(id),
+      isFocused: _tableFocusNode.hasFocus && _focusedRowIndex == i,
+      isMultiSelectEnabled: _isMultiSelectEnabled,
+      rowVerticalPadding: widget.rowVerticalPadding,
+      columns: widget.columns,
+      onRowTap: widget.onRowTap,
+      onToggleSelect: _toggleSelectItem,
+      onRowFocused: () {
+        if (_focusedRowIndex != i) {
+          setState(() => _focusedRowIndex = i);
+        }
+      },
+    );
+  }
+
   Widget _buildTableRows(bool isDark) {
+    if (widget.verticalScroll) {
+      final bottomPad =
+          _isMultiSelectEnabled && widget.selectedIds.isNotEmpty ? 88.0 : 4.0;
+      return ListView.separated(
+        controller: widget.scrollController,
+        padding: EdgeInsets.only(bottom: bottomPad),
+        itemCount: widget.items.length,
+        separatorBuilder:
+            (context, _) => Divider(
+              height: 1,
+              thickness: 1,
+              color: AppColors.rowDivider(context),
+            ),
+        itemBuilder: (context, i) => _buildRowItem(i),
+      );
+    }
+
     return Column(
       children: [
         for (int i = 0; i < widget.items.length; i++) ...[
@@ -458,25 +517,7 @@ class _AdminProTableState<T> extends State<AdminProTable<T>> {
               thickness: 1,
               color: AppColors.rowDivider(context),
             ),
-          AdminProTableRow<T>(
-            item: widget.items[i],
-            index: i,
-            itemId: widget.itemId(widget.items[i]),
-            isSelected: widget.selectedIds.contains(
-              widget.itemId(widget.items[i]),
-            ),
-            isFocused: _tableFocusNode.hasFocus && _focusedRowIndex == i,
-            isMultiSelectEnabled: _isMultiSelectEnabled,
-            rowVerticalPadding: widget.rowVerticalPadding,
-            columns: widget.columns,
-            onRowTap: widget.onRowTap,
-            onToggleSelect: _toggleSelectItem,
-            onRowFocused: () {
-              if (_focusedRowIndex != i) {
-                setState(() => _focusedRowIndex = i);
-              }
-            },
-          ),
+          _buildRowItem(i),
         ],
       ],
     );

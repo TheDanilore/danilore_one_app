@@ -560,7 +560,7 @@ class _OpenShiftContentState extends State<_OpenShiftContent> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
+                          borderSide: const BorderSide(
                             color: AppColors.teal,
                             width: 1.5,
                           ),
@@ -727,7 +727,7 @@ class _OpenShiftContentState extends State<_OpenShiftContent> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
+                          borderSide: const BorderSide(
                             color: AppColors.teal,
                             width: 1.5,
                           ),

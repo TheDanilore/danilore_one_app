@@ -28,7 +28,7 @@ sealed class Failure {
     if (error is NotFoundException) {
       return NotFoundFailure(message: error.message);
     }
-    if (error is UnauthorizedException) return UnauthorizedFailure();
+    if (error is UnauthorizedException) return const UnauthorizedFailure();
     if (error is ValidationException) {
       return ValidationFailure(
         message: error.message,

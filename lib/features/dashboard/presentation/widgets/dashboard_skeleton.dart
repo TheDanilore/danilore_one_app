@@ -24,30 +24,30 @@ class DashboardSkeleton extends StatelessWidget {
   }
 
   Widget _buildDesktopSkeleton() {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // 1. Banner Ejecutivo de Bienvenida
-        const AppShimmer(width: double.infinity, height: 104, borderRadius: 24),
-        const SizedBox(height: 18),
+        AppShimmer(width: double.infinity, height: 104, borderRadius: 24),
+        SizedBox(height: 18),
 
         // 2. Health summary bar
-        const AppShimmer(width: double.infinity, height: 48, borderRadius: 16),
-        const SizedBox(height: 16),
+        AppShimmer(width: double.infinity, height: 48, borderRadius: 16),
+        SizedBox(height: 16),
 
         // 3. Subheader Ejecutivo (Filtros de Almacén, Tiempo y Botones de Acción)
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Row(
-              children: const [
+              children: [
                 AppShimmer(width: 170, height: 36, borderRadius: 20),
                 SizedBox(width: 12),
                 AppShimmer(width: 280, height: 36, borderRadius: 20),
               ],
             ),
             Row(
-              children: const [
+              children: [
                 AppShimmer(width: 140, height: 36, borderRadius: 12),
                 SizedBox(width: 10),
                 AppShimmer(width: 100, height: 36, borderRadius: 12),
@@ -55,11 +55,11 @@ class DashboardSkeleton extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        SizedBox(height: 20),
 
         // 4. Franja de los 4 KPIs principales
         Row(
-          children: const [
+          children: [
             Expanded(child: AppShimmer(height: 105, borderRadius: 18)),
             SizedBox(width: 14),
             Expanded(child: AppShimmer(height: 105, borderRadius: 18)),
@@ -69,7 +69,7 @@ class DashboardSkeleton extends StatelessWidget {
             Expanded(child: AppShimmer(height: 105, borderRadius: 18)),
           ],
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: 24),
 
         // 5. Bento Grid en 2 columnas (espejo exacto del diseño cargado)
         Row(
@@ -80,7 +80,7 @@ class DashboardSkeleton extends StatelessWidget {
               flex: 6,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: const [
+                children: [
                   AppShimmer(
                     width: double.infinity,
                     height: 340,
@@ -101,14 +101,14 @@ class DashboardSkeleton extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 20),
+            SizedBox(width: 20),
 
             // Columna Derecha (Actividad semanal, Meta Radial, Lotes Críticos)
             Expanded(
               flex: 6,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: const [
+                children: [
                   AppShimmer(
                     width: double.infinity,
                     height: 290,
@@ -136,95 +136,95 @@ class DashboardSkeleton extends StatelessWidget {
   }
 
   Widget _buildTabletSkeleton() {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Banner
-        const AppShimmer(width: double.infinity, height: 100, borderRadius: 22),
-        const SizedBox(height: 16),
+        AppShimmer(width: double.infinity, height: 100, borderRadius: 22),
+        SizedBox(height: 16),
 
         // Health bar
-        const AppShimmer(width: double.infinity, height: 46, borderRadius: 16),
-        const SizedBox(height: 14),
+        AppShimmer(width: double.infinity, height: 46, borderRadius: 16),
+        SizedBox(height: 14),
 
         // Subheader
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
+          children: [
             AppShimmer(width: 160, height: 34, borderRadius: 18),
             AppShimmer(width: 110, height: 34, borderRadius: 10),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16),
 
         // 2x2 KPIs
         Row(
-          children: const [
+          children: [
             Expanded(child: AppShimmer(height: 95, borderRadius: 16)),
             SizedBox(width: 12),
             Expanded(child: AppShimmer(height: 95, borderRadius: 16)),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         Row(
-          children: const [
+          children: [
             Expanded(child: AppShimmer(height: 95, borderRadius: 16)),
             SizedBox(width: 12),
             Expanded(child: AppShimmer(height: 95, borderRadius: 16)),
           ],
         ),
-        const SizedBox(height: 20),
+        SizedBox(height: 20),
 
         // Bento Cards
-        const AppShimmer(width: double.infinity, height: 310, borderRadius: 20),
-        const SizedBox(height: 16),
-        const AppShimmer(width: double.infinity, height: 260, borderRadius: 20),
-        const SizedBox(height: 16),
-        const AppShimmer(width: double.infinity, height: 230, borderRadius: 20),
+        AppShimmer(width: double.infinity, height: 310, borderRadius: 20),
+        SizedBox(height: 16),
+        AppShimmer(width: double.infinity, height: 260, borderRadius: 20),
+        SizedBox(height: 16),
+        AppShimmer(width: double.infinity, height: 230, borderRadius: 20),
       ],
     );
   }
 
   Widget _buildMobileSkeleton() {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Banner
-        const AppShimmer(width: double.infinity, height: 112, borderRadius: 20),
-        const SizedBox(height: 14),
+        AppShimmer(width: double.infinity, height: 112, borderRadius: 20),
+        SizedBox(height: 14),
 
         // Health bar
-        const AppShimmer(width: double.infinity, height: 46, borderRadius: 14),
-        const SizedBox(height: 14),
+        AppShimmer(width: double.infinity, height: 46, borderRadius: 14),
+        SizedBox(height: 14),
 
         // Subheader pill
-        const AppShimmer(width: double.infinity, height: 36, borderRadius: 16),
-        const SizedBox(height: 16),
+        AppShimmer(width: double.infinity, height: 36, borderRadius: 16),
+        SizedBox(height: 16),
 
         // 2x2 KPIs
         Row(
-          children: const [
+          children: [
             Expanded(child: AppShimmer(height: 90, borderRadius: 16)),
             SizedBox(width: 10),
             Expanded(child: AppShimmer(height: 90, borderRadius: 16)),
           ],
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: 10),
         Row(
-          children: const [
+          children: [
             Expanded(child: AppShimmer(height: 90, borderRadius: 16)),
             SizedBox(width: 10),
             Expanded(child: AppShimmer(height: 90, borderRadius: 16)),
           ],
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: 18),
 
         // Bento cards en columna móvil
-        const AppShimmer(width: double.infinity, height: 260, borderRadius: 18),
-        const SizedBox(height: 14),
-        const AppShimmer(width: double.infinity, height: 220, borderRadius: 18),
-        const SizedBox(height: 14),
-        const AppShimmer(width: double.infinity, height: 200, borderRadius: 18),
+        AppShimmer(width: double.infinity, height: 260, borderRadius: 18),
+        SizedBox(height: 14),
+        AppShimmer(width: double.infinity, height: 220, borderRadius: 18),
+        SizedBox(height: 14),
+        AppShimmer(width: double.infinity, height: 200, borderRadius: 18),
       ],
     );
   }

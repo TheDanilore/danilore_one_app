@@ -349,7 +349,7 @@ class _CustomerFormSheetContentState extends State<_CustomerFormSheetContent> {
             padding: EdgeInsets.fromLTRB(20, 12, 20, bottom + 16),
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border(
+              border: const Border(
                 top: BorderSide(color: AppColors.border, width: 1),
               ),
               boxShadow: [

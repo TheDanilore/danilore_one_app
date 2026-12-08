@@ -92,12 +92,12 @@ class _LazyBranchContainerState extends State<_LazyBranchContainer>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 280),
+      duration: const Duration(milliseconds: kIsWeb ? 140 : 220),
     );
 
     _animation = CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeInOutCubic,
+      curve: Curves.easeOutCubic,
     );
 
     _controller.addStatusListener((status) {
@@ -120,9 +120,14 @@ class _LazyBranchContainerState extends State<_LazyBranchContainer>
     }
 
     if (widget.currentIndex != old.currentIndex) {
-      _previousIndex = old.currentIndex;
-      _isTransitioning = true;
-      _controller.forward(from: 0.0);
+      if (kIsWeb || MediaQuery.disableAnimationsOf(context)) {
+        _previousIndex = widget.currentIndex;
+        _isTransitioning = false;
+      } else {
+        _previousIndex = old.currentIndex;
+        _isTransitioning = true;
+        _controller.forward(from: 0.0);
+      }
     }
   }
 
@@ -137,94 +142,76 @@ class _LazyBranchContainerState extends State<_LazyBranchContainer>
     final bgColor = AppColors.bg(context);
     final bool goingToPos = widget.currentIndex > _previousIndex;
 
+    if (!_isTransitioning) {
+      return ColoredBox(
+        color: bgColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            for (int i = 0; i < widget.children.length; i++)
+              if (_activated[i])
+                Offstage(
+                  offstage: i != widget.currentIndex,
+                  child: ColoredBox(
+                    color: bgColor,
+                    child: widget.children[i],
+                  ),
+                ),
+          ],
+        ),
+      );
+    }
+
+    final outgoingOpacity = ReverseAnimation(_animation);
+    final outgoingSlide = Tween<Offset>(
+      begin: Offset.zero,
+      end: goingToPos ? const Offset(-0.04, 0.0) : const Offset(0.05, 0.0),
+    ).animate(_animation);
+
+    final incomingSlide = Tween<Offset>(
+      begin: goingToPos ? const Offset(0.05, 0.0) : const Offset(-0.04, 0.0),
+      end: Offset.zero,
+    ).animate(_animation);
+
     return ClipRect(
       child: ColoredBox(
         color: bgColor,
-        child: AnimatedBuilder(
-          animation: _animation,
-          builder: (context, _) {
-            final t = _isTransitioning ? _animation.value : 1.0;
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            for (int i = 0; i < widget.children.length; i++)
+              if (_activated[i] &&
+                  i != widget.currentIndex &&
+                  i != _previousIndex)
+                Offstage(offstage: true, child: widget.children[i]),
 
-            // Vistas en reposo (sin animación activa)
-            if (!_isTransitioning) {
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  for (int i = 0; i < widget.children.length; i++)
-                    if (_activated[i])
-                      Offstage(
-                        offstage: i != widget.currentIndex,
-                        child: ColoredBox(
-                          color: bgColor,
-                          child: widget.children[i],
-                        ),
-                      ),
-                ],
-              );
-            }
-
-            // Cálculo direccional:
-            // Saliente (se va):
-            final double outgoingOpacity = (1.0 - t).clamp(0.0, 1.0);
-            final Offset outgoingSlide =
-                goingToPos
-                    ? Offset(-0.06 * t, 0.0) // ERP se desliza a la izquierda
-                    : Offset(0.08 * t, 0.0); // POS se desliza a la derecha
-
-            // Entrante (aparece):
-            final double incomingOpacity = t.clamp(0.0, 1.0);
-            final Offset incomingSlide =
-                goingToPos
-                    ? Offset(
-                      0.08 * (1.0 - t),
-                      0.0,
-                    ) // POS entra desde la derecha
-                    : Offset(
-                      -0.06 * (1.0 - t),
-                      0.0,
-                    ); // ERP regresa desde la izquierda
-
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                // 1. Branches completamente inactivos (preservan estado en Offstage)
-                for (int i = 0; i < widget.children.length; i++)
-                  if (_activated[i] &&
-                      i != widget.currentIndex &&
-                      i != _previousIndex)
-                    Offstage(offstage: true, child: widget.children[i]),
-
-                // 2. Branch saliente (en el fondo, ignorando toques)
-                if (_activated[_previousIndex])
-                  IgnorePointer(
-                    ignoring: true,
-                    child: SlideTransition(
-                      position: AlwaysStoppedAnimation(outgoingSlide),
-                      child: Opacity(
-                        opacity: outgoingOpacity,
-                        child: ColoredBox(
-                          color: bgColor,
-                          child: widget.children[_previousIndex],
-                        ),
-                      ),
+            if (_activated[_previousIndex])
+              IgnorePointer(
+                ignoring: true,
+                child: SlideTransition(
+                  position: outgoingSlide,
+                  child: FadeTransition(
+                    opacity: outgoingOpacity,
+                    child: ColoredBox(
+                      color: bgColor,
+                      child: widget.children[_previousIndex],
                     ),
                   ),
+                ),
+              ),
 
-                // 3. Branch entrante (en el frente, con opacidad suave)
-                if (_activated[widget.currentIndex])
-                  SlideTransition(
-                    position: AlwaysStoppedAnimation(incomingSlide),
-                    child: Opacity(
-                      opacity: incomingOpacity,
-                      child: ColoredBox(
-                        color: bgColor,
-                        child: widget.children[widget.currentIndex],
-                      ),
-                    ),
+            if (_activated[widget.currentIndex])
+              SlideTransition(
+                position: incomingSlide,
+                child: FadeTransition(
+                  opacity: _animation,
+                  child: ColoredBox(
+                    color: bgColor,
+                    child: widget.children[widget.currentIndex],
                   ),
-              ],
-            );
-          },
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -438,16 +425,17 @@ class AppRouter {
                 child: MultiBlocProvider(
                   providers: [
                     BlocProvider(create: (_) => sl<SidebarBadgeCubit>()),
-                    BlocProvider.value(
-                      value: sl<AdminCatalogCubit>()..loadInitialData(),
-                    ),
-                    BlocProvider(
-                      create: (_) => sl<CartCubit>()..initCart(cartType: 'pos'),
-                    ),
+                    BlocProvider.value(value: sl<AdminCatalogCubit>()),
+                    BlocProvider(create: (_) => sl<CartCubit>()),
                     BlocProvider(create: (_) => sl<PosCubit>()),
                     BlocProvider.value(value: sl<CashShiftsCubit>()),
                     BlocProvider(
-                      create: (_) => sl<NotificationsCubit>()..start(),
+                      create:
+                          (_) =>
+                              sl<NotificationsCubit>()
+                                ..start(
+                                  deferFetchDelay: const Duration(seconds: 2),
+                                ),
                     ),
                   ],
                   child: AppPopScope(child: navigationShell),

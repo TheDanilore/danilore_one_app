@@ -332,11 +332,11 @@ void main() {
             GoRoute(
               path: '/',
               builder:
-                  (context, state) => Scaffold(
+                  (context, state) => const Scaffold(
                     body: SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
+                      padding: EdgeInsets.all(16),
                       child: DashboardSupplierCreditsCard(
-                        supplierCredits: const [
+                        supplierCredits: [
                           SupplierCreditPayableEntity(
                             creditId: 'cred-agrevo-1',
                             supplierId: 'sup-agrevo',

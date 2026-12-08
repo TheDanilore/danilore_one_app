@@ -13,15 +13,15 @@ class ProductFormSkeleton extends StatelessWidget {
         final isDesktop = constraints.maxWidth >= 1024;
 
         if (isDesktop) {
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+          return const SingleChildScrollView(
+            padding: EdgeInsets.all(24),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   flex: 3,
                   child: Column(
-                    children: const [
+                    children: [
                       AppShimmer(
                         width: double.infinity,
                         height: 180,
@@ -42,11 +42,11 @@ class ProductFormSkeleton extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 24),
+                SizedBox(width: 24),
                 Expanded(
                   flex: 2,
                   child: Column(
-                    children: const [
+                    children: [
                       AppShimmer(
                         width: double.infinity,
                         height: 220,

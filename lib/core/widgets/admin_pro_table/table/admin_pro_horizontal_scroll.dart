@@ -6,12 +6,14 @@ class HorizontalScrollableTable extends StatefulWidget {
   final double minTableWidth;
   final Widget header;
   final Widget rows;
+  final bool expandRows;
 
   const HorizontalScrollableTable({
     super.key,
     required this.minTableWidth,
     required this.header,
     required this.rows,
+    this.expandRows = false,
   });
 
   @override
@@ -96,9 +98,21 @@ class _HorizontalScrollableTableState extends State<HorizontalScrollableTable> {
                 physics: const ClampingScrollPhysics(),
                 child: SizedBox(
                   width: tableWidth,
+                  height:
+                      widget.expandRows && constraints.maxHeight.isFinite
+                          ? constraints.maxHeight
+                          : null,
                   child: Column(
+                    mainAxisSize:
+                        widget.expandRows ? MainAxisSize.max : MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [widget.header, widget.rows],
+                    children: [
+                      widget.header,
+                      if (widget.expandRows)
+                        Expanded(child: widget.rows)
+                      else
+                        widget.rows,
+                    ],
                   ),
                 ),
               ),

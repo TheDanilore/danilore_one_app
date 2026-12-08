@@ -586,6 +586,8 @@ class ProductDetailHeader extends StatelessWidget {
                 imageUrl,
                 width: 14,
                 height: 14,
+                cacheWidth: 48,
+                cacheHeight: 48,
                 fit: BoxFit.contain,
                 errorBuilder: (_, _, _) => Icon(icon, size: 12, color: color),
               ),

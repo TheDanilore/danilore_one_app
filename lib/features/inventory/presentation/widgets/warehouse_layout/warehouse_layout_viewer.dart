@@ -104,7 +104,7 @@ class _WarehouseLayoutViewerState extends State<WarehouseLayoutViewer> {
       final my = (localPos.dy - originY) / _meterScale;
       return Offset(mx, my);
     } else {
-      final scale = _meterScale * 0.88;
+      const scale = _meterScale * 0.88;
       final origin = Offset(canvasSize.width / 2, canvasSize.height / 3.4);
       final relPos = localPos - origin;
 

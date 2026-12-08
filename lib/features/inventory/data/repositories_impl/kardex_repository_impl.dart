@@ -216,7 +216,7 @@ class KardexRepositoryImpl implements KardexRepository {
     // Límite de seguridad para evitar desbordamiento de memoria (OOM) en exportación
     final response = await query
         .order('created_at', ascending: false)
-        .limit(2000);
+        .limit(500);
     final dataList = response as List;
 
     return dataList

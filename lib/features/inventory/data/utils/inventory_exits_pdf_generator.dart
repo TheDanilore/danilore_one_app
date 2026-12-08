@@ -60,7 +60,7 @@ class InventoryExitsPdfGenerator {
                     children: [
                       pw.Text(
                         'Reporte de Salidas de Inventario',
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           fontSize: 18,
                           fontWeight: pw.FontWeight.bold,
                           color: PdfColors.red800,
@@ -93,7 +93,7 @@ class InventoryExitsPdfGenerator {
                       children: [
                         pw.Text(
                           'Costo Total Perdido',
-                          style: pw.TextStyle(
+                          style: const pw.TextStyle(
                             fontSize: 9,
                             fontWeight: pw.FontWeight.bold,
                             color: PdfColors.red900,
@@ -101,7 +101,7 @@ class InventoryExitsPdfGenerator {
                         ),
                         pw.Text(
                           _currencyFormat.format(totalGeneralCost),
-                          style: pw.TextStyle(
+                          style: const pw.TextStyle(
                             fontSize: 16,
                             fontWeight: pw.FontWeight.bold,
                             color: PdfColors.red900,
@@ -145,7 +145,7 @@ class InventoryExitsPdfGenerator {
                                 padding: const pw.EdgeInsets.all(6),
                                 child: pw.Text(
                                   text,
-                                  style: pw.TextStyle(
+                                  style: const pw.TextStyle(
                                     fontSize: 9,
                                     fontWeight: pw.FontWeight.bold,
                                   ),
@@ -175,7 +175,7 @@ class InventoryExitsPdfGenerator {
                           padding: const pw.EdgeInsets.all(6),
                           child: pw.Text(
                             exit.reason ?? 'N/A',
-                            style: pw.TextStyle(
+                            style: const pw.TextStyle(
                               fontSize: 9,
                               fontWeight: pw.FontWeight.bold,
                             ),
@@ -211,7 +211,7 @@ class InventoryExitsPdfGenerator {
                           child: pw.Text(
                             _currencyFormat.format(exit.totalCost),
                             textAlign: pw.TextAlign.right,
-                            style: pw.TextStyle(
+                            style: const pw.TextStyle(
                               fontSize: 9,
                               color: PdfColors.red800,
                               fontWeight: pw.FontWeight.bold,

@@ -271,11 +271,11 @@ void main() {
       posRepo = _FakePosRepository();
       shiftRepo = _FakeCashShiftRepository();
       ordersRepo = _FakeOrdersRepository();
-      posRepo.cachedData = PosInitData(
-        warehouses: const [
+      posRepo.cachedData = const PosInitData(
+        warehouses: [
           WarehouseModel(id: 'wh-1', name: 'Tienda Principal'),
         ],
-        accounts: const [
+        accounts: [
           {
             'id': 'acc-caja',
             'name': 'Caja Principal',

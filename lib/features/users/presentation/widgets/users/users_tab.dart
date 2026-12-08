@@ -604,7 +604,7 @@ class _UsersTabState extends State<UsersTab>
                               AppPermissions.usersDelete,
                             )) ...[
                               const PopupMenuDivider(),
-                              PopupMenuItem(
+                              const PopupMenuItem(
                                 value: 'delete',
                                 child: Row(
                                   children: [
@@ -613,7 +613,7 @@ class _UsersTabState extends State<UsersTab>
                                       size: 18,
                                       color: AppColors.error,
                                     ),
-                                    const SizedBox(width: 8),
+                                    SizedBox(width: 8),
                                     Text(
                                       'Eliminar…',
                                       style: TextStyle(color: AppColors.error),

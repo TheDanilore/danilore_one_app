@@ -55,7 +55,7 @@ class InventoryLruCache {
   static final InventoryLruCache instance = InventoryLruCache._();
 
   static const int defaultPageSize = 15;
-  static const int maxPages = 12;
+  static const int maxPages = 6;
   static const Duration pageTtl = Duration(minutes: 3);
   static const Duration metricsTtl = Duration(minutes: 3);
 

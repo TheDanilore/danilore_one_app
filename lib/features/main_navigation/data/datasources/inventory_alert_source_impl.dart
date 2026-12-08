@@ -17,8 +17,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class InventoryAlertSourceImpl implements InventoryAlertSource {
   static const String _tag = 'InventoryAlertSource';
   static const Duration _requestTimeout = Duration(seconds: 10);
-  static const int _variantsLimit = 500;
-  static const int _lotsLimit = 200;
+  static const int _variantsLimit = 250;
+  static const int _lotsLimit = 150;
 
   final SupabaseClient _supabase;
 

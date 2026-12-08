@@ -389,8 +389,8 @@ class KardexMovementInspectorDrawer extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: const [
+                  const Row(
+                    children: [
                       Icon(
                         Icons.tag_rounded,
                         size: 15,

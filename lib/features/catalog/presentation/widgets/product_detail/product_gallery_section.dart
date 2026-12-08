@@ -73,6 +73,7 @@ class ProductGallerySection extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 child: CachedNetworkImage(
                   imageUrl: effectiveUrls[index],
+                  memCacheWidth: 720,
                   fit: BoxFit.contain,
                   fadeInDuration: const Duration(milliseconds: 120),
                   placeholderFadeInDuration: Duration.zero,

@@ -18,8 +18,8 @@ class CatalogLruCache {
   static final CatalogLruCache instance = CatalogLruCache._();
 
   // ── Configuración (Optimizada para dispositivos de gama baja / RAM acotada) ──
-  static const int maxPages = 12;
-  static const int maxProducts = 40;
+  static const int maxPages = 6;
+  static const int maxProducts = 20;
   static const Duration pageTtl = Duration(minutes: 3);
   static const Duration productTtl = Duration(minutes: 5);
 

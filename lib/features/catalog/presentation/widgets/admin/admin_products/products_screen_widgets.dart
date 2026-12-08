@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -297,61 +295,54 @@ class ProductsMobileFab extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = AppColors.isDark(context);
     final accent = AppColors.brandPrimary(context);
-    final bgColor = accent.withValues(alpha: isDark ? 0.90 : 0.92);
     final borderColor =
         isDark
             ? Colors.white.withValues(alpha: 0.16)
             : Colors.white.withValues(alpha: 0.24);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              if (_isTouchPlatform) HapticFeedback.lightImpact();
-              onPressed();
-            },
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          if (_isTouchPlatform) HapticFeedback.lightImpact();
+          onPressed();
+        },
+        borderRadius: BorderRadius.circular(28),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          height: 52,
+          padding: EdgeInsets.symmetric(horizontal: extended ? 18 : 14),
+          decoration: BoxDecoration(
+            color: accent,
             borderRadius: BorderRadius.circular(28),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              height: 52,
-              padding: EdgeInsets.symmetric(horizontal: extended ? 18 : 14),
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: borderColor, width: 1),
-                boxShadow: AppColors.cardShadow(opacity: 0.14),
+            border: Border.all(color: borderColor, width: 1),
+            boxShadow: AppColors.cardShadow(opacity: 0.14),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.add_rounded, color: Colors.white, size: 22),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                child:
+                    extended
+                        ? Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: Text(
+                            label,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                        )
+                        : const SizedBox.shrink(),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.add_rounded, color: Colors.white, size: 22),
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOutCubic,
-                    child:
-                        extended
-                            ? Padding(
-                              padding: const EdgeInsets.only(left: 8),
-                              child: Text(
-                                label,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 14,
-                                  letterSpacing: -0.2,
-                                ),
-                              ),
-                            )
-                            : const SizedBox.shrink(),
-                  ),
-                ],
-              ),
-            ),
+            ],
           ),
         ),
       ),

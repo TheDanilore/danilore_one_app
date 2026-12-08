@@ -453,7 +453,7 @@ class _CatalogHeaderState extends State<CatalogHeader> {
                     Padding(
                       padding: const EdgeInsets.only(right: 4),
                       child: IconButton(
-                        icon: Icon(
+                        icon: const Icon(
                           Icons.qr_code_scanner_rounded,
                           size: 20,
                           color: activeBlue,

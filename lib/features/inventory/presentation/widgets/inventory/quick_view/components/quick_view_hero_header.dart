@@ -141,6 +141,8 @@ class QuickViewHeroHeader extends StatelessWidget {
                         imageUrl: imageUrl!,
                         width: 72,
                         height: 72,
+                        memCacheWidth: 144,
+                        memCacheHeight: 144,
                         fit: BoxFit.cover,
                         placeholder:
                             (ctx, url) => Container(

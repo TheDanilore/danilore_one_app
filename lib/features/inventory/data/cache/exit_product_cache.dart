@@ -17,7 +17,7 @@ class ExitProductCache {
 
   static final ExitProductCache instance = ExitProductCache._();
 
-  static const int _maxEntries = 40;
+  static const int _maxEntries = 15;
   static const Duration _ttl = Duration(minutes: 5);
 
   final LinkedHashMap<String, _CacheEntry<List<ProductVariantModel>>>

@@ -25,16 +25,16 @@ class AdminProductSkeleton extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
+      child: const Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Simulación de Imagen
           Expanded(
             child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
+              borderRadius: BorderRadius.vertical(
                 top: Radius.circular(AppColors.radius),
               ),
-              child: const AppShimmer(
+              child: AppShimmer(
                 width: double.infinity,
                 height: double.infinity,
                 borderRadius: 0,
@@ -44,42 +44,42 @@ class AdminProductSkeleton extends StatelessWidget {
 
           // Simulación de Información y Botones
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Simulación Badge de Stock
-                const AppShimmer(width: 60, height: 20, borderRadius: 6),
-                const SizedBox(height: 10),
+                AppShimmer(width: 60, height: 20, borderRadius: 6),
+                SizedBox(height: 10),
 
                 // Simulación Título
-                const AppShimmer(
+                AppShimmer(
                   width: double.infinity,
                   height: 12,
                   borderRadius: 4,
                 ),
-                const SizedBox(height: 6),
-                const AppShimmer(width: 130, height: 12, borderRadius: 4),
-                const SizedBox(height: 12),
+                SizedBox(height: 6),
+                AppShimmer(width: 130, height: 12, borderRadius: 4),
+                SizedBox(height: 12),
 
                 // Simulación Precio
-                const AppShimmer(width: 75, height: 16, borderRadius: 4),
-                const SizedBox(height: 16),
+                AppShimmer(width: 75, height: 16, borderRadius: 4),
+                SizedBox(height: 16),
 
                 // Simulación Fila de Botones Inferiores
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       flex: 3,
                       child: AppShimmer(height: 36, borderRadius: 8),
                     ),
-                    const SizedBox(width: 8),
-                    const Expanded(
+                    SizedBox(width: 8),
+                    Expanded(
                       flex: 1,
                       child: AppShimmer(height: 36, borderRadius: 8),
                     ),
-                    const SizedBox(width: 8),
-                    const Expanded(
+                    SizedBox(width: 8),
+                    Expanded(
                       flex: 1,
                       child: AppShimmer(height: 36, borderRadius: 8),
                     ),

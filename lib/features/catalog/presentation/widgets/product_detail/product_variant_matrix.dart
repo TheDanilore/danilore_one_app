@@ -372,6 +372,8 @@ class _ProductVariantMatrixState extends State<ProductVariantMatrix> {
                                                 imageUrl: imgUrl,
                                                 width: 34,
                                                 height: 34,
+                                                memCacheWidth: 80,
+                                                memCacheHeight: 80,
                                                 fit: BoxFit.cover,
                                                 errorWidget:
                                                     (
@@ -688,6 +690,8 @@ class _ProductVariantMatrixState extends State<ProductVariantMatrix> {
                                 imageUrl: imgUrl,
                                 width: 26,
                                 height: 26,
+                                memCacheWidth: 64,
+                                memCacheHeight: 64,
                                 fit: BoxFit.cover,
                               ),
                             ),

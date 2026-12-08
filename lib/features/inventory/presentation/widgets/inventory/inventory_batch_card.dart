@@ -396,10 +396,10 @@ class _InventoryBatchCardState extends State<InventoryBatchCard> {
         position.dy + 1,
       ),
       items: [
-        PopupMenuItem<String>(
+        const PopupMenuItem<String>(
           value: 'kardex',
           child: Row(
-            children: const [
+            children: [
               Icon(
                 Icons.receipt_long_rounded,
                 size: 16,
@@ -410,10 +410,10 @@ class _InventoryBatchCardState extends State<InventoryBatchCard> {
             ],
           ),
         ),
-        PopupMenuItem<String>(
+        const PopupMenuItem<String>(
           value: 'product',
           child: Row(
-            children: const [
+            children: [
               Icon(
                 Icons.open_in_new_rounded,
                 size: 16,
@@ -434,8 +434,8 @@ class _InventoryBatchCardState extends State<InventoryBatchCard> {
                 size: 16,
                 color: InventoryPalette.of(context).textSecondary,
               ),
-              SizedBox(width: 8),
-              Text('Copiar código de lote', style: TextStyle(fontSize: 13)),
+              const SizedBox(width: 8),
+              const Text('Copiar código de lote', style: TextStyle(fontSize: 13)),
             ],
           ),
         ),

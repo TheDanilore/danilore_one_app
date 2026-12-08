@@ -31,9 +31,9 @@ class PosCartItemsSection extends StatelessWidget {
                 style: BorderStyle.solid,
               ),
             ),
-            child: Column(
+            child: const Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
+              children: [
                 Icon(
                   Icons.shopping_bag_outlined,
                   size: 32,

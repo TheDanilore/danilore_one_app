@@ -194,7 +194,7 @@ class RolesRepositoryImpl implements RolesRepository {
   }) async {
     final cleanName = name.trim().toLowerCase().replaceAll(' ', '_');
     if (cleanName.isEmpty) {
-      return Left(ServerFailure(message: 'El nombre del rol es obligatorio.'));
+      return const Left(ServerFailure(message: 'El nombre del rol es obligatorio.'));
     }
 
     try {
@@ -238,7 +238,7 @@ class RolesRepositoryImpl implements RolesRepository {
         stackTrace: st,
       );
       if (e.message.contains('unique') || e.code == '23505') {
-        return Left(
+        return const Left(
           ServerFailure(message: 'Ya existe un rol con ese identificador.'),
         );
       }
@@ -263,7 +263,7 @@ class RolesRepositoryImpl implements RolesRepository {
   }) async {
     final cleanName = name.trim().toLowerCase().replaceAll(' ', '_');
     if (cleanName.isEmpty) {
-      return Left(ServerFailure(message: 'El nombre del rol es obligatorio.'));
+      return const Left(ServerFailure(message: 'El nombre del rol es obligatorio.'));
     }
 
     try {

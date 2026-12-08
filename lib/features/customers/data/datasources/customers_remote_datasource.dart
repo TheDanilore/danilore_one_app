@@ -922,7 +922,7 @@ class CustomersRemoteDataSourceImpl implements CustomersRemoteDataSource {
       );
     }
 
-    final ordersRes = await ordersQuery.limit(1000).timeout(_timeout);
+    final ordersRes = await ordersQuery.limit(500).timeout(_timeout);
 
     final revMap = <String, double>{};
     final countMap = <String, int>{};

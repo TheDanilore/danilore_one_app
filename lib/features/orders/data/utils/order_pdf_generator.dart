@@ -130,7 +130,7 @@ class OrderPdfGenerator {
               pw.Center(
                 child: pw.Text(
                   businessName,
-                  style: pw.TextStyle(
+                  style: const pw.TextStyle(
                     fontSize: 16,
                     fontWeight: pw.FontWeight.bold,
                   ),
@@ -161,7 +161,7 @@ class OrderPdfGenerator {
               // --- INFO DEL COMPROBANTE ---
               pw.Text(
                 '${order.documentType == "FACTURA" ? "FACTURA ELECTRÓNICA" : (order.documentType == "BOLETA" ? "BOLETA ELECTRÓNICA" : "NOTA DE VENTA")}: ${order.displayReceiptNumber}',
-                style: pw.TextStyle(
+                style: const pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
                   fontSize: 10.5,
                 ),
@@ -201,7 +201,7 @@ class OrderPdfGenerator {
                   order.paymentStatus.toUpperCase() == 'PARTIAL')
                 pw.Text(
                   'CONDICIÓN: ${order.paymentStatus.toUpperCase() == "PARTIAL" ? "CRÉDITO (PAGO PARCIAL)" : "AL CRÉDITO"}',
-                  style: pw.TextStyle(
+                  style: const pw.TextStyle(
                     fontSize: 10,
                     fontWeight: pw.FontWeight.bold,
                   ),
@@ -218,7 +218,7 @@ class OrderPdfGenerator {
                     flex: 3, // Más espacio para el nombre
                     child: pw.Text(
                       'CANT x DESCRIPCIÓN',
-                      style: pw.TextStyle(
+                      style: const pw.TextStyle(
                         fontSize: 9,
                         fontWeight: pw.FontWeight.bold,
                       ),
@@ -229,7 +229,7 @@ class OrderPdfGenerator {
                     child: pw.Text(
                       'IMPORTE',
                       textAlign: pw.TextAlign.right,
-                      style: pw.TextStyle(
+                      style: const pw.TextStyle(
                         fontSize: 9,
                         fontWeight: pw.FontWeight.bold,
                       ),
@@ -315,14 +315,14 @@ class OrderPdfGenerator {
                 children: [
                   pw.Text(
                     'TOTAL FINAL:',
-                    style: pw.TextStyle(
+                    style: const pw.TextStyle(
                       fontWeight: pw.FontWeight.bold,
                       fontSize: 13,
                     ),
                   ),
                   pw.Text(
                     '$currencySymbol ${order.totalAmount.toStringAsFixed(2)}',
-                    style: pw.TextStyle(
+                    style: const pw.TextStyle(
                       fontWeight: pw.FontWeight.bold,
                       fontSize: 13,
                     ),
@@ -351,14 +351,14 @@ class OrderPdfGenerator {
                   children: [
                     pw.Text(
                       'VUELTO:',
-                      style: pw.TextStyle(
+                      style: const pw.TextStyle(
                         fontSize: 10.5,
                         fontWeight: pw.FontWeight.bold,
                       ),
                     ),
                     pw.Text(
                       '$currencySymbol ${cashChange.change.toStringAsFixed(2)}',
-                      style: pw.TextStyle(
+                      style: const pw.TextStyle(
                         fontSize: 10.5,
                         fontWeight: pw.FontWeight.bold,
                       ),
@@ -384,7 +384,7 @@ class OrderPdfGenerator {
               pw.Center(
                 child: pw.Text(
                   '#${order.id.length > 8 ? order.id.substring(0, 8).toUpperCase() : order.id}',
-                  style: pw.TextStyle(
+                  style: const pw.TextStyle(
                     fontSize: 8.5,
                     fontWeight: pw.FontWeight.bold,
                     color: PdfColors.blueGrey800,
@@ -460,7 +460,7 @@ class OrderPdfGenerator {
                       children: [
                         pw.Text(
                           businessName.isNotEmpty ? businessName : 'MI NEGOCIO',
-                          style: pw.TextStyle(
+                          style: const pw.TextStyle(
                             fontSize: 18,
                             fontWeight: pw.FontWeight.bold,
                             color: PdfColors.blueGrey900,
@@ -513,7 +513,7 @@ class OrderPdfGenerator {
                         if (taxId.isNotEmpty)
                           pw.Text(
                             'R.U.C. $taxId',
-                            style: pw.TextStyle(
+                            style: const pw.TextStyle(
                               fontSize: 11,
                               fontWeight: pw.FontWeight.bold,
                             ),
@@ -525,7 +525,7 @@ class OrderPdfGenerator {
                               : (order.documentType == "BOLETA"
                                   ? "BOLETA ELECTRÓNICA"
                                   : "NOTA DE VENTA"),
-                          style: pw.TextStyle(
+                          style: const pw.TextStyle(
                             fontSize: 10,
                             fontWeight: pw.FontWeight.bold,
                             color: PdfColors.blueGrey800,
@@ -535,7 +535,7 @@ class OrderPdfGenerator {
                         pw.SizedBox(height: 4),
                         pw.Text(
                           'N° ${order.displayReceiptNumber}',
-                          style: pw.TextStyle(
+                          style: const pw.TextStyle(
                             fontSize: 13,
                             fontWeight: pw.FontWeight.bold,
                             color: PdfColors.red800,
@@ -564,7 +564,7 @@ class OrderPdfGenerator {
                       children: [
                         pw.Text(
                           'Cliente: ${order.displayCustomerName}',
-                          style: pw.TextStyle(
+                          style: const pw.TextStyle(
                             fontSize: 10,
                             fontWeight: pw.FontWeight.bold,
                           ),
@@ -681,7 +681,7 @@ class OrderPdfGenerator {
                       pw.SizedBox(height: 4),
                       pw.Text(
                         '#${order.id.length > 8 ? order.id.substring(0, 8).toUpperCase() : order.id}',
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           fontSize: 8,
                           fontWeight: pw.FontWeight.bold,
                           color: PdfColors.blueGrey700,
@@ -749,7 +749,7 @@ class OrderPdfGenerator {
                           children: [
                             pw.Text(
                               'TOTAL A PAGAR:',
-                              style: pw.TextStyle(
+                              style: const pw.TextStyle(
                                 fontSize: 12,
                                 fontWeight: pw.FontWeight.bold,
                                 color: PdfColors.blueGrey900,
@@ -757,7 +757,7 @@ class OrderPdfGenerator {
                             ),
                             pw.Text(
                               '${order.currencySymbol} ${order.totalAmount.toStringAsFixed(2)}',
-                              style: pw.TextStyle(
+                              style: const pw.TextStyle(
                                 fontSize: 12,
                                 fontWeight: pw.FontWeight.bold,
                                 color: PdfColors.blueGrey900,
@@ -794,7 +794,7 @@ class OrderPdfGenerator {
                             children: [
                               pw.Text(
                                 'Vuelto:',
-                                style: pw.TextStyle(
+                                style: const pw.TextStyle(
                                   fontSize: 10,
                                   fontWeight: pw.FontWeight.bold,
                                   color: PdfColors.blueGrey900,
@@ -802,7 +802,7 @@ class OrderPdfGenerator {
                               ),
                               pw.Text(
                                 '${order.currencySymbol} ${cashChange.change.toStringAsFixed(2)}',
-                                style: pw.TextStyle(
+                                style: const pw.TextStyle(
                                   fontSize: 10,
                                   fontWeight: pw.FontWeight.bold,
                                   color: PdfColors.blueGrey900,

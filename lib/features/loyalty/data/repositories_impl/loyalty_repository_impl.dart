@@ -381,7 +381,7 @@ class LoyaltyRepositoryImpl implements LoyaltyRepository {
         );
       }
 
-      final ordersRes = await ordersQuery.limit(3000);
+      final ordersRes = await ordersQuery.limit(1000);
       final revMap = <String, double>{};
       final countMap = <String, int>{};
 

@@ -55,7 +55,7 @@ class AccountStatementPdfService {
                   children: [
                     pw.Text(
                       businessName.isNotEmpty ? businessName : 'MI NEGOCIO',
-                      style: pw.TextStyle(
+                      style: const pw.TextStyle(
                         fontSize: 18,
                         fontWeight: pw.FontWeight.bold,
                         color: PdfColors.blueGrey900,
@@ -100,7 +100,7 @@ class AccountStatementPdfService {
                     children: [
                       pw.Text(
                         'ESTADO DE CUENTA',
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           fontSize: 11,
                           fontWeight: pw.FontWeight.bold,
                           color: PdfColors.blueGrey900,
@@ -145,7 +145,7 @@ class AccountStatementPdfService {
                     children: [
                       pw.Text(
                         'Titular: $titularName',
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           fontSize: 11,
                           fontWeight: pw.FontWeight.bold,
                         ),

@@ -695,10 +695,10 @@ void main() {
             GoRoute(
               path: '/',
               builder:
-                  (context, _) => Scaffold(
+                  (context, _) => const Scaffold(
                     body: SingleChildScrollView(
                       child: DashboardActiveCreditsCard(
-                        activeCredits: const [
+                        activeCredits: [
                           CustomerCreditAgingEntity(
                             creditId: 'cred-1',
                             customerId: 'cust-1',

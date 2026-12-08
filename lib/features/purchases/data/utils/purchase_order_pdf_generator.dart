@@ -40,7 +40,7 @@ class PurchaseOrderPdfGenerator {
                   children: [
                     pw.Text(
                       'ORDEN DE COMPRA',
-                      style: pw.TextStyle(
+                      style: const pw.TextStyle(
                         fontSize: 22,
                         fontWeight: pw.FontWeight.bold,
                         color: primaryColor,
@@ -50,7 +50,7 @@ class PurchaseOrderPdfGenerator {
                     pw.SizedBox(height: 3),
                     pw.Text(
                       'DANILORE ONE APP',
-                      style: pw.TextStyle(
+                      style: const pw.TextStyle(
                         fontSize: 10,
                         fontWeight: pw.FontWeight.bold,
                         color: accentColor,
@@ -73,7 +73,7 @@ class PurchaseOrderPdfGenerator {
                     children: [
                       pw.Text(
                         code,
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           fontSize: 14,
                           fontWeight: pw.FontWeight.bold,
                           color: primaryColor,
@@ -113,7 +113,7 @@ class PurchaseOrderPdfGenerator {
                       children: [
                         pw.Text(
                           'PROVEEDOR',
-                          style: pw.TextStyle(
+                          style: const pw.TextStyle(
                             fontSize: 8,
                             fontWeight: pw.FontWeight.bold,
                             color: textMuted,
@@ -122,7 +122,7 @@ class PurchaseOrderPdfGenerator {
                         pw.SizedBox(height: 3),
                         pw.Text(
                           po.supplierName,
-                          style: pw.TextStyle(
+                          style: const pw.TextStyle(
                             fontSize: 11,
                             fontWeight: pw.FontWeight.bold,
                             color: primaryColor,
@@ -157,7 +157,7 @@ class PurchaseOrderPdfGenerator {
                       children: [
                         pw.Text(
                           'DESTINO & CONDICIONES',
-                          style: pw.TextStyle(
+                          style: const pw.TextStyle(
                             fontSize: 8,
                             fontWeight: pw.FontWeight.bold,
                             color: textMuted,
@@ -166,7 +166,7 @@ class PurchaseOrderPdfGenerator {
                         pw.SizedBox(height: 3),
                         pw.Text(
                           po.warehouseName ?? 'Almacén Principal',
-                          style: pw.TextStyle(
+                          style: const pw.TextStyle(
                             fontSize: 10,
                             fontWeight: pw.FontWeight.bold,
                             color: primaryColor,
@@ -201,7 +201,7 @@ class PurchaseOrderPdfGenerator {
             // ── Tabla de Ítems / Productos Solicitados ────────────────────────
             pw.Text(
               'DETALLE DE PRODUCTOS',
-              style: pw.TextStyle(
+              style: const pw.TextStyle(
                 fontSize: 10,
                 fontWeight: pw.FontWeight.bold,
                 color: primaryColor,
@@ -227,7 +227,7 @@ class PurchaseOrderPdfGenerator {
               pw.TableHelper.fromTextArray(
                 border: pw.TableBorder.all(color: borderColor, width: 0.5),
                 headerDecoration: const pw.BoxDecoration(color: lightBgColor),
-                headerStyle: pw.TextStyle(
+                headerStyle: const pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
                   fontSize: 8.5,
                   color: primaryColor,
@@ -293,7 +293,7 @@ class PurchaseOrderPdfGenerator {
                               children: [
                                 pw.Text(
                                   'NOTAS:',
-                                  style: pw.TextStyle(
+                                  style: const pw.TextStyle(
                                     fontSize: 7.5,
                                     fontWeight: pw.FontWeight.bold,
                                     color: textMuted,
@@ -359,7 +359,7 @@ class PurchaseOrderPdfGenerator {
                           _buildTotalRow(
                             'Saldo Pendiente:',
                             '${po.currencySymbol} ${(po.totalAmount - po.amountPaid).toStringAsFixed(2)}',
-                            color: PdfColor.fromInt(0xFFDC2626),
+                            color: const PdfColor.fromInt(0xFFDC2626),
                             isBold: true,
                           ),
                         ],

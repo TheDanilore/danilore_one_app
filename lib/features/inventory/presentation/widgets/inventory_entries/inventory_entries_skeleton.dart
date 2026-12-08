@@ -21,17 +21,17 @@ class InventoryEntriesSkeleton extends StatelessWidget {
             border: Border.all(color: AppColors.border),
           ),
           padding: const EdgeInsets.all(14),
-          child: Column(
+          child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const AppShimmer(width: 38, height: 38, borderRadius: 10),
-                  const SizedBox(width: 10),
+                  AppShimmer(width: 38, height: 38, borderRadius: 10),
+                  SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
+                      children: [
                         AppShimmer(width: 140, height: 16, borderRadius: 4),
                         SizedBox(height: 8),
                         AppShimmer(width: 90, height: 12, borderRadius: 4),
@@ -40,7 +40,7 @@ class InventoryEntriesSkeleton extends StatelessWidget {
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
-                    children: const [
+                    children: [
                       AppShimmer(width: 70, height: 18, borderRadius: 4),
                       SizedBox(height: 8),
                       AppShimmer(width: 50, height: 12, borderRadius: 4),
@@ -48,9 +48,9 @@ class InventoryEntriesSkeleton extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               Row(
-                children: const [
+                children: [
                   AppShimmer(width: 90, height: 24, borderRadius: 6),
                   SizedBox(width: 8),
                   AppShimmer(width: 120, height: 24, borderRadius: 6),

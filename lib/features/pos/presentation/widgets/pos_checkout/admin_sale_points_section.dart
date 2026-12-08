@@ -167,9 +167,9 @@ class _AdminSalePointsSectionState extends State<AdminSalePointsSection> {
                               setState(() {});
                             }
                             : null,
-                    child: Text(
+                    child: const Text(
                       'Canjear máx',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,6 +20,7 @@ import 'package:danilore_one_app/features/auth/presentation/bloc/auth_cubit.dart
 import 'package:danilore_one_app/core/localization/app_localizations.dart';
 import 'package:danilore_one_app/core/theme/widgets/theme_circular_wave.dart';
 import 'package:danilore_one_app/core/services/barcode_scanner_hardware_service.dart';
+import 'package:danilore_one_app/core/services/memory_pressure_manager.dart';
 import 'package:danilore_one_app/core/widgets/fatal_error_app.dart';
 import 'dart:developer' as developer;
 
@@ -26,10 +28,11 @@ Future<void> main() async {
   // Asegura que los canales nativos estén listos
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Optimización estricta de memoria de imágenes (evita picos de memoria en Web CanvasKit)
+  // Optimización estricta de memoria de imágenes (evita picos de RAM en Web/gama baja)
   PaintingBinding.instance.imageCache.maximumSizeBytes =
-      25 * 1024 * 1024; // 25 MB
-  PaintingBinding.instance.imageCache.maximumSize = 60;
+      kIsWeb ? 15 * 1024 * 1024 : 20 * 1024 * 1024;
+  PaintingBinding.instance.imageCache.maximumSize = kIsWeb ? 40 : 50;
+  MemoryPressureManager.instance.attach();
 
   // Optimización web/desktop de URLs (refleja push/go en la barra del navegador)
   if (kIsWeb) {
@@ -56,8 +59,8 @@ Future<void> main() async {
     // Inicialización del contenedor de dependencias (GetIt)
     initDI(prefs);
 
-    // Inicialización del servicio de escáner y feedback de hardware
-    await BarcodeScannerHardwareService.init();
+    // Inicialización del servicio de escáner sin bloquear el primer frame
+    unawaited(BarcodeScannerHardwareService.init());
 
     // Captura de rutas profundas (Deep Linking) de forma segura
     AppRouter.captureInitialRoute();

@@ -86,7 +86,7 @@ class _FakeWarehousesExitsUC implements GetActiveWarehousesExitsUseCase {
 }
 
 ProductModel _product({required bool usesBatches}) {
-  final variant = const ProductVariantModel(
+  const variant = ProductVariantModel(
     id: 'var-1',
     productId: 'prod-1',
     unitCost: 12.5,
@@ -221,7 +221,7 @@ void main() {
     final excessItem = ExitItemUI(
       product: p,
       variant: p.defaultVariant!,
-      selectedBatch: {
+      selectedBatch: const {
         'id': 'batch-1',
         'batch_number': 'DEFAULT',
         'available_quantity': 2,
@@ -247,7 +247,7 @@ void main() {
         ExitItemUI(
           product: p,
           variant: p.defaultVariant!,
-          selectedBatch: {
+          selectedBatch: const {
             'id': 'batch-1',
             'batch_number': 'DEFAULT',
             'available_quantity': 10,

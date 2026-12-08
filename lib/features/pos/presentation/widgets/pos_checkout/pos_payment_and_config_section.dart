@@ -101,7 +101,7 @@ class PosPaymentAndConfigSection extends StatelessWidget {
           },
         ),
         const SizedBox(height: 20),
-        PosSectionLabel('Método de pago'),
+        const PosSectionLabel('Método de pago'),
         BlocBuilder<PosCubit, PosState>(
           buildWhen:
               (prev, curr) =>

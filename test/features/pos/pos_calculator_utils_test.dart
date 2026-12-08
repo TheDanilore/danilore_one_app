@@ -59,7 +59,7 @@ void main() {
     test(
       'validateSalePreFlight catches discount exceeding cart total or 100%',
       () {
-        final cartItem = CartItemEntity(
+        const cartItem = CartItemEntity(
           productId: 'prod-1',
           productName: 'Producto Test',
           cartKey: 'var-1',
@@ -71,10 +71,10 @@ void main() {
           usesBatches: false,
           isSelected: true,
         );
-        final cartState = CartState(items: {'var-1': cartItem});
+        const cartState = CartState(items: {'var-1': cartItem});
 
         // Percentage > 100%
-        final posStateInvalidPerc = const PosState(
+        const posStateInvalidPerc = PosState(
           selectedWarehouseId: 'wh-1',
           selectedAccountId: 'acc-1',
           paymentMethod: 'EFECTIVO',
@@ -93,7 +93,7 @@ void main() {
         );
 
         // Amount > cart total (100 soles)
-        final posStateInvalidAmount = const PosState(
+        const posStateInvalidAmount = PosState(
           selectedWarehouseId: 'wh-1',
           selectedAccountId: 'acc-1',
           paymentMethod: 'EFECTIVO',
@@ -116,7 +116,7 @@ void main() {
     );
 
     test('calcularTotalFinal correctly subtracts loyalty points and discounts', () {
-      final cartItem = CartItemEntity(
+      const cartItem = CartItemEntity(
         productId: 'prod-1',
         productName: 'Producto Test',
         cartKey: 'var-1',
@@ -128,10 +128,10 @@ void main() {
         usesBatches: false,
         isSelected: true,
       );
-      final cartState = CartState(items: {'var-1': cartItem}); // Total: 100.0
+      const cartState = CartState(items: {'var-1': cartItem}); // Total: 100.0
 
       // Case 1: 500 points with ratio 0.01 = S/ 5.00 discount. Final = 95.00
-      final posWithPoints = const PosState(
+      const posWithPoints = PosState(
         selectedClientId: 'cli-1',
         saldoActualCliente: 1000,
         puntosAUsar: 500,
@@ -147,7 +147,7 @@ void main() {
       expect(totalWithPoints, equals(95.0));
 
       // Case 2: 10% manual discount on 100.0 = S/ 10.00 discount. Final = 90.00
-      final posWithPerc = const PosState(
+      const posWithPerc = PosState(
         puntosAUsar: 0,
         discountText: '10',
         isDiscountPercentage: true,
@@ -162,7 +162,7 @@ void main() {
       expect(totalWithPerc, equals(90.0));
 
       // Case 3: Points (S/ 5.00) + Fixed Soles discount (S/ 10.00) = S/ 15.00 discount. Final = 85.00
-      final posCombined = const PosState(
+      const posCombined = PosState(
         selectedClientId: 'cli-1',
         saldoActualCliente: 1000,
         puntosAUsar: 500,
@@ -218,7 +218,7 @@ void main() {
     test(
       'clampPointsValue clamps points within available client balance and cart total',
       () {
-        final cartItem = CartItemEntity(
+        const cartItem = CartItemEntity(
           productId: 'prod-1',
           productName: 'Producto Test',
           cartKey: 'var-1',
@@ -230,11 +230,11 @@ void main() {
           usesBatches: false,
           isSelected: true,
         );
-        final cartState = CartState(
+        const cartState = CartState(
           items: {'var-1': cartItem},
         ); // Total: 10.0 (max 1000 points @ 0.01)
 
-        final posState = const PosState(
+        const posState = PosState(
           selectedClientId: 'cli-1',
           saldoActualCliente: 500, // Client only has 500 points
         );

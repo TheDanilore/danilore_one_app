@@ -486,7 +486,7 @@ class WarehouseCommercialFurniture {
     );
 
     // Hoja de la puerta de vidrio entreabierta
-    final doorH = 2.4;
+    const doorH = 2.4;
     final dt0 = WarehouseIsoMath.toIso(x0, y0, doorH, scale);
     final dt1 = WarehouseIsoMath.toIso(
       x0 + (zone.width * 0.7),

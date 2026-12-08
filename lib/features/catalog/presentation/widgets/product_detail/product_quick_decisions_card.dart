@@ -180,11 +180,11 @@ class ProductQuickDecisionsCard extends StatelessWidget {
                 child: Column(
                   children: [
                     // Cabecera de columnas
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(12, 10, 12, 6),
                       child: Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             flex: 5,
                             child: Text(
                               'Variante',

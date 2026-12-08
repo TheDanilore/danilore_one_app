@@ -94,7 +94,7 @@ class CustomerPdfGenerator {
             (context) => [
               pw.Text(
                 'Reporte de Clientes',
-                style: pw.TextStyle(
+                style: const pw.TextStyle(
                   fontSize: 20,
                   fontWeight: pw.FontWeight.bold,
                 ),
@@ -135,7 +135,7 @@ class CustomerPdfGenerator {
     return pw.TableHelper.fromTextArray(
       headers: headers,
       data: data,
-      headerStyle: pw.TextStyle(
+      headerStyle: const pw.TextStyle(
         fontWeight: pw.FontWeight.bold,
         color: PdfColors.white,
       ),

@@ -7,8 +7,8 @@ class GeocodingLruCache {
   static final GeocodingLruCache instance = GeocodingLruCache._();
   GeocodingLruCache._();
 
-  static const int _maxReverseEntries = 60;
-  static const int _maxSearchEntries = 40;
+  static const int _maxReverseEntries = 25;
+  static const int _maxSearchEntries = 20;
 
   final Map<String, String> _reverseCache = {};
   final Map<String, List<PlaceResult>> _searchCache = {};

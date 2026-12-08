@@ -79,7 +79,7 @@ class ProductPdfGenerator {
                     children: [
                       pw.Text(
                         product.name,
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           fontSize: 24,
                           fontWeight: pw.FontWeight.bold,
                         ),
@@ -87,7 +87,7 @@ class ProductPdfGenerator {
                       pw.SizedBox(height: 8),
                       pw.Text(
                         'Precio Base: $currencySymbol ${(product.displaySalePrice ?? 0).toStringAsFixed(2)}',
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           fontSize: 16,
                           color: PdfColors.teal800,
                           fontWeight: pw.FontWeight.bold,
@@ -104,7 +104,7 @@ class ProductPdfGenerator {
                         pw.SizedBox(height: 10),
                         pw.Text(
                           'Detalles Adicionales:',
-                          style: pw.TextStyle(
+                          style: const pw.TextStyle(
                             fontWeight: pw.FontWeight.bold,
                             fontSize: 12,
                           ),
@@ -129,7 +129,7 @@ class ProductPdfGenerator {
             // --- TABLA DE VARIANTES Y STOCK ---
             pw.Text(
               'Variantes Disponibles',
-              style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
+              style: const pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
             ),
             pw.SizedBox(height: 16),
             pw.Table(
@@ -150,7 +150,7 @@ class ProductPdfGenerator {
                       padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Img',
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           color: PdfColors.white,
                           fontWeight: pw.FontWeight.bold,
                         ),
@@ -161,7 +161,7 @@ class ProductPdfGenerator {
                       padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Atributos',
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           color: PdfColors.white,
                           fontWeight: pw.FontWeight.bold,
                         ),
@@ -171,7 +171,7 @@ class ProductPdfGenerator {
                       padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'SKU',
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           color: PdfColors.white,
                           fontWeight: pw.FontWeight.bold,
                         ),
@@ -181,7 +181,7 @@ class ProductPdfGenerator {
                       padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Precio',
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           color: PdfColors.white,
                           fontWeight: pw.FontWeight.bold,
                         ),
@@ -192,7 +192,7 @@ class ProductPdfGenerator {
                       padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Stock',
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           color: PdfColors.white,
                           fontWeight: pw.FontWeight.bold,
                         ),

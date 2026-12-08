@@ -20,34 +20,34 @@ class WarehousesSkeleton extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: Colors.grey.shade100),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
+          child: const Padding(
+            padding: EdgeInsets.all(16),
             child: Row(
               children: [
                 // Icon Shimmer
-                const AppShimmer(width: 46, height: 46, borderRadius: 12),
-                const SizedBox(width: 16),
+                AppShimmer(width: 46, height: 46, borderRadius: 12),
+                SizedBox(width: 16),
 
                 // Text Shimmer
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const AppShimmer(width: 160, height: 18, borderRadius: 4),
-                      const SizedBox(height: 8),
-                      const AppShimmer(width: 120, height: 12, borderRadius: 4),
+                      AppShimmer(width: 160, height: 18, borderRadius: 4),
+                      SizedBox(height: 8),
+                      AppShimmer(width: 120, height: 12, borderRadius: 4),
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
 
                 // Status Shimmer
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const AppShimmer(width: 50, height: 16, borderRadius: 6),
-                    const SizedBox(height: 8),
-                    const AppShimmer(width: 36, height: 20, borderRadius: 10),
+                    AppShimmer(width: 50, height: 16, borderRadius: 6),
+                    SizedBox(height: 8),
+                    AppShimmer(width: 36, height: 20, borderRadius: 10),
                   ],
                 ),
               ],

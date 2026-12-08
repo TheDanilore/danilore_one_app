@@ -182,6 +182,8 @@ class ProductVariantPickerModal extends StatelessWidget {
                                   imageUrl: imgUrl,
                                   width: 48,
                                   height: 48,
+                                  memCacheWidth: 96,
+                                  memCacheHeight: 96,
                                   fit: BoxFit.cover,
                                   fadeInDuration: const Duration(
                                     milliseconds: 100,

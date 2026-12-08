@@ -109,6 +109,7 @@ class _AdminPosScreenState extends State<AdminPosScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _catalogCubit.ensurePosActiveCatalog();
+      context.read<CartCubit>().initCartIfNeeded(cartType: 'pos');
 
       if (_searchCtrl.text != _catalogCubit.state.searchTerm) {
         _searchCtrl.text = _catalogCubit.state.searchTerm;

@@ -633,7 +633,7 @@ class _PosCheckoutScreenState extends State<PosCheckoutScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          PosSectionLabel('Productos en caja'),
+          const PosSectionLabel('Productos en caja'),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [

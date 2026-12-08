@@ -25,25 +25,25 @@ class AttributesSkeleton extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       children: [
-                        const AppShimmer(
+                        AppShimmer(
                           width: 24,
                           height: 24,
                           borderRadius: 8,
                         ),
-                        const SizedBox(width: 8),
-                        const AppShimmer(
+                        SizedBox(width: 8),
+                        AppShimmer(
                           width: 120,
                           height: 20,
                           borderRadius: 6,
                         ),
                       ],
                     ),
-                    const AppShimmer(width: 24, height: 24, borderRadius: 12),
+                    AppShimmer(width: 24, height: 24, borderRadius: 12),
                   ],
                 ),
                 const SizedBox(height: 12),

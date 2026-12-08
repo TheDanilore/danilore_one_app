@@ -15,7 +15,7 @@ void main() {
     test(
       'OrderModel.fromJson parses customer_record_id, profiles and warehouses',
       () {
-        final model = OrderModel.fromJson({
+        final model = OrderModel.fromJson(const {
           'id': '77b11c92-7fe3-433a-8243-5eb8c9bfe19c',
           'customer_id': 'prof-1',
           'customer_record_id': 'cust-1',
@@ -54,14 +54,14 @@ void main() {
     test(
       'OrderPaymentInfo returns null for cancelled/returned and Sin cobrar for drafts',
       () {
-        final cancelled = OrderModel(
+        const cancelled = OrderModel(
           id: '1',
           status: 'CANCELLED',
           totalAmount: 100,
         );
         expect(OrderPaymentInfo.from(cancelled), isNull);
 
-        final draft = OrderModel(
+        const draft = OrderModel(
           id: '2',
           status: 'PENDING',
           paymentStatus: 'PAID',
