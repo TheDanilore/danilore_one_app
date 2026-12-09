@@ -39,8 +39,10 @@ class _OrderItemsCacheEntry {
       DateTime.now().difference(timestamp) > const Duration(minutes: 5);
 }
 
-abstract class _PurchaseOrdersRepositoryBase implements PurchaseOrdersRepository {
+abstract class _PurchaseOrdersRepositoryBase
+    implements PurchaseOrdersRepository {
   static const String _tag = 'PURCHASE_ORDERS_REPO';
+  static const Duration _timeout = Duration(seconds: 20);
   static const int _maxOrdersCacheEntries = 8;
   static const int _maxItemsCacheEntries = 12;
   static const Duration _catalogsTtl = Duration(minutes: 5);
@@ -156,10 +158,9 @@ abstract class _PurchaseOrdersRepositoryBase implements PurchaseOrdersRepository
     String poId,
   ) async {
     try {
-      final poResp =
-          await _supabase
-              .from('purchase_orders')
-              .select('''
+      final poResp = await _supabase
+          .from('purchase_orders')
+          .select('''
                 id, created_at, supplier_id, supplier_name, warehouse_id,
                 status, total_amount, payment_method, payment_status,
                 amount_paid, due_date, discount_amount, tax_amount,
@@ -170,8 +171,9 @@ abstract class _PurchaseOrdersRepositoryBase implements PurchaseOrdersRepository
                 warehouses!left(name),
                 purchase_order_items(count)
               ''')
-              .eq('id', poId)
-              .maybeSingle();
+          .eq('id', poId)
+          .maybeSingle()
+          .timeout(_timeout);
       return Right(poResp != null ? Map<String, dynamic>.from(poResp) : null);
     } on PostgrestException catch (e, st) {
       LoggerService.e(
@@ -248,20 +250,22 @@ abstract class _PurchaseOrdersRepositoryBase implements PurchaseOrdersRepository
             : null;
 
     try {
-      final rpcRes = await _supabase.rpc(
-        'get_purchase_orders_page_rpc',
-        params: {
-          'p_limit': pageSize,
-          'p_offset': page * pageSize,
-          'p_search': searchText.trim(),
-          'p_status': cleanStatus,
-          'p_warehouse_name': cleanWh,
-          'p_start_date': dateFromUtc,
-          'p_end_date': dateToUtc,
-          'p_sort_by': sortBy,
-          'p_sort_asc': sortAscending,
-        },
-      );
+      final rpcRes = await _supabase
+          .rpc(
+            'get_purchase_orders_page_rpc',
+            params: {
+              'p_limit': pageSize,
+              'p_offset': page * pageSize,
+              'p_search': searchText.trim(),
+              'p_status': cleanStatus,
+              'p_warehouse_name': cleanWh,
+              'p_start_date': dateFromUtc,
+              'p_end_date': dateToUtc,
+              'p_sort_by': sortBy,
+              'p_sort_asc': sortAscending,
+            },
+          )
+          .timeout(_timeout);
 
       final payload = Map<String, dynamic>.from(rpcRes as Map);
       final rawList = payload['data'] as List<dynamic>? ?? const [];
@@ -391,7 +395,8 @@ abstract class _PurchaseOrdersRepositoryBase implements PurchaseOrdersRepository
       final response = await query
           .order('created_at', ascending: false)
           .range(start, end)
-          .count(CountOption.exact);
+          .count(CountOption.exact)
+          .timeout(_timeout);
 
       final dataList =
           (response.data as List)
@@ -449,10 +454,9 @@ abstract class _PurchaseOrdersRepositoryBase implements PurchaseOrdersRepository
     }
 
     try {
-      final response = await _supabase.rpc(
-        'get_purchase_order_items_details',
-        params: {'p_order_id': poId},
-      );
+      final response = await _supabase
+          .rpc('get_purchase_order_items_details', params: {'p_order_id': poId})
+          .timeout(_timeout);
 
       final rows = response as List;
       if (rows.isEmpty) {
@@ -536,7 +540,7 @@ abstract class _PurchaseOrdersRepositoryBase implements PurchaseOrdersRepository
             .from('cash_shifts')
             .select('id, account_id')
             .eq('status', 'OPEN'),
-      ]);
+      ]).timeout(_timeout);
 
       final suppliers = List<Map<String, dynamic>>.from(results[0] as List);
       final warehouses =
@@ -604,12 +608,12 @@ abstract class _PurchaseOrdersRepositoryBase implements PurchaseOrdersRepository
     String supplierId,
   ) async {
     try {
-      final creditRes =
-          await _supabase
-              .from('supplier_credits')
-              .select('id, supplier_id, current_debt, credit_limit, is_active')
-              .eq('supplier_id', supplierId)
-              .maybeSingle();
+      final creditRes = await _supabase
+          .from('supplier_credits')
+          .select('id, supplier_id, current_debt, credit_limit, is_active')
+          .eq('supplier_id', supplierId)
+          .maybeSingle()
+          .timeout(_timeout);
       return Right(
         creditRes != null ? Map<String, dynamic>.from(creditRes) : null,
       );

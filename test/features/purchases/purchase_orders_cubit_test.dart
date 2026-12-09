@@ -1,11 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:danilore_one_app/core/di/injection_container.dart';
 import 'package:danilore_one_app/core/errors/failure.dart';
+import 'package:danilore_one_app/core/enums/view_state.dart';
+import 'package:danilore_one_app/core/network/network_cubit.dart';
+import 'package:danilore_one_app/core/network/network_state.dart';
+import 'package:danilore_one_app/features/auth/domain/entities/auth_user_entity.dart';
+import 'package:danilore_one_app/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:danilore_one_app/features/auth/presentation/bloc/auth_state.dart';
 import 'package:danilore_one_app/features/inventory/domain/entities/warehouse_entity.dart';
 import 'package:danilore_one_app/features/inventory/domain/usecases/get_active_warehouses_usecase.dart';
+import 'package:danilore_one_app/features/main_navigation/presentation/bloc/notifications/notifications_cubit.dart';
+import 'package:danilore_one_app/features/main_navigation/presentation/bloc/notifications/notifications_state.dart';
+import 'package:danilore_one_app/features/main_navigation/presentation/widgets/admin_layout.dart';
 import 'package:danilore_one_app/features/purchases/data/models/purchase_order_model.dart';
 import 'package:danilore_one_app/features/purchases/data/services/purchase_order_draft_service.dart';
 import 'package:danilore_one_app/features/purchases/domain/entities/purchase_order_item_entity.dart';
@@ -14,13 +26,16 @@ import 'package:danilore_one_app/features/purchases/domain/entities/supplier_cre
 import 'package:danilore_one_app/features/purchases/domain/repositories/purchase_orders_repository.dart';
 import 'package:danilore_one_app/features/purchases/domain/usecases/fetch_purchase_order_items_usecase.dart';
 import 'package:danilore_one_app/features/purchases/domain/usecases/fetch_purchase_orders_usecase.dart';
+import 'package:danilore_one_app/features/purchases/domain/usecases/get_active_cash_shift_usecase.dart';
 import 'package:danilore_one_app/features/purchases/domain/usecases/get_purchase_order_by_id_usecase.dart';
 import 'package:danilore_one_app/features/purchases/domain/usecases/register_order_payment_usecase.dart';
 import 'package:danilore_one_app/features/purchases/domain/usecases/update_order_payment_method_usecase.dart';
 import 'package:danilore_one_app/features/purchases/domain/usecases/update_purchase_order_status_usecase.dart';
 import 'package:danilore_one_app/features/purchases/presentation/bloc/purchase_orders/purchase_orders_cubit.dart';
 import 'package:danilore_one_app/features/purchases/presentation/bloc/purchase_orders/purchase_orders_state.dart';
+import 'package:danilore_one_app/features/purchases/presentation/widgets/purchase_orders/dialogs/po_edit_payment_method_dialog.dart';
 import 'package:danilore_one_app/features/purchases/presentation/widgets/purchase_orders/po_detail_sheet.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakePurchaseOrdersRepo implements PurchaseOrdersRepository {
@@ -127,11 +142,74 @@ class _FakePurchaseOrdersRepo implements PurchaseOrdersRepository {
 }
 
 class _FakeWarehousesUC implements GetActiveWarehousesUseCase {
+  Future<List<WarehouseEntity>> Function()? onCall;
+
   @override
-  Future<List<WarehouseEntity>> call({bool forceRefresh = false}) async =>
-      const [
-        WarehouseEntity(id: 'wh-1', name: 'Tienda Principal', isActive: true),
-      ];
+  Future<List<WarehouseEntity>> call({bool forceRefresh = false}) async {
+    if (onCall != null) return onCall!();
+    return const [
+      WarehouseEntity(id: 'wh-1', name: 'Tienda Principal', isActive: true),
+    ];
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeAuthCubit extends Cubit<AuthState> implements AuthCubit {
+  _FakeAuthCubit()
+    : super(
+        const AuthState(
+          authStatus: AuthStatus.authenticated,
+          viewState: ViewState.success,
+          currentUser: AuthUserEntity(
+            id: 'u-admin',
+            authUserId: 'auth-admin',
+            email: 'admin@test.com',
+            role: 'admin',
+            fullName: 'Admin QA',
+            phone: '999999999',
+            documentType: 'DNI',
+            documentNumber: '12345678',
+            isActive: true,
+          ),
+        ),
+      );
+
+  @override
+  bool hasPermission(String permissionCode) => true;
+
+  @override
+  bool get isAdmin => true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeNetworkCubit extends Cubit<NetworkState> implements NetworkCubit {
+  _FakeNetworkCubit() : super(const NetworkConnected());
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeNotificationsCubit extends Cubit<NotificationsState>
+    implements NotificationsCubit {
+  _FakeNotificationsCubit() : super(const NotificationsState());
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeGetActiveCashShiftUC implements GetActiveCashShiftUseCase {
+  Future<Either<Failure, Map<String, dynamic>?>> Function(String accountId)?
+  onCall;
+
+  @override
+  Future<Either<Failure, Map<String, dynamic>?>> call(String accountId) {
+    if (onCall != null) return onCall!(accountId);
+    return Future.value(const Right(null));
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -448,4 +526,367 @@ void main() {
       );
     },
   );
+
+  group('OrderPaymentDialog CAJA y POEditPaymentMethodDialog', () {
+    late _FakeGetActiveCashShiftUC fakeShiftUC;
+
+    setUp(() async {
+      await sl.reset();
+      fakeShiftUC = _FakeGetActiveCashShiftUC();
+      sl.registerLazySingleton<GetActiveCashShiftUseCase>(() => fakeShiftUC);
+    });
+
+    tearDown(() async {
+      await sl.reset();
+    });
+
+    testWidgets(
+      'verifica turno de CAJA inicial, muestra Turno abierto y envía shiftId',
+      (tester) async {
+        fakeShiftUC.onCall = (_) async => const Right({'id': 'shift-123'});
+        PaymentDialogResult? submitted;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder:
+                    (context) => ElevatedButton(
+                      onPressed: () async {
+                        submitted = await OrderPaymentDialog.show(
+                          context,
+                          supplierName: 'Farmex',
+                          pending: 360.0,
+                          accounts: const [
+                            SupplierFinancialAccountOption(
+                              id: 'acc-caja',
+                              name: 'Caja Principal',
+                              type: 'CAJA',
+                              balance: 500.0,
+                            ),
+                          ],
+                        );
+                      },
+                      child: const Text('Abrir pago'),
+                    ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Abrir pago'));
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('Turno abierto'), findsOneWidget);
+
+        await tester.tap(find.text('Confirmar Pago'));
+        await tester.pumpAndSettle();
+
+        expect(submitted, isNotNull);
+        expect(submitted!.accountId, equals('acc-caja'));
+        expect(submitted!.shiftId, equals('shift-123'));
+        expect(submitted!.amount, equals(360.0));
+      },
+    );
+
+    testWidgets(
+      'muestra error y Reintentar cuando falla verificación de turno de caja por red',
+      (tester) async {
+        var calls = 0;
+        fakeShiftUC.onCall = (_) async {
+          calls++;
+          if (calls == 1) {
+            return const Left(NetworkFailure());
+          }
+          return const Right({'id': 'shift-recovered'});
+        };
+        PaymentDialogResult? submitted;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder:
+                    (context) => ElevatedButton(
+                      onPressed: () async {
+                        submitted = await OrderPaymentDialog.show(
+                          context,
+                          supplierName: 'Farmex',
+                          pending: 200.0,
+                          accounts: const [
+                            SupplierFinancialAccountOption(
+                              id: 'acc-caja',
+                              name: 'Caja Principal',
+                              type: 'CAJA',
+                              balance: 500.0,
+                            ),
+                          ],
+                        );
+                      },
+                      child: const Text('Abrir pago'),
+                    ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Abrir pago'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Reintentar'), findsOneWidget);
+        final confirmBtnBefore = tester.widget<ElevatedButton>(
+          find.widgetWithText(ElevatedButton, 'Confirmar Pago'),
+        );
+        expect(confirmBtnBefore.onPressed, isNull);
+
+        await tester.tap(find.text('Reintentar'));
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('Turno abierto'), findsOneWidget);
+        await tester.tap(find.text('Confirmar Pago'));
+        await tester.pumpAndSettle();
+
+        expect(submitted, isNotNull);
+        expect(submitted!.shiftId, equals('shift-recovered'));
+      },
+    );
+
+    testWidgets(
+      'al cambiar de CAJA pendiente a BANCO limpia carga y habilita Confirmar Pago',
+      (tester) async {
+        final completer = Completer<Either<Failure, Map<String, dynamic>?>>();
+        fakeShiftUC.onCall = (_) => completer.future;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder:
+                    (context) => ElevatedButton(
+                      onPressed:
+                          () => OrderPaymentDialog.show(
+                            context,
+                            supplierName: 'Farmex',
+                            pending: 200.0,
+                            accounts: const [
+                              SupplierFinancialAccountOption(
+                                id: 'acc-caja',
+                                name: 'Caja Principal',
+                                type: 'CAJA',
+                                balance: 500.0,
+                              ),
+                              SupplierFinancialAccountOption(
+                                id: 'acc-bcp',
+                                name: 'BCP Empresas',
+                                type: 'BANCO',
+                                balance: 1000.0,
+                              ),
+                            ],
+                          ),
+                      child: const Text('Abrir pago'),
+                    ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Abrir pago'));
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.text('Verificando turno de caja...'), findsOneWidget);
+
+        await tester.tap(find.textContaining('Caja Principal'));
+        await tester.pump();
+        await tester.tap(find.textContaining('BCP Empresas').last);
+        await tester.pump();
+
+        expect(find.text('Verificando turno de caja...'), findsNothing);
+        final confirmBtnAfter = tester.widget<ElevatedButton>(
+          find.widgetWithText(ElevatedButton, 'Confirmar Pago'),
+        );
+        expect(confirmBtnAfter.onPressed, isNotNull);
+
+        completer.complete(const Right({'id': 'shift-late'}));
+        await tester.pump();
+      },
+    );
+
+    testWidgets(
+      'POEditPaymentMethodDialog normaliza métodos legados o sin tilde sin fallar',
+      (tester) async {
+        for (final method in const ['TRANSFERENCIA', 'CREDITO']) {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: POEditPaymentMethodDialog(initialMethod: method),
+              ),
+            ),
+          );
+          expect(find.text('Editar Método de Pago'), findsOneWidget);
+        }
+      },
+    );
+  });
+
+  group('Regresiones Móvil, Init Resiliente y Recepción', () {
+    test(
+      'PurchaseOrdersCubit.init() ignora llamadas concurrentes y no queda bloqueado si fallan almacenes',
+      () async {
+        var fetchCalls = 0;
+        final slowWarehouses =
+            _FakeWarehousesUC()
+              ..onCall = () async => throw Exception('Timeout de almacenes');
+        final resilientCubit = PurchaseOrdersCubit(
+          fetchPurchaseOrdersUseCase: FetchPurchaseOrdersUseCase(repo),
+          updatePurchaseOrderStatusUseCase: UpdatePurchaseOrderStatusUseCase(
+            repo,
+          ),
+          registerOrderPaymentUseCase: RegisterOrderPaymentUseCase(repo),
+          updateOrderPaymentMethodUseCase: UpdateOrderPaymentMethodUseCase(
+            repo,
+          ),
+          getActiveWarehouses: slowWarehouses,
+          getPurchaseOrderById: GetPurchaseOrderByIdUseCase(repo),
+          fetchPurchaseOrderItems: FetchPurchaseOrderItemsUseCase(repo),
+          draftService: PurchaseOrderDraftService(),
+        );
+        addTearDown(resilientCubit.close);
+
+        repo.onFetchOrders = ({
+          required int page,
+          required int pageSize,
+          String searchText = '',
+          String statusFilter = 'Todos',
+          String? warehouseFilter,
+          DateTime? startDate,
+          DateTime? endDate,
+          String sortBy = 'created_at',
+          bool sortAscending = false,
+          bool forceRefresh = false,
+        }) async {
+          fetchCalls++;
+          return Right(
+            PurchaseOrdersPageEntity(
+              orders: [_samplePo('po-mobile-1')],
+              totalCount: 1,
+              totalAmount: 450.0,
+              pendingCount: 1,
+              totalDebt: 450.0,
+            ),
+          );
+        };
+
+        await Future.wait([resilientCubit.init(), resilientCubit.init()]);
+
+        expect(fetchCalls, equals(1));
+        expect(resilientCubit.state, isA<PurchaseOrdersLoaded>());
+        final loaded = resilientCubit.state as PurchaseOrdersLoaded;
+        expect(loaded.orders, hasLength(1));
+        expect(loaded.availableWarehouses, equals(const ['Todos']));
+      },
+    );
+
+    test(
+      'AdminHeaderConfig.== ignora listas/botones recreados estructuralmente iguales',
+      () {
+        const a = AdminHeaderConfig(
+          title: 'Órdenes de Compra',
+          actions: [SizedBox()],
+          floatingActionButton: FloatingActionButton(
+            key: ValueKey('fab'),
+            onPressed: null,
+            child: Icon(Icons.add),
+          ),
+        );
+        final b = AdminHeaderConfig(
+          title: 'Órdenes de Compra',
+          actions: List<Widget>.of(const [SizedBox()]),
+          floatingActionButton: FloatingActionButton(
+            key: const ValueKey('fab'),
+            onPressed: () {},
+            child: const Icon(Icons.add),
+          ),
+        );
+
+        expect(a, equals(b));
+        expect(a.hashCode, equals(b.hashCode));
+      },
+    );
+
+    testWidgets(
+      'AdminShellLayout en móvil no reconstruye widget.child cuando cambia la cabecera',
+      (tester) async {
+        tester.view.physicalSize = const Size(393, 852);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final authCubit = _FakeAuthCubit();
+        final networkCubit = _FakeNetworkCubit();
+        final notificationsCubit = _FakeNotificationsCubit();
+        addTearDown(() async {
+          await authCubit.close();
+          await networkCubit.close();
+          await notificationsCubit.close();
+        });
+
+        var childBuilds = 0;
+        late BuildContext capturedCtx;
+
+        final router = GoRouter(
+          initialLocation: '/purchase-orders',
+          routes: [
+            ShellRoute(
+              builder:
+                  (context, state, child) => AdminShellLayout(child: child),
+              routes: [
+                GoRoute(
+                  path: '/purchase-orders',
+                  builder: (context, state) {
+                    return Builder(
+                      builder: (ctx) {
+                        capturedCtx = ctx;
+                        childBuilds++;
+                        return const Center(child: Text('Contenido ERP'));
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthCubit>.value(value: authCubit),
+              BlocProvider<NetworkCubit>.value(value: networkCubit),
+              BlocProvider<NotificationsCubit>.value(value: notificationsCubit),
+            ],
+            child: MaterialApp.router(routerConfig: router),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(childBuilds, equals(1));
+        expect(find.text('Contenido ERP'), findsOneWidget);
+
+        AdminShellScope.of(capturedCtx).updateHeader(
+          const AdminHeaderConfig(
+            title: 'Título Actualizado',
+            showBackButton: true,
+          ),
+        );
+        await tester.pump();
+
+        expect(childBuilds, equals(1));
+        expect(find.text('Título Actualizado'), findsOneWidget);
+      },
+    );
+  });
 }

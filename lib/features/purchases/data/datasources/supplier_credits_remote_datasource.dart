@@ -501,6 +501,8 @@ class SupplierCreditsRemoteDataSourceImpl
         .select('id, opened_at, opening_amount')
         .eq('account_id', accountId)
         .eq('status', 'OPEN')
+        .order('opened_at', ascending: false)
+        .limit(1)
         .maybeSingle()
         .timeout(_timeout);
   }

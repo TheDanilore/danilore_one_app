@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:danilore_one_app/core/di/injection_container.dart';
@@ -60,6 +62,7 @@ class _OrderPaymentDialogState extends State<OrderPaymentDialog> {
   late String _selectedAccountId;
   bool _checkingShift = false;
   Map<String, dynamic>? _activeShift;
+  String? _shiftError;
   int _shiftRequestId = 0;
 
   @override
@@ -72,7 +75,8 @@ class _OrderPaymentDialogState extends State<OrderPaymentDialog> {
 
     final initialAcc = widget.accounts.first;
     if (initialAcc.type == 'CAJA') {
-      _checkActiveShift(initialAcc.id);
+      _checkingShift = true;
+      _checkActiveShift(initialAcc.id, fromInitState: true);
     }
   }
 
@@ -82,17 +86,37 @@ class _OrderPaymentDialogState extends State<OrderPaymentDialog> {
     super.dispose();
   }
 
-  Future<void> _checkActiveShift(String accountId) async {
+  Future<void> _checkActiveShift(
+    String accountId, {
+    bool fromInitState = false,
+  }) async {
     final currentReqId = ++_shiftRequestId;
-    setState(() => _checkingShift = true);
+    if (!fromInitState) {
+      setState(() {
+        _checkingShift = true;
+        _shiftError = null;
+        _activeShift = null;
+      });
+    }
     try {
       final shiftResult = await sl<GetActiveCashShiftUseCase>().call(accountId);
       if (currentReqId != _shiftRequestId || !mounted) return;
-      final shift = shiftResult.fold((l) => null, (r) => r);
-      setState(() {
-        _activeShift = (shift != null && shift.isNotEmpty) ? shift : null;
-        _checkingShift = false;
-      });
+      shiftResult.fold(
+        (failure) {
+          setState(() {
+            _activeShift = null;
+            _shiftError = failure.message;
+            _checkingShift = false;
+          });
+        },
+        (shift) {
+          setState(() {
+            _activeShift = (shift != null && shift.isNotEmpty) ? shift : null;
+            _shiftError = null;
+            _checkingShift = false;
+          });
+        },
+      );
     } catch (e, st) {
       LoggerService.e(
         'Error verificando turno activo para la cuenta $accountId',
@@ -103,6 +127,8 @@ class _OrderPaymentDialogState extends State<OrderPaymentDialog> {
       if (currentReqId == _shiftRequestId && mounted) {
         setState(() {
           _activeShift = null;
+          _shiftError =
+              'No se pudo verificar el turno de caja. Revisa tu conexión e intenta de nuevo.';
           _checkingShift = false;
         });
       }
@@ -229,6 +255,9 @@ class _OrderPaymentDialogState extends State<OrderPaymentDialog> {
       (a) => a.id == _selectedAccountId,
       orElse: () => widget.accounts.first,
     );
+    final parsedAmount =
+        double.tryParse(_amountCtrl.text.trim().replaceAll(',', '.')) ?? 0.0;
+    final exceedsBalance = parsedAmount > selectedAcc.balance + 0.001;
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -383,14 +412,20 @@ class _OrderPaymentDialogState extends State<OrderPaymentDialog> {
                     }).toList(),
                 onChanged: (val) {
                   if (val != null) {
+                    final acc =
+                        widget.accounts.where((a) => a.id == val).firstOrNull;
+                    final isCaja = acc != null && acc.type == 'CAJA';
+                    if (!isCaja) {
+                      _shiftRequestId++;
+                    }
                     setState(() {
                       _selectedAccountId = val;
                       _activeShift = null;
+                      _shiftError = null;
+                      _checkingShift = isCaja;
                     });
-                    final acc =
-                        widget.accounts.where((a) => a.id == val).firstOrNull;
-                    if (acc != null && acc.type == 'CAJA') {
-                      _checkActiveShift(acc.id);
+                    if (isCaja) {
+                      _checkActiveShift(acc.id, fromInitState: true);
                     }
                   }
                 },
@@ -421,6 +456,59 @@ class _OrderPaymentDialogState extends State<OrderPaymentDialog> {
                           style: TextStyle(
                             fontSize: 11,
                             color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else if (_shiftError != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.warningLight,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppColors.warning.withValues(alpha: 0.4),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.wifi_off_rounded,
+                          size: 14,
+                          color: AppColors.warningDark,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            _shiftError!,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.warningDark,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed:
+                              () => _checkActiveShift(_selectedAccountId),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: const Text(
+                            'Reintentar',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -530,6 +618,7 @@ class _OrderPaymentDialogState extends State<OrderPaymentDialog> {
 
               TextFormField(
                 controller: _amountCtrl,
+                onChanged: (_) => setState(() {}),
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -571,7 +660,9 @@ class _OrderPaymentDialogState extends State<OrderPaymentDialog> {
                   if (val == null || val.trim().isEmpty) {
                     return 'Ingrese un monto a pagar';
                   }
-                  final parsed = double.tryParse(val.trim());
+                  final parsed = double.tryParse(
+                    val.trim().replaceAll(',', '.'),
+                  );
                   if (parsed == null || parsed <= 0) {
                     return 'El monto debe ser mayor a 0';
                   }
@@ -581,6 +672,72 @@ class _OrderPaymentDialogState extends State<OrderPaymentDialog> {
                   return null;
                 },
               ),
+              if (exceedsBalance && selectedAcc.balance > 0) ...[
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.warningLight,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: AppColors.warning.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.warning_amber_rounded,
+                        size: 14,
+                        color: AppColors.warningDark,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Saldo insuficiente en esta cuenta (S/ ${selectedAcc.balance.toStringAsFixed(2)})',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.warningDark,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          final maxUsable = math.min(
+                            widget.pending,
+                            selectedAcc.balance,
+                          );
+                          setState(() {
+                            _amountCtrl.text = maxUsable.toStringAsFixed(2);
+                            _amountCtrl.selection = TextSelection.fromPosition(
+                              TextPosition(offset: _amountCtrl.text.length),
+                            );
+                          });
+                          _formKey.currentState?.validate();
+                        },
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: const Text(
+                          'Usar saldo',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -604,7 +761,9 @@ class _OrderPaymentDialogState extends State<OrderPaymentDialog> {
           ),
           onPressed:
               (selectedAcc.type == 'CAJA' &&
-                      (_checkingShift || _activeShift == null))
+                      (_checkingShift ||
+                          _shiftError != null ||
+                          _activeShift == null))
                   ? null
                   : _submit,
           child: const Text(

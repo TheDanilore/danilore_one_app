@@ -12,6 +12,7 @@ class WarehousesRepositoryImpl implements WarehousesRepository {
   List<WarehouseEntity>? _activeWarehousesCache;
   DateTime? _activeWarehousesCacheTime;
   static const Duration _cacheTtl = Duration(minutes: 15);
+  static const Duration _timeout = Duration(seconds: 12);
 
   /// L1 Cache para paginación de almacenes (Zero-Shimmer garantizado)
   static final Map<String, ({List<WarehouseEntity> data, int count})>
@@ -43,7 +44,9 @@ class WarehousesRepositoryImpl implements WarehousesRepository {
     }
 
     try {
-      final response = await _supabase.rpc('get_my_warehouses');
+      final response = await _supabase
+          .rpc('get_my_warehouses')
+          .timeout(_timeout);
       final list =
           (response as List<dynamic>)
               .map(
@@ -67,7 +70,8 @@ class WarehousesRepositoryImpl implements WarehousesRepository {
           .from('warehouses')
           .select('id, name, address, is_active, type, code')
           .eq('is_active', true)
-          .order('name');
+          .order('name')
+          .timeout(_timeout);
 
       final list =
           (response as List<dynamic>)
@@ -107,12 +111,15 @@ class WarehousesRepositoryImpl implements WarehousesRepository {
       );
     }
 
-    final countRes = await countQuery.count(CountOption.exact);
+    final countRes = await countQuery
+        .count(CountOption.exact)
+        .timeout(_timeout);
     final totalRecords = countRes.count;
 
     final res = await selectQuery
         .order('name', ascending: true)
-        .range(start, end);
+        .range(start, end)
+        .timeout(_timeout);
 
     final data =
         (res as List<dynamic>)

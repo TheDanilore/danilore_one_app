@@ -65,6 +65,45 @@ class AdminHeaderConfig {
       showDrawerButton: showDrawerButton ?? this.showDrawerButton,
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! AdminHeaderConfig) return false;
+    return title == other.title &&
+        breadcrumb == other.breadcrumb &&
+        showBackButton == other.showBackButton &&
+        showSettingsButton == other.showSettingsButton &&
+        showAppBar == other.showAppBar &&
+        showProfileButton == other.showProfileButton &&
+        showDrawerButton == other.showDrawerButton &&
+        (actions?.length ?? 0) == (other.actions?.length ?? 0) &&
+        (settingsActions?.length ?? 0) ==
+            (other.settingsActions?.length ?? 0) &&
+        floatingActionButton?.key == other.floatingActionButton?.key &&
+        floatingActionButton?.runtimeType ==
+            other.floatingActionButton?.runtimeType &&
+        bottomNavigationBar?.key == other.bottomNavigationBar?.key &&
+        bottomNavigationBar?.runtimeType ==
+            other.bottomNavigationBar?.runtimeType;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    title,
+    breadcrumb,
+    showBackButton,
+    showSettingsButton,
+    showAppBar,
+    showProfileButton,
+    showDrawerButton,
+    actions?.length ?? 0,
+    settingsActions?.length ?? 0,
+    floatingActionButton?.key,
+    floatingActionButton?.runtimeType,
+    bottomNavigationBar?.key,
+    bottomNavigationBar?.runtimeType,
+  );
 }
 
 /// Scope que declara la presencia del Persistent Shell en el árbol de widgets.

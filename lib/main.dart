@@ -51,11 +51,11 @@ Future<void> main() async {
     // Carga resiliente de credenciales (fromEnvironment -> SharedPreferences/env.json)
     await EnvConfig.load(prefs);
 
-    // Inicialización idempotente y segura de Supabase
+    // Inicialización idempotente y segura de Supabase con timeout anti-bloqueo
     await Supabase.initialize(
       url: EnvConfig.supabaseUrl,
       publishableKey: EnvConfig.supabaseKey,
-    );
+    ).timeout(const Duration(seconds: 12));
 
     // Inicialización del contenedor de dependencias (GetIt)
     initDI(prefs);

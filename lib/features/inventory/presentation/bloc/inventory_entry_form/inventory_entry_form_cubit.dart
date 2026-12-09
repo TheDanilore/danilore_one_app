@@ -24,9 +24,11 @@ import 'package:danilore_one_app/features/inventory/domain/validators/inventory_
 import 'package:danilore_one_app/features/inventory/presentation/bloc/inventory_entries/inventory_entries_cubit.dart';
 import 'package:danilore_one_app/features/inventory/presentation/bloc/inventory_entry_form/inventory_entry_form_state.dart';
 import 'package:danilore_one_app/features/purchases/domain/entities/supplier_entity.dart';
+import 'package:danilore_one_app/features/purchases/domain/repositories/purchase_orders_repository.dart';
 import 'package:danilore_one_app/features/purchases/domain/usecases/fetch_purchase_order_items_usecase.dart';
 import 'package:danilore_one_app/features/purchases/domain/usecases/get_active_suppliers_uc.dart';
 import 'package:danilore_one_app/features/purchases/domain/usecases/get_purchase_order_by_id_usecase.dart';
+import 'package:danilore_one_app/features/purchases/presentation/utils/purchase_cache_sync_helper.dart';
 
 @injectable
 class InventoryEntryFormCubit extends Cubit<InventoryEntryFormState> {
@@ -576,6 +578,12 @@ class InventoryEntryFormCubit extends Cubit<InventoryEntryFormState> {
             item.variantId,
             warehouseId,
           );
+        }
+        if (isFromOrder) {
+          PurchaseCacheSyncHelper.invalidateCreditsAndDashboard();
+          if (sl.isRegistered<PurchaseOrdersRepository>()) {
+            sl<PurchaseOrdersRepository>().invalidateCaches();
+          }
         }
         if (sl.isRegistered<InventoryEntriesCubit>()) {
           unawaited(sl<InventoryEntriesCubit>().markDirtyAndReload());

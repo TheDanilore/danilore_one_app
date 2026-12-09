@@ -76,11 +76,21 @@ class _AdminLayoutState extends State<AdminLayout> {
   void didUpdateWidget(AdminLayout oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.title != widget.title ||
-        oldWidget.actions != widget.actions ||
+        (oldWidget.actions?.length ?? 0) != (widget.actions?.length ?? 0) ||
         oldWidget.showBackButton != widget.showBackButton ||
         oldWidget.breadcrumb != widget.breadcrumb ||
-        oldWidget.floatingActionButton != widget.floatingActionButton ||
-        oldWidget.bottomNavigationBar != widget.bottomNavigationBar ||
+        oldWidget.showAppBar != widget.showAppBar ||
+        oldWidget.showProfileButton != widget.showProfileButton ||
+        oldWidget.showDrawerButton != widget.showDrawerButton ||
+        oldWidget.floatingActionButton?.key !=
+            widget.floatingActionButton?.key ||
+        oldWidget.floatingActionButton?.runtimeType !=
+            widget.floatingActionButton?.runtimeType ||
+        oldWidget.bottomNavigationBar?.key != widget.bottomNavigationBar?.key ||
+        oldWidget.bottomNavigationBar?.runtimeType !=
+            widget.bottomNavigationBar?.runtimeType ||
+        (oldWidget.settingsActions?.length ?? 0) !=
+            (widget.settingsActions?.length ?? 0) ||
         oldWidget.showSettingsButton != widget.showSettingsButton) {
       _scheduleHeaderUpdate();
     }

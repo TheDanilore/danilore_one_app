@@ -40,6 +40,7 @@ class PODetailSheet extends StatefulWidget {
   final VoidCallback onReceive;
   final Future<bool> Function(String) onUpdateStatus;
   final VoidCallback? onPaymentSuccess;
+  final VoidCallback? onEditOrder;
   final bool isDialog;
 
   const PODetailSheet({
@@ -51,6 +52,7 @@ class PODetailSheet extends StatefulWidget {
     required this.onReceive,
     required this.onUpdateStatus,
     this.onPaymentSuccess,
+    this.onEditOrder,
     this.isDialog = false,
   });
 
@@ -207,6 +209,9 @@ class _PODetailSheetState extends State<PODetailSheet> {
       final ok = await widget.onUpdateStatus(newStatus);
       if (mounted && ok) {
         setState(() => _status = newStatus);
+        if (newStatus == 'CANCELLED') {
+          widget.onPaymentSuccess?.call();
+        }
         AppSnackbar.show(
           context,
           message: 'Estado actualizado correctamente.',
@@ -268,17 +273,34 @@ class _PODetailSheetState extends State<PODetailSheet> {
   }
 
   Future<void> _showPaymentDialog() async {
+    if (_isProcessingAction) return;
+    setState(() => _isProcessingAction = true);
     List<SupplierFinancialAccountOption> accounts = [];
-    final accountsRes = await sl<GetFinancialAccountsUseCase>().call();
-    accountsRes.fold(
-      (failure) => LoggerService.e(
-        'Error al cargar cuentas: ${failure.message}',
-        tag: 'PO_DETAIL_SHEET',
-      ),
-      (list) => accounts = list,
-    );
+    String? accountsError;
+    try {
+      final accountsRes = await sl<GetFinancialAccountsUseCase>().call();
+      accountsRes.fold((failure) {
+        LoggerService.e(
+          'Error al cargar cuentas: ${failure.message}',
+          tag: 'PO_DETAIL_SHEET',
+        );
+        accountsError = failure.message;
+      }, (list) => accounts = list);
+    } finally {
+      if (mounted) {
+        setState(() => _isProcessingAction = false);
+      }
+    }
 
     if (!mounted) return;
+    if (accountsError != null) {
+      AppSnackbar.show(
+        context,
+        message: accountsError!,
+        type: SnackbarType.error,
+      );
+      return;
+    }
     if (accounts.isEmpty) {
       AppSnackbar.show(
         context,
@@ -386,15 +408,23 @@ class _PODetailSheetState extends State<PODetailSheet> {
   }
 
   Future<void> _handleEditOrder() async {
+    if (widget.onEditOrder != null) {
+      widget.onEditOrder!();
+      return;
+    }
+    final router = GoRouter.of(context);
+    final ordersCubit = context.read<PurchaseOrdersCubit>();
+    final onUpdated = widget.onPaymentSuccess;
+
     if (!widget.isDialog && context.canPop()) {
       Navigator.pop(context);
     }
-    final edited = await context.push<bool>(
+    final edited = await router.push<bool>(
       '/purchase-orders/form?editOrderId=${widget.po.id}',
     );
-    if (edited == true && mounted) {
-      widget.onPaymentSuccess?.call();
-      await context.read<PurchaseOrdersCubit>().markDirtyAndReload();
+    if (edited == true) {
+      onUpdated?.call();
+      await ordersCubit.markDirtyAndReload();
     }
   }
 

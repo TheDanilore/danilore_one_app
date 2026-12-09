@@ -24,6 +24,8 @@ import 'package:danilore_one_app/features/purchases/presentation/widgets/purchas
 import 'package:danilore_one_app/features/purchases/presentation/widgets/purchase_orders/purchase_orders_sliver_list.dart';
 import 'package:danilore_one_app/features/purchases/presentation/widgets/purchase_orders/purchase_orders_view_model.dart';
 
+enum _PODetailSheetAction { edit, receive }
+
 class PurchaseOrdersScreen extends StatefulWidget {
   final String? targetOrderId;
 
@@ -46,6 +48,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
   String? _pendingTargetOrderId;
   bool _isFetchingTargetOrder = false;
   bool _isSideSheetOpen = false;
+  bool _isReceivingOrder = false;
 
   late final ScrollController _listScrollController;
   final ValueNotifier<bool> _fabExtended = ValueNotifier<bool>(true);
@@ -182,32 +185,58 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final drawerWidth = screenWidth >= 1440 ? 660.0 : 610.0;
 
-    await AdaptiveDetailSheet.show<void>(
-      context,
-      desktopWidth: drawerWidth,
-      barrierLabel: 'Cerrar detalle de compra',
-      builder: (dialogCtx) {
-        return BlocProvider.value(
-          value: cubitInstance,
-          child: PODetailSheet(
-            po: po,
-            initialItems: cubitInstance.getCachedOrderItems(po.id),
-            isDialog: AdaptiveDetailSheet.isSideSheet(dialogCtx),
-            onPaymentSuccess:
-                PurchaseCacheSyncHelper.invalidateCreditsAndDashboard,
-            loadItems: () => _loadOrderItems(po.id),
-            loadItemsResult: () => cubitInstance.fetchOrderItems(po.id),
-            onReceive: () => _handleReceiveOrder(dialogCtx, po),
-            onUpdateStatus:
-                (status) => cubitInstance.updateOrderStatus(po.id, status),
-          ),
-        );
-      },
-    );
+    _PODetailSheetAction? action;
+    try {
+      action = await AdaptiveDetailSheet.show<_PODetailSheetAction>(
+        context,
+        desktopWidth: drawerWidth,
+        barrierLabel: 'Cerrar detalle de compra',
+        builder: (dialogCtx) {
+          return BlocProvider.value(
+            value: cubitInstance,
+            child: PODetailSheet(
+              po: po,
+              initialItems: cubitInstance.getCachedOrderItems(po.id),
+              isDialog: AdaptiveDetailSheet.isSideSheet(dialogCtx),
+              onPaymentSuccess:
+                  PurchaseCacheSyncHelper.invalidateCreditsAndDashboard,
+              loadItems: () => _loadOrderItems(po.id),
+              loadItemsResult: () => cubitInstance.fetchOrderItems(po.id),
+              onReceive:
+                  () =>
+                      Navigator.of(dialogCtx).pop(_PODetailSheetAction.receive),
+              onEditOrder:
+                  () => Navigator.of(dialogCtx).pop(_PODetailSheetAction.edit),
+              onUpdateStatus:
+                  (status) => cubitInstance.updateOrderStatus(po.id, status),
+            ),
+          );
+        },
+      );
+    } finally {
+      _isSideSheetOpen = false;
+    }
 
-    _isSideSheetOpen = false;
-    if (mounted) {
+    if (!mounted) return;
+    if (action == _PODetailSheetAction.receive) {
+      setState(() => _selectedOrder = null);
+      await _handleReceiveOrder(po);
+    } else if (action == _PODetailSheetAction.edit) {
+      setState(() => _selectedOrder = null);
+      await _handleEditOrder(po);
+    } else {
       _selectOrder(null, updateUrl: true);
+    }
+  }
+
+  Future<void> _handleEditOrder(PurchaseOrderModel po) async {
+    if (!mounted) return;
+    final edited = await context.push<bool>(
+      '/purchase-orders/form?editOrderId=${po.id}',
+    );
+    if (edited == true && mounted) {
+      PurchaseCacheSyncHelper.invalidateCreditsAndDashboard();
+      await cubit.markDirtyAndReload();
     }
   }
 
@@ -269,64 +298,64 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
     }
   }
 
-  Future<void> _handleReceiveOrder(
-    BuildContext context,
-    PurchaseOrderModel po,
-  ) async {
-    final res = await cubit.fetchOrderItems(po.id);
-    if (!context.mounted) return;
+  Future<void> _handleReceiveOrder(PurchaseOrderModel po) async {
+    if (_isReceivingOrder || !mounted) return;
+    _isReceivingOrder = true;
+    try {
+      final res = await cubit.fetchOrderItems(po.id);
+      if (!mounted) return;
 
-    final items = res.fold((failure) {
-      AppSnackbar.show(
-        context,
-        message: failure.message,
-        type: SnackbarType.error,
+      final items = res.fold((failure) {
+        AppSnackbar.show(
+          context,
+          message: failure.message,
+          type: SnackbarType.error,
+        );
+        return null;
+      }, (list) => list);
+      if (items == null) return;
+
+      final entryItems =
+          items.map((i) {
+            final remaining = i.quantityOrdered - i.quantityReceived;
+            final qty = remaining > 0 ? remaining : i.quantityOrdered;
+            return InventoryEntryItemEntity(
+              productId: i.productId,
+              productName: i.productName ?? '—',
+              variantId: i.variantId,
+              variantLabel:
+                  i.variantAttrs.isNotEmpty ? i.variantAttrs : 'Única',
+              imageUrl: i.imageUrl,
+              usesBatches: i.usesBatches,
+              quantity: qty,
+              unitCost: i.unitCost,
+              batchNumber: i.batchNumber.isNotEmpty ? i.batchNumber : 'DEFAULT',
+              expiryDate: i.expiryDate,
+            );
+          }).toList();
+
+      final received = await context.push<bool>(
+        '/inventory-entries/form?purchaseOrderId=${po.id}',
+        extra: {
+          'purchaseOrderId': po.id,
+          'prefillSupplierId': po.supplierId,
+          'prefillSupplierName': po.supplierName,
+          'prefillWarehouseId': po.warehouseId,
+          'prefillItems': entryItems,
+          'prefillDocumentType': po.documentType,
+          'prefillDocumentNumber': po.documentNumber,
+          'prefillDocumentDate': po.createdAt,
+        },
       );
-      return null;
-    }, (list) => list);
-    if (items == null) return;
 
-    final entryItems =
-        items.map((i) {
-          final remaining = i.quantityOrdered - i.quantityReceived;
-          final qty = remaining > 0 ? remaining : i.quantityOrdered;
-          return InventoryEntryItemEntity(
-            productId: i.productId,
-            productName: i.productName ?? '—',
-            variantId: i.variantId,
-            variantLabel: i.variantAttrs.isNotEmpty ? i.variantAttrs : 'Única',
-            imageUrl: i.imageUrl,
-            usesBatches: i.usesBatches,
-            quantity: qty,
-            unitCost: i.unitCost,
-            batchNumber: i.batchNumber.isNotEmpty ? i.batchNumber : 'DEFAULT',
-            expiryDate: i.expiryDate,
-          );
-        }).toList();
+      if (!mounted) return;
 
-    final received = await context.push<bool>(
-      '/inventory-entries/form?purchaseOrderId=${po.id}',
-      extra: {
-        'purchaseOrderId': po.id,
-        'prefillSupplierId': po.supplierId,
-        'prefillSupplierName': po.supplierName,
-        'prefillWarehouseId': po.warehouseId,
-        'prefillItems': entryItems,
-        'prefillDocumentType': po.documentType,
-        'prefillDocumentNumber': po.documentNumber,
-        'prefillDocumentDate': po.createdAt,
-      },
-    );
-
-    if (!context.mounted) return;
-
-    if (received == true) {
-      Navigator.of(
-        context,
-        rootNavigator: true,
-      ).popUntil((route) => route is! PopupRoute);
-
-      await cubit.markDirtyAndReload();
+      if (received == true) {
+        PurchaseCacheSyncHelper.invalidateCreditsAndDashboard();
+        await cubit.markDirtyAndReload();
+      }
+    } finally {
+      _isReceivingOrder = false;
     }
   }
 

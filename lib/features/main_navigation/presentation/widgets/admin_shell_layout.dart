@@ -231,7 +231,8 @@ class _AdminShellLayoutState extends State<AdminShellLayout> {
             updateHeader: _updateHeader,
             child: ValueListenableBuilder<AdminHeaderConfig>(
               valueListenable: _headerNotifier,
-              builder: (context, header, _) {
+              child: RepaintBoundary(child: widget.child),
+              builder: (context, header, bodyChild) {
                 final isDark = Theme.of(context).brightness == Brightness.dark;
                 final isRoot =
                     _currentPath.isEmpty ||
@@ -451,7 +452,7 @@ class _AdminShellLayoutState extends State<AdminShellLayout> {
                         child: Column(
                           children: [
                             const RepaintBoundary(child: AdminOfflineBanner()),
-                            Expanded(child: widget.child),
+                            Expanded(child: bodyChild!),
                           ],
                         ),
                       ),

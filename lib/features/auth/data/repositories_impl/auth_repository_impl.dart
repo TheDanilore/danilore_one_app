@@ -16,6 +16,7 @@ import 'package:danilore_one_app/features/pos/presentation/bloc/cash_shifts/cash
 
 @LazySingleton(as: AuthRepository)
 class AuthRepositoryImpl implements AuthRepository {
+  static const Duration _timeout = Duration(seconds: 12);
   final sb.SupabaseClient _supabase;
 
   AuthRepositoryImpl(this._supabase);
@@ -28,14 +29,14 @@ class AuthRepositoryImpl implements AuthRepository {
         return left(const UnauthorizedFailure());
       }
 
-      final data =
-          await _supabase
-              .from('profiles')
-              .select(
-                'id, auth_user_id, is_active, full_name, phone, document_type, document_number, avatar_url',
-              )
-              .eq('auth_user_id', session.user.id)
-              .maybeSingle();
+      final data = await _supabase
+          .from('profiles')
+          .select(
+            'id, auth_user_id, is_active, full_name, phone, document_type, document_number, avatar_url',
+          )
+          .eq('auth_user_id', session.user.id)
+          .maybeSingle()
+          .timeout(_timeout);
 
       if (data == null) {
         return left(
@@ -45,14 +46,16 @@ class AuthRepositoryImpl implements AuthRepository {
 
       final profileId = data['id']?.toString() ?? '';
 
-      final (userRoles, userPermissions) = await _fetchRolesAndPermissions(
-        profileId: profileId,
-        fallbackRole: 'customer',
-      );
-
-      final (warehouseId, warehouseName) = await _fetchUserWarehouse(
-        profileId: profileId,
-      );
+      final metaResults = await Future.wait<dynamic>([
+        _fetchRolesAndPermissions(
+          profileId: profileId,
+          fallbackRole: 'customer',
+        ),
+        _fetchUserWarehouse(profileId: profileId),
+      ]);
+      final (userRoles, userPermissions) =
+          metaResults[0] as (List<String>, Set<String>);
+      final (warehouseId, warehouseName) = metaResults[1] as (String?, String?);
 
       final primaryRole = userRoles.isNotEmpty ? userRoles.first : 'customer';
 
@@ -517,7 +520,8 @@ class AuthRepositoryImpl implements AuthRepository {
                 )
               )
             ''')
-            .eq('profile_id', profileId);
+            .eq('profile_id', profileId)
+            .timeout(_timeout);
 
         for (final ur in userRolesData as List) {
           final roleObj = ur['roles'] as Map<String, dynamic>?;
@@ -559,14 +563,14 @@ class AuthRepositoryImpl implements AuthRepository {
   }) async {
     if (profileId.isEmpty) return (null, null);
     try {
-      final uw =
-          await _supabase
-              .from('user_warehouses')
-              .select('warehouse_id, warehouses(name)')
-              .eq('profile_id', profileId)
-              .order('is_default', ascending: false)
-              .limit(1)
-              .maybeSingle();
+      final uw = await _supabase
+          .from('user_warehouses')
+          .select('warehouse_id, warehouses(name)')
+          .eq('profile_id', profileId)
+          .order('is_default', ascending: false)
+          .limit(1)
+          .maybeSingle()
+          .timeout(_timeout);
 
       if (uw != null) {
         final whId = uw['warehouse_id']?.toString();

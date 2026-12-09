@@ -32,6 +32,7 @@ class PurchaseOrdersCubit extends Cubit<PurchaseOrdersState> {
 
   int _requestId = 0;
   bool _isDirty = false;
+  bool _isInitializing = false;
   bool _isProcessingAction = false;
 
   PurchaseOrdersCubit({
@@ -52,24 +53,12 @@ class PurchaseOrdersCubit extends Cubit<PurchaseOrdersState> {
        _draftService = draftService ?? sl<PurchaseOrderDraftService>(),
        super(PurchaseOrdersInitial());
 
-  Future<void> init() async {
-    final existingLoaded =
-        state is PurchaseOrdersLoaded ? state as PurchaseOrdersLoaded : null;
-    if (existingLoaded != null && existingLoaded.orders.isNotEmpty) {
-      final refreshFromStart = _isDirty;
-      _isDirty = false;
-      await loadOrders(
-        refresh: refreshFromStart,
-        background: !refreshFromStart,
-        forceRefresh: refreshFromStart,
-      );
-      return;
-    }
-
-    var warehouses = <String>['Todos'];
+  Future<List<String>> _safeFetchWarehouses() async {
     try {
-      final whList = await _getActiveWarehouses.call();
-      warehouses = ['Todos', ...whList.map((w) => w.name)];
+      final whList = await _getActiveWarehouses.call().timeout(
+        const Duration(seconds: 8),
+      );
+      return ['Todos', ...whList.map((w) => w.name)];
     } catch (e, st) {
       LoggerService.e(
         'Error al cargar almacenes activos en órdenes de compra',
@@ -77,11 +66,61 @@ class PurchaseOrdersCubit extends Cubit<PurchaseOrdersState> {
         stackTrace: st,
         tag: _tag,
       );
+      return const ['Todos'];
     }
+  }
 
-    if (isClosed) return;
-    _isDirty = false;
-    await loadOrders(availableWarehouses: warehouses);
+  Future<void> init() async {
+    if (_isInitializing) return;
+    _isInitializing = true;
+    try {
+      final existingLoaded =
+          state is PurchaseOrdersLoaded ? state as PurchaseOrdersLoaded : null;
+      if (existingLoaded != null && existingLoaded.orders.isNotEmpty) {
+        final refreshFromStart = _isDirty;
+        _isDirty = false;
+        await loadOrders(
+          refresh: refreshFromStart,
+          background: !refreshFromStart,
+          forceRefresh: refreshFromStart,
+        );
+        return;
+      }
+
+      _isDirty = false;
+      final warehousesFuture = _safeFetchWarehouses();
+      await loadOrders();
+      final warehouses = await warehousesFuture;
+      if (isClosed || warehouses.length <= 1) return;
+
+      final currentState = state;
+      if (currentState is PurchaseOrdersLoaded) {
+        emit(currentState.copyWith(availableWarehouses: warehouses));
+      } else if (currentState is PurchaseOrdersError) {
+        emit(
+          PurchaseOrdersError(
+            message: currentState.message,
+            currentOrders: currentState.currentOrders,
+            searchText: currentState.searchText,
+            statusFilter: currentState.statusFilter,
+            warehouseFilter: currentState.warehouseFilter,
+            availableWarehouses: warehouses,
+            startDate: currentState.startDate,
+            endDate: currentState.endDate,
+            currentPage: currentState.currentPage,
+            totalCount: currentState.totalCount,
+            pageSize: currentState.pageSize,
+            totalAmount: currentState.totalAmount,
+            pendingCount: currentState.pendingCount,
+            totalDebt: currentState.totalDebt,
+            sortBy: currentState.sortBy,
+            sortAscending: currentState.sortAscending,
+          ),
+        );
+      }
+    } finally {
+      _isInitializing = false;
+    }
   }
 
   Future<void> markDirtyAndReload() async {

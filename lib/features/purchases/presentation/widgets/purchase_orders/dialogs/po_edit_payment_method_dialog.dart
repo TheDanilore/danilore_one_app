@@ -23,12 +23,18 @@ class POEditPaymentMethodDialog extends StatefulWidget {
 }
 
 class _POEditPaymentMethodDialogState extends State<POEditPaymentMethodDialog> {
+  static const Set<String> _validMethods = {'EFECTIVO', 'TARJETA', 'CRÉDITO'};
   late String _selectedMethod;
 
   @override
   void initState() {
     super.initState();
-    _selectedMethod = widget.initialMethod;
+    var normalized = widget.initialMethod.trim().toUpperCase();
+    if (normalized == 'CREDITO') {
+      normalized = 'CRÉDITO';
+    }
+    _selectedMethod =
+        _validMethods.contains(normalized) ? normalized : 'EFECTIVO';
   }
 
   @override

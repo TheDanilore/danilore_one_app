@@ -1,6 +1,18 @@
 part of 'purchase_orders_repository_impl.dart';
 
 mixin _PurchaseOrdersMutationsMixin on _PurchaseOrdersRepositoryBase {
+  Future<String?> _resolveProfileId() async {
+    final currentUser = _supabase.auth.currentUser;
+    if (currentUser == null) return null;
+    final profile = await _supabase
+        .from('profiles')
+        .select('id')
+        .eq('auth_user_id', currentUser.id)
+        .maybeSingle()
+        .timeout(_PurchaseOrdersRepositoryBase._timeout);
+    return profile?['id'] as String?;
+  }
+
   @override
   Future<Either<Failure, void>> updateOrderStatus(
     String poId,
@@ -8,22 +20,14 @@ mixin _PurchaseOrdersMutationsMixin on _PurchaseOrdersRepositoryBase {
   ) async {
     try {
       if (status == 'CANCELLED') {
-        final currentUser = _supabase.auth.currentUser;
-        String? profileId;
-        if (currentUser != null) {
-          final profile =
-              await _supabase
-                  .from('profiles')
-                  .select('id')
-                  .eq('auth_user_id', currentUser.id)
-                  .maybeSingle();
-          profileId = profile?['id'] as String?;
-        }
+        final profileId = await _resolveProfileId();
 
-        final res = await _supabase.rpc(
-          'cancel_purchase_order_rpc',
-          params: {'p_purchase_order_id': poId, 'p_profile_id': profileId},
-        );
+        final res = await _supabase
+            .rpc(
+              'cancel_purchase_order_rpc',
+              params: {'p_purchase_order_id': poId, 'p_profile_id': profileId},
+            )
+            .timeout(_PurchaseOrdersRepositoryBase._timeout);
 
         if (res is Map && res['success'] == false) {
           return Left(
@@ -46,7 +50,8 @@ mixin _PurchaseOrdersMutationsMixin on _PurchaseOrdersRepositoryBase {
             'status': status,
             'updated_at': DateTime.now().toUtc().toIso8601String(),
           })
-          .eq('id', poId);
+          .eq('id', poId)
+          .timeout(_PurchaseOrdersRepositoryBase._timeout);
       _invalidateOrdersCache();
       _itemsCache.remove(poId);
       _invalidateCatalogsCache();
@@ -114,13 +119,15 @@ mixin _PurchaseOrdersMutationsMixin on _PurchaseOrdersRepositoryBase {
 
       dynamic rpcRes;
       try {
-        rpcRes = await _supabase.rpc(
-          'create_purchase_order_rpc',
-          params: {
-            ...baseParams,
-            if (idempotencyKey != null) 'p_idempotency_key': idempotencyKey,
-          },
-        );
+        rpcRes = await _supabase
+            .rpc(
+              'create_purchase_order_rpc',
+              params: {
+                ...baseParams,
+                if (idempotencyKey != null) 'p_idempotency_key': idempotencyKey,
+              },
+            )
+            .timeout(_PurchaseOrdersRepositoryBase._timeout);
       } on PostgrestException catch (e, st) {
         if (!_PurchaseOrdersRepositoryBase._isMissingRpc(e) ||
             idempotencyKey == null) {
@@ -132,10 +139,9 @@ mixin _PurchaseOrdersMutationsMixin on _PurchaseOrdersRepositoryBase {
           error: e,
           stackTrace: st,
         );
-        rpcRes = await _supabase.rpc(
-          'create_purchase_order_rpc',
-          params: baseParams,
-        );
+        rpcRes = await _supabase
+            .rpc('create_purchase_order_rpc', params: baseParams)
+            .timeout(_PurchaseOrdersRepositoryBase._timeout);
       }
 
       if (rpcRes != null && rpcRes is Map) {
@@ -190,22 +196,24 @@ mixin _PurchaseOrdersMutationsMixin on _PurchaseOrdersRepositoryBase {
     required String? notes,
   }) async {
     try {
-      final rpcRes = await _supabase.rpc(
-        'update_purchase_order_rpc',
-        params: {
-          'p_order_id': orderId,
-          'p_supplier_id': supplierId,
-          'p_warehouse_id': warehouseId,
-          'p_items': _serializeItemsForRpc(items),
-          'p_due_date': dueDate?.toIso8601String(),
-          'p_payment_mode': paymentMode,
-          'p_payment_status': paymentStatus,
-          'p_document_type': documentType,
-          'p_document_number': documentNumber,
-          'p_document_date': documentDate?.toIso8601String(),
-          'p_notes': notes,
-        },
-      );
+      final rpcRes = await _supabase
+          .rpc(
+            'update_purchase_order_rpc',
+            params: {
+              'p_order_id': orderId,
+              'p_supplier_id': supplierId,
+              'p_warehouse_id': warehouseId,
+              'p_items': _serializeItemsForRpc(items),
+              'p_due_date': dueDate?.toIso8601String(),
+              'p_payment_mode': paymentMode,
+              'p_payment_status': paymentStatus,
+              'p_document_type': documentType,
+              'p_document_number': documentNumber,
+              'p_document_date': documentDate?.toIso8601String(),
+              'p_notes': notes,
+            },
+          )
+          .timeout(_PurchaseOrdersRepositoryBase._timeout);
 
       if (rpcRes is Map) {
         if (rpcRes['success'] == true) {
@@ -286,14 +294,14 @@ mixin _PurchaseOrdersMutationsMixin on _PurchaseOrdersRepositoryBase {
     required String? notes,
   }) async {
     try {
-      final currentPo =
-          await _supabase
-              .from('purchase_orders')
-              .select(
-                'id, status, amount_paid, payment_method, supplier_id, total_amount',
-              )
-              .eq('id', orderId)
-              .maybeSingle();
+      final currentPo = await _supabase
+          .from('purchase_orders')
+          .select(
+            'id, status, amount_paid, payment_method, supplier_id, total_amount',
+          )
+          .eq('id', orderId)
+          .maybeSingle()
+          .timeout(_PurchaseOrdersRepositoryBase._timeout);
 
       if (currentPo == null) {
         return const Left(
@@ -315,7 +323,8 @@ mixin _PurchaseOrdersMutationsMixin on _PurchaseOrdersRepositoryBase {
       final itemsCheck = await _supabase
           .from('purchase_order_items')
           .select('quantity_received')
-          .eq('purchase_order_id', orderId);
+          .eq('purchase_order_id', orderId)
+          .timeout(_PurchaseOrdersRepositoryBase._timeout);
 
       final hasReceived = (itemsCheck as List).any((it) {
         final qr = (it['quantity_received'] as num?)?.toDouble() ?? 0.0;
@@ -346,12 +355,14 @@ mixin _PurchaseOrdersMutationsMixin on _PurchaseOrdersRepositoryBase {
             'notes': notes,
             'updated_at': DateTime.now().toUtc().toIso8601String(),
           })
-          .eq('id', orderId);
+          .eq('id', orderId)
+          .timeout(_PurchaseOrdersRepositoryBase._timeout);
 
       await _supabase
           .from('purchase_order_items')
           .delete()
-          .eq('purchase_order_id', orderId);
+          .eq('purchase_order_id', orderId)
+          .timeout(_PurchaseOrdersRepositoryBase._timeout);
 
       final itemsToInsert =
           items.map((item) {
@@ -383,7 +394,10 @@ mixin _PurchaseOrdersMutationsMixin on _PurchaseOrdersRepositoryBase {
             };
           }).toList();
 
-      await _supabase.from('purchase_order_items').insert(itemsToInsert);
+      await _supabase
+          .from('purchase_order_items')
+          .insert(itemsToInsert)
+          .timeout(_PurchaseOrdersRepositoryBase._timeout);
 
       _invalidateOrdersCache();
       _itemsCache.remove(orderId);
@@ -420,14 +434,16 @@ mixin _PurchaseOrdersMutationsMixin on _PurchaseOrdersRepositoryBase {
             };
           }).toList();
 
-      final response = await _supabase.rpc(
-        'rpc_receive_purchase_order_items',
-        params: {
-          'p_order_id': poId,
-          'p_warehouse_id': warehouseId,
-          'p_items': itemsPayload,
-        },
-      );
+      final response = await _supabase
+          .rpc(
+            'rpc_receive_purchase_order_items',
+            params: {
+              'p_order_id': poId,
+              'p_warehouse_id': warehouseId,
+              'p_items': itemsPayload,
+            },
+          )
+          .timeout(_PurchaseOrdersRepositoryBase._timeout);
 
       if (response is Map && response['success'] == false) {
         return Left(
@@ -472,23 +488,26 @@ mixin _PurchaseOrdersMutationsMixin on _PurchaseOrdersRepositoryBase {
     required String? shiftId,
   }) async {
     try {
+      final profileId = await _resolveProfileId();
       final shortOrderCode =
           (orderId.length >= 8 ? orderId.substring(0, 8) : orderId)
               .toUpperCase();
-      final response = await _supabase.rpc(
-        'register_supplier_credit_payment_rpc',
-        params: {
-          'p_supplier_id': supplierId,
-          'p_credit_id': null,
-          'p_amount': amount,
-          'p_account_id': accountId,
-          'p_order_id': orderId,
-          'p_notes': 'Pago de Orden de Compra #$shortOrderCode',
-          'p_shift_id': shiftId,
-          'p_profile_id': _supabase.auth.currentUser?.id,
-          'p_idempotency_key': _generateUuidV4(),
-        },
-      );
+      final response = await _supabase
+          .rpc(
+            'register_supplier_credit_payment_rpc',
+            params: {
+              'p_supplier_id': supplierId,
+              'p_credit_id': null,
+              'p_amount': amount,
+              'p_account_id': accountId,
+              'p_order_id': orderId,
+              'p_notes': 'Pago de Orden de Compra #$shortOrderCode',
+              'p_shift_id': shiftId,
+              'p_profile_id': profileId,
+              'p_idempotency_key': _generateUuidV4(),
+            },
+          )
+          .timeout(_PurchaseOrdersRepositoryBase._timeout);
 
       final result = response as Map<String, dynamic>?;
       final didSucceed = result?['success'] == true;
@@ -530,17 +549,20 @@ mixin _PurchaseOrdersMutationsMixin on _PurchaseOrdersRepositoryBase {
     required double orderAmount,
   }) async {
     try {
-      final response = await _supabase.rpc(
-        'update_po_payment_method_rpc',
-        params: {
-          'p_order_id': orderId,
-          'p_supplier_id': supplierId,
-          'p_new_method': newMethod,
-          'p_old_method': oldMethod,
-          'p_order_amount': orderAmount,
-          'p_profile_id': _supabase.auth.currentUser?.id,
-        },
-      );
+      final profileId = await _resolveProfileId();
+      final response = await _supabase
+          .rpc(
+            'update_po_payment_method_rpc',
+            params: {
+              'p_order_id': orderId,
+              'p_supplier_id': supplierId,
+              'p_new_method': newMethod,
+              'p_old_method': oldMethod,
+              'p_order_amount': orderAmount,
+              'p_profile_id': profileId,
+            },
+          )
+          .timeout(_PurchaseOrdersRepositoryBase._timeout);
 
       final result = response as Map<String, dynamic>?;
       final didSucceed = result?['success'] == true;
