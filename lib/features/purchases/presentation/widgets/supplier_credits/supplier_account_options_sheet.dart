@@ -76,7 +76,7 @@ class SupplierAccountOptionsSheet extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Deuda: S/ ${account.currentDebt.toStringAsFixed(2)} · Límite: S/ ${account.creditLimit.toStringAsFixed(2)}',
+                      'Deuda: S/ ${account.currentDebt.toStringAsFixed(2)} · Límite: ${account.isUnlimited ? 'Sin límite (∞)' : 'S/ ${account.creditLimit.toStringAsFixed(2)}'}',
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.textMuted,

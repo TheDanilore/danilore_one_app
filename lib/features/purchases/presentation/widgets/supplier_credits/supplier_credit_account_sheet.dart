@@ -58,6 +58,7 @@ class _SupplierCreditAccountSheetState
   final _formKey = GlobalKey<FormState>();
   final _searchCtrl = TextEditingController();
   final _limitCtrl = TextEditingController();
+  bool _isUnlimited = true;
 
   bool get _isEditing => widget.accountToEdit != null;
 
@@ -66,7 +67,10 @@ class _SupplierCreditAccountSheetState
     super.initState();
     if (_isEditing) {
       _searchCtrl.text = widget.accountToEdit!.supplierName;
-      _limitCtrl.text = widget.accountToEdit!.creditLimit.toStringAsFixed(2);
+      _isUnlimited = widget.accountToEdit!.isUnlimited;
+      if (!_isUnlimited) {
+        _limitCtrl.text = widget.accountToEdit!.creditLimit.toStringAsFixed(2);
+      }
     }
   }
 
@@ -84,7 +88,7 @@ class _SupplierCreditAccountSheetState
   }
 
   void _submit(SupplierCreditAccountFormState formState) {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_isUnlimited && !_formKey.currentState!.validate()) return;
 
     if (formState.selectedSupplierId == null) {
       AppSnackbar.show(
@@ -95,17 +99,179 @@ class _SupplierCreditAccountSheetState
       return;
     }
 
-    final limitVal = double.tryParse(_limitCtrl.text.trim()) ?? 0.0;
-    if (_isEditing && limitVal < widget.accountToEdit!.currentDebt) {
+    final limitVal =
+        _isUnlimited ? 0.0 : (double.tryParse(_limitCtrl.text.trim()) ?? 0.0);
+
+    if (!_isUnlimited && limitVal <= 0) {
       AppSnackbar.show(
         context,
-        message: 'El límite no puede ser menor a la deuda.',
+        message: 'Ingresa un límite de crédito válido (mayor a 0).',
+        type: SnackbarType.error,
+      );
+      return;
+    }
+
+    if (_isEditing &&
+        !_isUnlimited &&
+        limitVal < widget.accountToEdit!.currentDebt) {
+      AppSnackbar.show(
+        context,
+        message:
+            'El límite no puede ser menor a la deuda actual (S/ ${widget.accountToEdit!.currentDebt.toStringAsFixed(2)}).',
         type: SnackbarType.error,
       );
       return;
     }
 
     context.read<SupplierCreditAccountFormCubit>().save(limitVal);
+  }
+
+  Widget _buildLimitTypeSelector() {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: () {
+                setState(() {
+                  _isUnlimited = true;
+                  _limitCtrl.clear();
+                });
+              },
+              borderRadius: BorderRadius.circular(9),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 10,
+                  horizontal: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: _isUnlimited ? Colors.white : Colors.transparent,
+                  borderRadius: BorderRadius.circular(9),
+                  border:
+                      _isUnlimited
+                          ? Border.all(
+                            color: AppColors.primary.withValues(alpha: 0.25),
+                          )
+                          : null,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.all_inclusive_rounded,
+                      size: 16,
+                      color:
+                          _isUnlimited
+                              ? AppColors.primary
+                              : AppColors.textMuted,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Sin límite (∞)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight:
+                            _isUnlimited ? FontWeight.bold : FontWeight.w500,
+                        color:
+                            _isUnlimited
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: InkWell(
+              onTap: () => setState(() => _isUnlimited = false),
+              borderRadius: BorderRadius.circular(9),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 10,
+                  horizontal: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: !_isUnlimited ? Colors.white : Colors.transparent,
+                  borderRadius: BorderRadius.circular(9),
+                  border:
+                      !_isUnlimited
+                          ? Border.all(
+                            color: AppColors.primary.withValues(alpha: 0.25),
+                          )
+                          : null,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.tune_rounded,
+                      size: 16,
+                      color:
+                          !_isUnlimited
+                              ? AppColors.primary
+                              : AppColors.textMuted,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Límite fijo (S/)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight:
+                            !_isUnlimited ? FontWeight.bold : FontWeight.w500,
+                        color:
+                            !_isUnlimited
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUnlimitedBanner() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.tealLight.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.teal.withValues(alpha: 0.25)),
+      ),
+      child: const Row(
+        children: [
+          Icon(
+            Icons.all_inclusive_rounded,
+            size: 18,
+            color: AppColors.tealDark,
+          ),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Línea de crédito sin tope máximo. Puedes asignar un límite fijo cuando lo necesites.',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.tealDark,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -250,7 +416,7 @@ class _SupplierCreditAccountSheetState
                   resultsArea,
                   const SizedBox(height: 16),
                   const Text(
-                    'Límite Asignado (S/)',
+                    'Tipo de límite de crédito',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -258,7 +424,22 @@ class _SupplierCreditAccountSheetState
                     ),
                   ),
                   const SizedBox(height: 8),
-                  limitField,
+                  _buildLimitTypeSelector(),
+                  const SizedBox(height: 12),
+                  if (_isUnlimited)
+                    _buildUnlimitedBanner()
+                  else ...[
+                    const Text(
+                      'Límite Asignado (S/)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    limitField,
+                  ],
                   const SizedBox(height: 32),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
@@ -344,7 +525,9 @@ class _SupplierCreditAccountSheetState
                   searchField,
                   resultsArea,
                   const SizedBox(height: 16),
-                  limitField,
+                  _buildLimitTypeSelector(),
+                  const SizedBox(height: 12),
+                  if (_isUnlimited) _buildUnlimitedBanner() else limitField,
                   const SizedBox(height: 24),
                   ElevatedButton(
                     onPressed: state.isSaving ? null : () => _submit(state),

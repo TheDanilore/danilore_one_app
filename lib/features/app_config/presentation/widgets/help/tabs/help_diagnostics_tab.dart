@@ -159,7 +159,7 @@ class _DiagnosticsTelemetryGrid extends StatelessWidget {
   );
   static const _staticPlatformTile = HelpDiagTile(
     label: 'Plataforma Activa',
-    value: 'Flutter Multiplatform Desktop/Web/Android',
+    value: 'Flutter Multiplatform Web/Android',
   );
   static const _staticSecurityTile = HelpDiagTile(
     label: 'Seguridad',

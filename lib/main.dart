@@ -34,7 +34,7 @@ Future<void> main() async {
   PaintingBinding.instance.imageCache.maximumSize = kIsWeb ? 40 : 50;
   MemoryPressureManager.instance.attach();
 
-  // Optimización web/desktop de URLs (refleja push/go en la barra del navegador)
+  // Optimización web de URLs (refleja push/go en la barra del navegador)
   if (kIsWeb) {
     usePathUrlStrategy();
   }

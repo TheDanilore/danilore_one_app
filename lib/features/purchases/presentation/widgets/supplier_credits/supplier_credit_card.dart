@@ -33,7 +33,8 @@ class SupplierCreditCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pct = account.usagePercent.clamp(0.0, 1.0);
+    final isUnlimited = account.isUnlimited;
+    final pct = isUnlimited ? 0.0 : account.usagePercent.clamp(0.0, 1.0);
     final barColor = _getProgressBarColor(pct, account.isMaxedOut);
     final debtColor = _getDebtColor(
       pct,
@@ -246,7 +247,9 @@ class SupplierCreditCard extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              'S/ ${account.availableCredit.toStringAsFixed(2)}',
+                              isUnlimited
+                                  ? 'Ilimitado'
+                                  : 'S/ ${account.availableCredit.toStringAsFixed(2)}',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
@@ -260,7 +263,9 @@ class SupplierCreditCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Límite: S/ ${account.creditLimit.toStringAsFixed(2)}',
+                          isUnlimited
+                              ? 'Límite: Sin límite (∞)'
+                              : 'Límite: S/ ${account.creditLimit.toStringAsFixed(2)}',
                           style: const TextStyle(
                             fontSize: 11,
                             color: AppColors.textMuted,
@@ -272,14 +277,31 @@ class SupplierCreditCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: LinearProgressIndicator(
-                    value: pct,
-                    minHeight: 6,
-                    backgroundColor: AppColors.background,
-                    valueColor: AlwaysStoppedAnimation<Color>(barColor),
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: isUnlimited ? 0.0 : pct,
+                          minHeight: 6,
+                          backgroundColor: AppColors.background,
+                          valueColor: AlwaysStoppedAnimation<Color>(barColor),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      isUnlimited
+                          ? 'Sin límite (∞)'
+                          : '${(pct * 100).toStringAsFixed(0)}%',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: barColor,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 14),
                 Row(

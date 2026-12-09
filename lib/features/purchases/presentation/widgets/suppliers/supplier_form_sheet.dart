@@ -215,6 +215,37 @@ class _SupplierFormSheetState extends State<SupplierFormSheet> {
             icon: Icons.location_on_rounded,
           ),
         ],
+        if (!_isEditing) ...[
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.tealLight.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.teal.withValues(alpha: 0.25)),
+            ),
+            child: const Row(
+              children: [
+                Icon(
+                  Icons.all_inclusive_rounded,
+                  size: 18,
+                  color: AppColors.tealDark,
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Se habilitará automáticamente una línea de crédito ilimitada para este proveedor.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.tealDark,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
 

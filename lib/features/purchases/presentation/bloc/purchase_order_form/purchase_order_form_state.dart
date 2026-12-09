@@ -107,10 +107,6 @@ class PurchaseOrderFormLoaded extends PurchaseOrderFormState {
         final currentDebt =
             (creditData['current_debt'] as num?)?.toDouble() ?? 0.0;
 
-        if (paymentMode == 'CRÉDITO' && creditLimit <= 0) {
-          return 'El proveedor tiene un límite de crédito de S/ 0.00. Configura un límite en Créditos Proveedores para pedir a crédito.';
-        }
-
         if (creditLimit > 0 && (currentDebt + totalAmount) > creditLimit) {
           final available = (creditLimit - currentDebt).clamp(
             0.0,

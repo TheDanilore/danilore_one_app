@@ -18,7 +18,7 @@ enum FileExportOutcome {
 class FileExportResult {
   final FileExportOutcome outcome;
 
-  /// Ruta del archivo (desktop/móvil) o `null` si se canceló o falló.
+  /// Ruta del archivo (móvil) o `null` si se canceló o falló.
   final String? location;
 
   /// Detalle del error cuando [outcome] es [FileExportOutcome.failed].
@@ -56,7 +56,7 @@ class FileExportResult {
 ///
 /// Este servicio centraliza la estrategia de guardado:
 ///
-/// - **Web / Desktop**: `saveFile` (descarga del navegador / carpeta
+/// - **Web**: `saveFile` (descarga del navegador / carpeta
 ///   Descargas del sistema). Sin cambios de comportamiento.
 /// - **Android / iOS**: `saveAs`, que abre el diálogo nativo "Guardar como"
 ///   (`ACTION_CREATE_DOCUMENT` / `UIDocumentPicker`). El usuario ve el
@@ -94,7 +94,7 @@ class FileExportService {
 
     try {
       if (!_isMobile) {
-        // Web: descarga del navegador. Desktop: carpeta Descargas del SO.
+        // Web: descarga del navegador.
         final path = await FileSaver.instance.saveFile(
           name: name,
           bytes: bytes,

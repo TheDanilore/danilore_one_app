@@ -88,11 +88,13 @@ class _PurchaseOrderFormScreenState extends State<PurchaseOrderFormScreen> {
     }
   }
 
-  Future<void> _showAddProductSheet(
-    BuildContext context,
-    PurchaseOrderFormLoaded state,
-  ) async {
-    if (state.selectedSupplierId == null) {
+  Future<void> _showAddProductSheet(BuildContext context) async {
+    final cubit = context.read<PurchaseOrderFormCubit>();
+    final state = cubit.state;
+    if (state is! PurchaseOrderFormLoaded) return;
+
+    if (state.selectedSupplierId == null ||
+        state.selectedSupplierId!.trim().isEmpty) {
       AppSnackbar.show(
         context,
         message: 'Selecciona un proveedor antes de agregar productos.',
@@ -101,7 +103,8 @@ class _PurchaseOrderFormScreenState extends State<PurchaseOrderFormScreen> {
       return;
     }
 
-    if (state.selectedWarehouseId == null) {
+    if (state.selectedWarehouseId == null ||
+        state.selectedWarehouseId!.trim().isEmpty) {
       AppSnackbar.show(
         context,
         message: 'Selecciona un almacén de destino antes de agregar productos.',
@@ -110,7 +113,6 @@ class _PurchaseOrderFormScreenState extends State<PurchaseOrderFormScreen> {
       return;
     }
 
-    final cubit = context.read<PurchaseOrderFormCubit>();
     final newItem = await AddEntryProductSheet.show(
       context,
       warehouseId: state.selectedWarehouseId,
@@ -123,11 +125,12 @@ class _PurchaseOrderFormScreenState extends State<PurchaseOrderFormScreen> {
     }
   }
 
-  Future<void> _scanAndAddProduct(
-    BuildContext context,
-    PurchaseOrderFormLoaded state,
-  ) async {
-    if (state.selectedWarehouseId == null) {
+  Future<void> _scanAndAddProduct(BuildContext context) async {
+    final state = context.read<PurchaseOrderFormCubit>().state;
+    if (state is! PurchaseOrderFormLoaded) return;
+
+    if (state.selectedWarehouseId == null ||
+        state.selectedWarehouseId!.trim().isEmpty) {
       AppSnackbar.show(
         context,
         message:
@@ -239,7 +242,11 @@ class _PurchaseOrderFormScreenState extends State<PurchaseOrderFormScreen> {
     }
   }
 
-  Future<void> _handleSave(PurchaseOrderFormLoaded state) async {
+  Future<void> _handleSave() async {
+    final cubit = context.read<PurchaseOrderFormCubit>();
+    final state = cubit.state;
+    if (state is! PurchaseOrderFormLoaded) return;
+
     if (_formKey.currentState != null && !_formKey.currentState!.validate()) {
       AppSnackbar.show(
         context,
@@ -259,7 +266,6 @@ class _PurchaseOrderFormScreenState extends State<PurchaseOrderFormScreen> {
       return;
     }
 
-    final cubit = context.read<PurchaseOrderFormCubit>();
     cubit.updateField(
       documentNumber: _documentNumberCtrl.text.trim(),
       notes: _notesCtrl.text.trim(),
@@ -940,8 +946,8 @@ class _PurchaseOrderFormScreenState extends State<PurchaseOrderFormScreen> {
               final item = state.items[index];
               cubit.updateItemCost(item.productId, item.variantId, cost);
             },
-            onAddNewRow: () => _showAddProductSheet(context, state),
-            onScanBarcode: () => _scanAndAddProduct(context, state),
+            onAddNewRow: () => _showAddProductSheet(context),
+            onScanBarcode: () => _scanAndAddProduct(context),
             onClearDraft: _handleClearDraft,
           ),
         );
@@ -968,7 +974,7 @@ class _PurchaseOrderFormScreenState extends State<PurchaseOrderFormScreen> {
           isEditing: state.isEditing,
           isSaving: state.isSaving,
           isValid: state.isValid,
-          onSave: () => _handleSave(state),
+          onSave: _handleSave,
         );
       },
     );

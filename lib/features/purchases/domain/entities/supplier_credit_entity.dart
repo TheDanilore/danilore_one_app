@@ -10,11 +10,17 @@ class SupplierCreditEntity extends Equatable {
   final double currentDebt;
   final bool isActive;
 
+  bool get isUnlimited => creditLimit <= 0;
   double get availableCredit =>
-      (creditLimit - currentDebt).clamp(0.0, double.infinity);
+      isUnlimited
+          ? double.infinity
+          : (creditLimit - currentDebt).clamp(0.0, double.infinity);
   double get usagePercent =>
-      creditLimit > 0 ? (currentDebt / creditLimit).clamp(0.0, 1.0) : 0.0;
-  bool get isMaxedOut => currentDebt >= creditLimit && creditLimit > 0;
+      (!isUnlimited && creditLimit > 0)
+          ? (currentDebt / creditLimit).clamp(0.0, 1.0)
+          : 0.0;
+  bool get isMaxedOut =>
+      !isUnlimited && creditLimit > 0 && currentDebt >= creditLimit;
 
   const SupplierCreditEntity({
     required this.creditId,

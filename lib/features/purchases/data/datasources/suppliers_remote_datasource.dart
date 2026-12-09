@@ -263,6 +263,48 @@ class SuppliersRemoteDataSourceImpl implements SuppliersRemoteDataSource {
     return _upsertSupplier(supplier, isNew: false);
   }
 
+  Future<void> _ensureUnlimitedSupplierCredit(String supplierId) async {
+    try {
+      await _supabase
+          .from('supplier_credits')
+          .upsert(
+            {
+              'supplier_id': supplierId,
+              'credit_limit': 0.0,
+              'current_debt': 0.0,
+              'is_active': true,
+            },
+            onConflict: 'supplier_id',
+            ignoreDuplicates: true,
+          )
+          .timeout(_timeout);
+      return;
+    } catch (directErr, st) {
+      LoggerService.w(
+        'No se pudo inicializar supplier_credits directo; intentando RPC rpc_create_supplier_credit',
+        tag: _tag,
+        error: directErr,
+        stackTrace: st,
+      );
+    }
+
+    try {
+      await _supabase
+          .rpc(
+            'rpc_create_supplier_credit',
+            params: {'p_supplier_id': supplierId, 'p_credit_limit': 0.0},
+          )
+          .timeout(_timeout);
+    } catch (rpcErr, st) {
+      LoggerService.w(
+        'No se pudo inicializar supplier_credits ilimitado para proveedor $supplierId',
+        tag: _tag,
+        error: rpcErr,
+        stackTrace: st,
+      );
+    }
+  }
+
   Future<SupplierEntity> _upsertSupplier(
     SupplierEntity supplier, {
     required bool isNew,
@@ -292,7 +334,13 @@ class SuppliersRemoteDataSourceImpl implements SuppliersRemoteDataSource {
         );
       }
 
-      return SupplierModel.fromJson(res!['supplier'] as Map<String, dynamic>);
+      final created = SupplierModel.fromJson(
+        res!['supplier'] as Map<String, dynamic>,
+      );
+      if (isNew && res['credit_created'] != true) {
+        await _ensureUnlimitedSupplierCredit(created.id);
+      }
+      return created;
     } on PostgrestException catch (e) {
       if (!_isMissingRpc(e)) rethrow;
       LoggerService.w(
@@ -329,7 +377,11 @@ class SuppliersRemoteDataSourceImpl implements SuppliersRemoteDataSource {
                   .single()
                   .timeout(_timeout);
 
-      return SupplierModel.fromJson(response);
+      final created = SupplierModel.fromJson(response);
+      if (isNew) {
+        await _ensureUnlimitedSupplierCredit(created.id);
+      }
+      return created;
     }
   }
 }

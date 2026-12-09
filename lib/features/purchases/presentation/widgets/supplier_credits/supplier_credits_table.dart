@@ -88,7 +88,9 @@ class _SupplierCreditsTableState extends State<SupplierCreditsTable> {
           );
           break;
         case 'creditLimit':
-          cmp = a.creditLimit.compareTo(b.creditLimit);
+          cmp = (a.isUnlimited ? double.infinity : a.creditLimit).compareTo(
+            b.isUnlimited ? double.infinity : b.creditLimit,
+          );
           break;
         case 'currentDebt':
           cmp = a.currentDebt.compareTo(b.currentDebt);
@@ -142,7 +144,7 @@ class _SupplierCreditsTableState extends State<SupplierCreditsTable> {
             final text = selectedItems
                 .map(
                   (a) =>
-                      '${a.supplierName}: Deuda S/ ${a.currentDebt.toStringAsFixed(2)} / Límite S/ ${a.creditLimit.toStringAsFixed(2)}',
+                      '${a.supplierName}: Deuda S/ ${a.currentDebt.toStringAsFixed(2)} / ${a.isUnlimited ? 'Límite Sin límite (∞)' : 'Límite S/ ${a.creditLimit.toStringAsFixed(2)}'}',
                 )
                 .join('\n');
             _copyToClipboard(
@@ -254,6 +256,43 @@ class _SupplierCreditsTableState extends State<SupplierCreditsTable> {
           alignment: Alignment.centerRight,
           isSortable: true,
           cellBuilder: (context, account) {
+            if (account.isUnlimited) {
+              return Align(
+                alignment: Alignment.centerRight,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.tealDark.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: AppColors.tealDark.withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.all_inclusive_rounded,
+                        size: 13,
+                        color: AppColors.tealDark,
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        'Sin límite',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.tealDark,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
             return Text(
               _money(account.creditLimit),
               style: const TextStyle(
@@ -297,6 +336,19 @@ class _SupplierCreditsTableState extends State<SupplierCreditsTable> {
           alignment: Alignment.centerRight,
           isSortable: true,
           cellBuilder: (context, account) {
+            if (account.isUnlimited) {
+              return Text(
+                'Ilimitado',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color:
+                      account.isActive
+                          ? AppColors.tealDark
+                          : AppColors.textMuted,
+                ),
+              );
+            }
             return Text(
               _money(account.availableCredit),
               style: TextStyle(
@@ -317,7 +369,9 @@ class _SupplierCreditsTableState extends State<SupplierCreditsTable> {
           fixedWidth: 160,
           isSortable: true,
           cellBuilder: (context, account) {
-            final pct = account.usagePercent.clamp(0.0, 1.0);
+            final isUnlimited = account.isUnlimited;
+            final pct =
+                isUnlimited ? 0.0 : account.usagePercent.clamp(0.0, 1.0);
             final progressColor = _getProgressColor(pct, account.isMaxedOut);
 
             return Row(
@@ -337,7 +391,7 @@ class _SupplierCreditsTableState extends State<SupplierCreditsTable> {
                 SizedBox(
                   width: 40,
                   child: Text(
-                    '${(pct * 100).toStringAsFixed(0)}%',
+                    isUnlimited ? '∞' : '${(pct * 100).toStringAsFixed(0)}%',
                     textAlign: TextAlign.right,
                     style: TextStyle(
                       fontSize: 11.5,

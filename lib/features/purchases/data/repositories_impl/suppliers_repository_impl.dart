@@ -4,9 +4,11 @@ import 'package:fpdart/fpdart.dart';
 import 'package:http/http.dart' show ClientException;
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:danilore_one_app/core/di/injection_container.dart';
 import 'package:danilore_one_app/core/errors/failure.dart';
 import 'package:danilore_one_app/core/services/logger_service.dart';
 import 'package:danilore_one_app/core/utils/friendly_error_message.dart';
+import 'package:danilore_one_app/features/purchases/data/cache/supplier_credits_lru_cache.dart';
 import 'package:danilore_one_app/features/purchases/data/cache/suppliers_lru_cache.dart';
 import 'package:danilore_one_app/features/purchases/data/datasources/suppliers_remote_datasource.dart';
 import 'package:danilore_one_app/features/purchases/domain/entities/supplier_entity.dart';
@@ -231,6 +233,9 @@ class SuppliersRepositoryImpl implements SuppliersRepository {
     try {
       final created = await _remoteDataSource.createSupplier(supplier);
       _cache.invalidateDirectory();
+      if (sl.isRegistered<SupplierCreditsLruCache>()) {
+        sl<SupplierCreditsLruCache>().invalidateAll();
+      }
       return Right(created);
     } catch (e, st) {
       return Left(_mapFailure(e, st, 'Error al crear proveedor'));

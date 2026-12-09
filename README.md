@@ -238,9 +238,6 @@ Para superar los problemas comunes en Android donde `HapticFeedback` nativo es s
 
 ## 📦 Compilación y Despliegue
 
-> [!NOTE]
-> El target Desktop de Windows fue retirado; el proyecto se enfoca exclusivamente en **Web PWA (WebAssembly / SkWasm)** y **Android / iOS**.
-
 Sigue el flujo ordenado para validar y construir instalables de producción:
 
 ```bash
@@ -283,7 +280,7 @@ flutter build web --release --wasm --dart-define=SUPABASE_URL=$SUPABASE_URL --da
 Para agilizar el flujo de trabajo en cajas registradoras y pantallas administrativas, el sistema integra atajos de teclado globales (silenciados automáticamente cuando hay foco en campos de texto):
 
 > [!NOTE]
-> La aplicación **no intercepta atajos con `Ctrl` ni `Cmd`**, preservando de forma nativa las combinaciones del navegador (`Ctrl+C`, `Ctrl+V`, `Ctrl+X`, `Ctrl+R`, etc.). Los atajos de la app utilizan teclas directas (fuera de inputs) o el modificador `Alt`.
+> Los atajos de la app utilizan teclas directas (fuera de inputs) o el modificador `Alt`.
 
 | Atajo | Módulo | Acción |
 |---|---|---|
