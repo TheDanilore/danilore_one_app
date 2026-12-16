@@ -1217,6 +1217,11 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i749.GetCreditMovementsUseCase(gh<_i4.CustomerCreditsRepository>()),
     );
+    gh.lazySingleton<_i749.GetDetailedCreditReportUseCase>(
+      () => _i749.GetDetailedCreditReportUseCase(
+        gh<_i4.CustomerCreditsRepository>(),
+      ),
+    );
     gh.lazySingleton<_i749.RegisterCreditPaymentUseCase>(
       () => _i749.RegisterCreditPaymentUseCase(
         gh<_i4.CustomerCreditsRepository>(),

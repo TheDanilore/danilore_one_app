@@ -4,6 +4,7 @@ import 'package:danilore_one_app/core/errors/failure.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/credit_movement_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_list_result_entity.dart';
+import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_report_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/repositories/customer_credits_repository.dart';
 
@@ -146,6 +147,25 @@ class GetCreditMovementsUseCase {
       offset: offset,
       dateFilter: dateFilter,
       movementType: movementType,
+    );
+  }
+}
+
+@lazySingleton
+class GetDetailedCreditReportUseCase {
+  final CustomerCreditsRepository repository;
+
+  GetDetailedCreditReportUseCase(this.repository);
+
+  Future<Either<Failure, CustomerCreditReportEntity>> call({
+    required String creditId,
+    String? customerId,
+    String? dateFilter,
+  }) {
+    return repository.getDetailedCreditReport(
+      creditId: creditId,
+      customerId: customerId,
+      dateFilter: dateFilter,
     );
   }
 }

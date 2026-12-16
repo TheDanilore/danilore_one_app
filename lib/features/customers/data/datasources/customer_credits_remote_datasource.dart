@@ -8,7 +8,10 @@ import 'package:danilore_one_app/features/customers/data/models/customer_credit_
 import 'package:danilore_one_app/features/customers/domain/entities/credit_movement_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_list_result_entity.dart';
+import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_report_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_entity.dart';
+
+part 'customer_credits_remote_datasource_report.dart';
 
 abstract class CustomerCreditsRemoteDataSource {
   Future<CustomerCreditListResultEntity> getCreditAccounts({
@@ -55,6 +58,12 @@ abstract class CustomerCreditsRemoteDataSource {
     ({double totalCharged, double totalPaid, int chargeCount, int paymentCount})
   >
   getCreditMovementsTotals({required String creditId, String? dateFilter});
+
+  Future<CustomerCreditReportEntity> getDetailedCreditReport({
+    required String creditId,
+    String? customerId,
+    String? dateFilter,
+  });
 
   Future<void> registerPayment({
     required String customerId,
@@ -615,7 +624,7 @@ class CustomerCreditsRemoteDataSourceImpl
             created_at,
             created_by,
             creator:profiles!customer_credit_movements_created_by_fkey ( full_name ),
-            orders!customer_credit_movements_order_id_fkey ( id, customer_name, payment_method, total_amount )
+            orders!customer_credit_movements_order_id_fkey ( id, customer_name, payment_method, total_amount, document_type, document_series, document_number )
           ''')
           .eq('customer_credit_id', creditId);
 
@@ -792,4 +801,16 @@ class CustomerCreditsRemoteDataSourceImpl
     }
     throw ServerException(message: errMsg, code: detailCode);
   }
+
+  @override
+  Future<CustomerCreditReportEntity> getDetailedCreditReport({
+    required String creditId,
+    String? customerId,
+    String? dateFilter,
+  }) => _buildDetailedCreditReportImpl(
+    this,
+    creditId: creditId,
+    customerId: customerId,
+    dateFilter: dateFilter,
+  );
 }

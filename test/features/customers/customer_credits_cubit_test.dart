@@ -6,6 +6,7 @@ import 'package:danilore_one_app/features/customers/data/cache/customer_credits_
 import 'package:danilore_one_app/features/customers/domain/entities/credit_movement_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_list_result_entity.dart';
+import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_report_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/repositories/customer_credits_repository.dart';
 import 'package:danilore_one_app/features/customers/domain/usecases/customer_credit_usecase.dart';
@@ -196,6 +197,23 @@ class _FakeCustomerCreditsRepository implements CustomerCreditsRepository {
   ));
 
   @override
+  Future<Either<Failure, CustomerCreditReportEntity>> getDetailedCreditReport({
+    required String creditId,
+    String? customerId,
+    String? dateFilter,
+  }) async => Right(
+    CustomerCreditReportEntity(
+      account: CustomerCreditEntity(
+        id: creditId,
+        customerRecordId: customerId ?? 'cust_1',
+        customerName: 'Cliente QA',
+      ),
+      generatedAt: DateTime(2026, 12, 16),
+      dateFilter: dateFilter,
+    ),
+  );
+
+  @override
   Future<Either<Failure, void>> registerPayment({
     required String customerId,
     required String creditId,
@@ -300,53 +318,54 @@ void main() {
       () {
         final cache = CustomerCreditsLruCache();
         for (int i = 0; i < CustomerCreditsLruCache.maxPages + 3; i++) {
-        final key = CustomerCreditsLruCache.buildKey(
-          page: 1,
-          pageSize: 15,
-          searchQuery: 'q$i',
-          withDebtOnly: false,
-        );
-        cache.putPage(
-          key: key,
-          data: CustomerCreditListResultEntity(
-            accounts: [_sampleAccount('a$i', 'Cliente $i')],
-            totalCount: 1,
-            totalDebt: 120,
-            activeAccounts: 1,
-            suspendedAccounts: 0,
-            maxedOutAccounts: 0,
-            debtCount: 1,
-          ),
-          searchQuery: 'q$i',
-          withDebtOnly: false,
-          page: 1,
-          pageSize: 15,
-        );
-      }
+          final key = CustomerCreditsLruCache.buildKey(
+            page: 1,
+            pageSize: 15,
+            searchQuery: 'q$i',
+            withDebtOnly: false,
+          );
+          cache.putPage(
+            key: key,
+            data: CustomerCreditListResultEntity(
+              accounts: [_sampleAccount('a$i', 'Cliente $i')],
+              totalCount: 1,
+              totalDebt: 120,
+              activeAccounts: 1,
+              suspendedAccounts: 0,
+              maxedOutAccounts: 0,
+              debtCount: 1,
+            ),
+            searchQuery: 'q$i',
+            withDebtOnly: false,
+            page: 1,
+            pageSize: 15,
+          );
+        }
 
-      expect(
-        cache.getPage(
-          CustomerCreditsLruCache.buildKey(
-            page: 1,
-            pageSize: 15,
-            searchQuery: 'q0',
-            withDebtOnly: false,
+        expect(
+          cache.getPage(
+            CustomerCreditsLruCache.buildKey(
+              page: 1,
+              pageSize: 15,
+              searchQuery: 'q0',
+              withDebtOnly: false,
+            ),
           ),
-        ),
-        isNull,
-      );
-      expect(
-        cache.getPage(
-          CustomerCreditsLruCache.buildKey(
-            page: 1,
-            pageSize: 15,
-            searchQuery: 'q3',
-            withDebtOnly: false,
+          isNull,
+        );
+        expect(
+          cache.getPage(
+            CustomerCreditsLruCache.buildKey(
+              page: 1,
+              pageSize: 15,
+              searchQuery: 'q3',
+              withDebtOnly: false,
+            ),
           ),
-        ),
-        isNotNull,
-      );
-    });
+          isNotNull,
+        );
+      },
+    );
   });
 
   group('CustomerCreditListCubit', () {

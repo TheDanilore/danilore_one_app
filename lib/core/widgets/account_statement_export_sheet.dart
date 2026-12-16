@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart' show Either;
+import 'package:danilore_one_app/core/errors/failure.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/account_statement/services/account_statement_pdf_service.dart'
     deferred as pdf;
@@ -10,12 +12,17 @@ import 'package:danilore_one_app/core/widgets/account_statement/widgets/account_
 import 'package:danilore_one_app/core/widgets/adaptive_detail_sheet.dart';
 import 'package:danilore_one_app/core/widgets/app_snackbar.dart';
 import 'package:danilore_one_app/features/app_config/presentation/bloc/app_config_cubit.dart';
+import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_report_entity.dart';
 
 export 'package:danilore_one_app/core/widgets/account_statement/statement_item_model.dart'
     show StatementItem;
 
-/// Panel adaptativo de comprobación y exportación de Estado de Cuenta (Cliente / Proveedor).
-/// Arquitectura modular de alto rendimiento con generación de PDF en segundo plano y caché L1.
+typedef CustomerReportLoader =
+    Future<Either<Failure, CustomerCreditReportEntity>> Function({
+      String? dateFilter,
+    });
+
+/// Panel adaptativo de comprobación y exportación de Estado de Cuenta / Reporte Detallado.
 class AccountStatementExportSheet extends StatefulWidget {
   final String titularName;
   final bool isSupplier;
@@ -25,6 +32,9 @@ class AccountStatementExportSheet extends StatefulWidget {
   final List<StatementItem> items;
   final String? phone;
   final String? currencySymbol;
+  final CustomerCreditReportEntity? customerReport;
+  final CustomerReportLoader? loadCustomerReport;
+  final String initialDateFilter;
 
   const AccountStatementExportSheet({
     super.key,
@@ -36,6 +46,9 @@ class AccountStatementExportSheet extends StatefulWidget {
     required this.items,
     this.phone,
     this.currencySymbol,
+    this.customerReport,
+    this.loadCustomerReport,
+    this.initialDateFilter = 'all',
   });
 
   static Future<void> show(
@@ -48,10 +61,16 @@ class AccountStatementExportSheet extends StatefulWidget {
     required List<StatementItem> items,
     String? phone,
     String? currencySymbol,
+    CustomerCreditReportEntity? customerReport,
+    CustomerReportLoader? loadCustomerReport,
+    String initialDateFilter = 'all',
   }) {
+    final isDetailedReport =
+        customerReport != null || loadCustomerReport != null;
     return AdaptiveDetailSheet.show<void>(
       context,
-      desktopWidth: 520,
+      desktopWidth: isDetailedReport ? 680 : 520,
+      tabletMaxWidth: isDetailedReport ? 680 : 560,
       breakpoint: 900,
       barrierLabel: 'Cerrar estado de cuenta',
       builder:
@@ -64,6 +83,9 @@ class AccountStatementExportSheet extends StatefulWidget {
             items: items,
             phone: phone,
             currencySymbol: currencySymbol,
+            customerReport: customerReport,
+            loadCustomerReport: loadCustomerReport,
+            initialDateFilter: initialDateFilter,
           ),
     );
   }
@@ -78,6 +100,85 @@ class _AccountStatementExportSheetState
   bool _isProcessing = false;
   String? _processingLabel;
 
+  CustomerCreditReportEntity? _loadedReport;
+  bool _isLoadingReport = false;
+  String? _reportError;
+  late String _dateFilter;
+  bool _onlyPendingOrders = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadedReport = widget.customerReport;
+    _dateFilter = widget.initialDateFilter;
+    if (widget.loadCustomerReport != null && _loadedReport == null) {
+      _fetchReport(dateFilter: _dateFilter);
+    }
+  }
+
+  Future<void> _fetchReport({required String dateFilter}) async {
+    final loader = widget.loadCustomerReport;
+    if (loader == null) return;
+    setState(() {
+      _isLoadingReport = true;
+      _reportError = null;
+      _dateFilter = dateFilter;
+    });
+
+    final res = await loader(
+      dateFilter: dateFilter == 'all' ? null : dateFilter,
+    );
+    if (!mounted) return;
+
+    res.fold(
+      (failure) => setState(() {
+        _isLoadingReport = false;
+        _reportError = failure.message;
+      }),
+      (report) => setState(() {
+        _isLoadingReport = false;
+        _reportError = null;
+        _loadedReport = report;
+      }),
+    );
+  }
+
+  CustomerCreditReportEntity? get _effectiveReport {
+    final r = _loadedReport;
+    if (r == null) return null;
+    return _onlyPendingOrders ? r.onlyPendingOrders() : r;
+  }
+
+  String get _effectiveTitularName {
+    final name = _loadedReport?.account.customerName?.trim();
+    if (name != null && name.isNotEmpty) return name;
+    return widget.titularName;
+  }
+
+  String? get _effectivePhone {
+    final p = _loadedReport?.account.customerPhone?.trim();
+    if (p != null && p.isNotEmpty) return p;
+    return widget.phone;
+  }
+
+  double get _effectiveBalance =>
+      _loadedReport?.account.currentDebt ?? widget.currentBalance;
+
+  double get _effectiveCharged =>
+      _loadedReport?.totalCharged ?? widget.totalCharged;
+
+  double get _effectivePaid => _loadedReport?.totalPaid ?? widget.totalPaid;
+
+  List<StatementItem> get _effectiveItems {
+    final report = _effectiveReport;
+    if (report != null) {
+      return report.movements
+          .map((m) => StatementItem.fromCustomer(m))
+          .toList(growable: false);
+    }
+    return widget.items;
+  }
+
   String get _currencySymbol {
     if (widget.currencySymbol != null &&
         widget.currencySymbol!.trim().isNotEmpty) {
@@ -91,17 +192,18 @@ class _AccountStatementExportSheetState
   }
 
   String get _shareText => AccountStatementShareService.buildStatementShareText(
-    titularName: widget.titularName,
+    titularName: _effectiveTitularName,
     isSupplier: widget.isSupplier,
     currencySymbol: _currencySymbol,
-    currentBalance: widget.currentBalance,
-    totalCharged: widget.totalCharged,
-    totalPaid: widget.totalPaid,
-    items: widget.items,
+    currentBalance: _effectiveBalance,
+    totalCharged: _effectiveCharged,
+    totalPaid: _effectivePaid,
+    items: _effectiveItems,
+    customerReport: _effectiveReport,
   );
 
   Future<void> _handlePrint() async {
-    if (_isProcessing) return;
+    if (_isProcessing || _isLoadingReport) return;
     setState(() {
       _isProcessing = true;
       _processingLabel = 'Preparando impresión...';
@@ -116,18 +218,19 @@ class _AccountStatementExportSheetState
         businessName: config.businessName,
         businessTaxId: config.businessTaxId,
         businessAddress: config.businessAddress,
-        titularName: widget.titularName,
+        titularName: _effectiveTitularName,
         isSupplier: widget.isSupplier,
         currencySymbol: _currencySymbol,
-        currentBalance: widget.currentBalance,
-        totalCharged: widget.totalCharged,
-        totalPaid: widget.totalPaid,
-        items: widget.items,
+        currentBalance: _effectiveBalance,
+        totalCharged: _effectiveCharged,
+        totalPaid: _effectivePaid,
+        items: _effectiveItems,
+        customerReport: _effectiveReport,
       );
 
       await pdfService.printStatement(
         bytes: bytes,
-        titularName: widget.titularName,
+        titularName: _effectiveTitularName,
       );
     } catch (e) {
       if (mounted) {
@@ -148,25 +251,27 @@ class _AccountStatementExportSheetState
   }
 
   Future<void> _handleWhatsApp() async {
+    if (_isLoadingReport) return;
     final res = await AccountStatementShareService.shareViaWhatsApp(
       text: _shareText,
-      phone: widget.phone,
+      phone: _effectivePhone,
     );
     if (!mounted) return;
     if (res == StatementShareResult.copiedToClipboard) {
       AppSnackbar.show(
         context,
-        message: 'Resumen copiado para WhatsApp.',
+        message: 'Reporte detallado copiado al portapapeles para WhatsApp.',
         type: SnackbarType.info,
       );
     }
   }
 
   Future<void> _handleEmail() async {
+    if (_isLoadingReport) return;
     final config = context.read<AppConfigCubit>();
     final res = await AccountStatementShareService.shareViaEmail(
       text: _shareText,
-      titularName: widget.titularName,
+      titularName: _effectiveTitularName,
       businessName: config.businessName,
     );
     if (!mounted) return;
@@ -180,7 +285,7 @@ class _AccountStatementExportSheetState
   }
 
   Future<void> _handleSavePdf() async {
-    if (_isProcessing) return;
+    if (_isProcessing || _isLoadingReport) return;
     setState(() {
       _isProcessing = true;
       _processingLabel = 'Descargando PDF...';
@@ -195,18 +300,19 @@ class _AccountStatementExportSheetState
         businessName: config.businessName,
         businessTaxId: config.businessTaxId,
         businessAddress: config.businessAddress,
-        titularName: widget.titularName,
+        titularName: _effectiveTitularName,
         isSupplier: widget.isSupplier,
         currencySymbol: _currencySymbol,
-        currentBalance: widget.currentBalance,
-        totalCharged: widget.totalCharged,
-        totalPaid: widget.totalPaid,
-        items: widget.items,
+        currentBalance: _effectiveBalance,
+        totalCharged: _effectiveCharged,
+        totalPaid: _effectivePaid,
+        items: _effectiveItems,
+        customerReport: _effectiveReport,
       );
 
       await pdfService.savePdfFile(
         bytes: bytes,
-        titularName: widget.titularName,
+        titularName: _effectiveTitularName,
       );
 
       if (mounted) {
@@ -235,11 +341,12 @@ class _AccountStatementExportSheetState
   }
 
   Future<void> _handleCopy() async {
+    if (_isLoadingReport) return;
     await AccountStatementShareService.copyToClipboard(_shareText);
     if (mounted) {
       AppSnackbar.show(
         context,
-        message: 'Resumen copiado al portapapeles.',
+        message: 'Reporte detallado copiado al portapapeles.',
         type: SnackbarType.success,
       );
     }
@@ -247,8 +354,14 @@ class _AccountStatementExportSheetState
 
   @override
   Widget build(BuildContext context) {
+    final canFilterPeriod = widget.loadCustomerReport != null;
+    final hasLoadedOrders = (_loadedReport?.orders.isNotEmpty ?? false);
+
     return DetailSheetFrame(
-      title: 'Estado de Cuenta',
+      title:
+          _loadedReport != null || widget.loadCustomerReport != null
+              ? 'Reporte de Crédito Detallado'
+              : 'Estado de Cuenta',
       subtitle: Row(
         children: [
           Container(
@@ -270,7 +383,7 @@ class _AccountStatementExportSheetState
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              widget.titularName,
+              _effectiveTitularName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -298,10 +411,12 @@ class _AccountStatementExportSheetState
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // ── ACCIONES RÁPIDAS ──
           AccountStatementActionButtons(
-            isProcessing: _isProcessing,
-            processingLabel: _processingLabel,
+            isProcessing: _isProcessing || _isLoadingReport,
+            processingLabel:
+                _isLoadingReport
+                    ? 'Cargando boletas y productos...'
+                    : _processingLabel,
             onPrint: _handlePrint,
             onWhatsApp: _handleWhatsApp,
             onEmail: _handleEmail,
@@ -309,16 +424,133 @@ class _AccountStatementExportSheetState
             onCopy: _handleCopy,
           ),
 
-          const SizedBox(height: 16),
+          if (canFilterPeriod || hasLoadedOrders) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (canFilterPeriod) ...[
+                  _PeriodFilterChip(
+                    label: 'Todo el historial',
+                    selected: _dateFilter == 'all',
+                    onTap:
+                        _isLoadingReport
+                            ? null
+                            : () => _fetchReport(dateFilter: 'all'),
+                  ),
+                  _PeriodFilterChip(
+                    label: 'Este mes',
+                    selected: _dateFilter == 'this_month',
+                    onTap:
+                        _isLoadingReport
+                            ? null
+                            : () => _fetchReport(dateFilter: 'this_month'),
+                  ),
+                  _PeriodFilterChip(
+                    label: 'Últimos 30 días',
+                    selected: _dateFilter == '30_days',
+                    onTap:
+                        _isLoadingReport
+                            ? null
+                            : () => _fetchReport(dateFilter: '30_days'),
+                  ),
+                ],
+                if (hasLoadedOrders)
+                  FilterChip(
+                    label: const Text(
+                      'Solo con saldo pendiente',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    selected: _onlyPendingOrders,
+                    onSelected: (v) => setState(() => _onlyPendingOrders = v),
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+              ],
+            ),
+          ],
 
-          // ── VISTA PREVIA DEL DOCUMENTO ──
+          if (_isLoadingReport) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFBFDBFE)),
+              ),
+              child: const Row(
+                children: [
+                  SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Cargando pedidos, boletas, productos y movimientos completos...',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF1E40AF),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else if (_reportError != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF2F2),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFFECACA)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    color: Color(0xFFDC2626),
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _reportError!,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: Color(0xFF991B1B),
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _fetchReport(dateFilter: _dateFilter),
+                    child: const Text('Reintentar'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 14),
+
+          // Vista previa del documento
           AccountStatementDocumentPreview(
-            titularName: widget.titularName,
+            titularName: _effectiveTitularName,
             currencySymbol: _currencySymbol,
-            currentBalance: widget.currentBalance,
-            totalCharged: widget.totalCharged,
-            totalPaid: widget.totalPaid,
-            items: widget.items,
+            currentBalance: _effectiveBalance,
+            totalCharged: _effectiveCharged,
+            totalPaid: _effectivePaid,
+            items: _effectiveItems,
+            customerReport: _effectiveReport,
           ),
         ],
       ),
@@ -345,6 +577,42 @@ class _AccountStatementExportSheetState
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PeriodFilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  const _PeriodFilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      label: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: selected ? Colors.white : const Color(0xFF334155),
+        ),
+      ),
+      selected: selected,
+      onSelected: onTap == null ? null : (_) => onTap!(),
+      selectedColor: const Color(0xFF1E293B),
+      backgroundColor: const Color(0xFFF8FAFC),
+      side: BorderSide(
+        color: selected ? const Color(0xFF1E293B) : const Color(0xFFCBD5E1),
+      ),
+      showCheckmark: false,
+      visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
   }
 }

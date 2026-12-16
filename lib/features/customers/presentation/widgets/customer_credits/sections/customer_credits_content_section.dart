@@ -22,6 +22,7 @@ class CustomerCreditsContentSection extends StatelessWidget {
   final ValueNotifier<bool> isTableViewNotifier;
   final ValueChanged<CustomerCreditEntity> onPayTap;
   final ValueChanged<CustomerCreditEntity> onHistoryTap;
+  final ValueChanged<CustomerCreditEntity>? onReportTap;
   final ValueChanged<CustomerCreditEntity> onEditTap;
   final ValueChanged<CustomerCreditEntity> onToggleStatusTap;
   final ValueChanged<CustomerCreditEntity> onShowAccountOptions;
@@ -39,6 +40,7 @@ class CustomerCreditsContentSection extends StatelessWidget {
     required this.isTableViewNotifier,
     required this.onPayTap,
     required this.onHistoryTap,
+    this.onReportTap,
     required this.onEditTap,
     required this.onToggleStatusTap,
     required this.onShowAccountOptions,
@@ -171,6 +173,7 @@ class CustomerCreditsContentSection extends StatelessWidget {
                               onSelectAccount: onSelectAccount ?? onHistoryTap,
                               onPayTap: onPayTap,
                               onHistoryTap: onHistoryTap,
+                              onReportTap: onReportTap,
                               onEditTap: onEditTap,
                               onToggleStatusTap: onToggleStatusTap,
                             )
@@ -179,6 +182,7 @@ class CustomerCreditsContentSection extends StatelessWidget {
                               accounts: vm.accounts,
                               onPayTap: onPayTap,
                               onHistoryTap: onHistoryTap,
+                              onReportTap: onReportTap,
                               onEditTap: onEditTap,
                               onToggleStatusTap: onToggleStatusTap,
                               onCopy: onCopy,
@@ -212,6 +216,10 @@ class CustomerCreditsContentSection extends StatelessWidget {
                                   ? () => onPayTap(account)
                                   : null,
                           onHistoryTap: () => onHistoryTap(account),
+                          onReportTap:
+                              onReportTap != null
+                                  ? () => onReportTap!(account)
+                                  : null,
                         ),
                       );
                     },
@@ -243,6 +251,10 @@ class CustomerCreditsContentSection extends StatelessWidget {
                                     ? () => onPayTap(account)
                                     : null,
                             onHistoryTap: () => onHistoryTap(account),
+                            onReportTap:
+                                onReportTap != null
+                                    ? () => onReportTap!(account)
+                                    : null,
                           ),
                         ),
                       );

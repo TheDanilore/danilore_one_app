@@ -20,6 +20,7 @@ import 'package:danilore_one_app/features/customers/data/cache/credit_movements_
 import 'package:danilore_one_app/features/customers/domain/entities/credit_movement_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_list_result_entity.dart';
+import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_report_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/repositories/customer_credits_repository.dart';
 import 'package:danilore_one_app/features/customers/domain/usecases/customer_credit_usecase.dart';
@@ -236,6 +237,21 @@ class _FakeCustomerCreditsRepository implements CustomerCreditsRepository {
   Future<Either<Failure, CustomerCreditEntity?>> getCreditAccountByCustomer(
     String customerId,
   ) async => Right(accounts.first);
+
+  @override
+  Future<Either<Failure, CustomerCreditReportEntity>> getDetailedCreditReport({
+    required String creditId,
+    String? customerId,
+    String? dateFilter,
+  }) async => Right(
+    CustomerCreditReportEntity(
+      account:
+          accounts.where((a) => a.id == creditId).firstOrNull ?? accounts.first,
+      movements: movements,
+      generatedAt: DateTime(2026, 12, 16),
+      dateFilter: dateFilter,
+    ),
+  );
 
   @override
   Future<Either<Failure, void>> registerPayment({
