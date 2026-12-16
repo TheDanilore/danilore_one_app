@@ -204,6 +204,11 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
       onRowTap: widget.onHistoryTap,
       minTableWidth: 1060.0,
       margin: EdgeInsets.zero,
+      exportConfig: const AdminTableExportConfig<CustomerCreditEntity>(
+        title: 'Cuentas por Cobrar (Clientes)',
+        fileNamePrefix: 'creditos_clientes',
+        sheetName: 'Créditos Clientes',
+      ),
       bulkActions: [
         AdminBulkAction<CustomerCreditEntity>(
           label: 'Copiar Resumen Deudas',
@@ -247,6 +252,12 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
           flex: 3,
           isSortable: true,
           tooltip: 'Nombre del cliente y datos de contacto',
+          exportValue: (account) {
+            final name = account.customerName ?? 'Cliente Desconocido';
+            final doc = account.customerDocument?.trim();
+            if (doc != null && doc.isNotEmpty) return '$name (Doc: $doc)';
+            return name;
+          },
           cellBuilder: (context, account) {
             final brand = AppColors.brandPrimary(context);
             return Row(
@@ -315,6 +326,18 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
           fixedWidth: 145,
           isSortable: true,
           tooltip: 'Estado de la línea de crédito',
+          exportValue: (account) {
+            final pct =
+                account.creditLimit > 0
+                    ? (account.currentDebt / account.creditLimit)
+                    : 0.0;
+            final isRisk =
+                pct >= 0.8 && !account.isMaxedOut && !account.isUnlimited;
+            if (!account.isActive) return 'Suspendida';
+            if (account.isMaxedOut) return 'Al Límite';
+            if (isRisk) return 'Riesgo Alto';
+            return account.currentDebt > 0 ? 'Con Saldo' : 'Al Día';
+          },
           cellBuilder: (context, account) {
             final double pct =
                 account.creditLimit > 0
@@ -337,6 +360,7 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
           alignment: Alignment.centerRight,
           isSortable: true,
           tooltip: 'Saldo deudor acumulado',
+          exportValue: (a) => a.currentDebt.toStringAsFixed(2),
           cellBuilder: (context, account) {
             final double pct =
                 account.creditLimit > 0
@@ -389,6 +413,11 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
           alignment: Alignment.centerRight,
           isSortable: true,
           tooltip: 'Límite autorizado para crédito',
+          exportValue:
+              (a) =>
+                  a.isUnlimited
+                      ? 'Sin límite'
+                      : a.creditLimit.toStringAsFixed(2),
           cellBuilder: (context, account) {
             final isDark = AppColors.isDark(context);
             if (account.isUnlimited) {
@@ -462,6 +491,11 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
           alignment: Alignment.centerRight,
           isSortable: true,
           tooltip: 'Saldo de crédito disponible para compras',
+          exportValue:
+              (a) =>
+                  a.isUnlimited
+                      ? 'Ilimitado'
+                      : a.availableCredit.toStringAsFixed(2),
           cellBuilder: (context, account) {
             final isDark = AppColors.isDark(context);
             final availColor =
@@ -513,6 +547,12 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
           flex: 2,
           isSortable: true,
           tooltip: 'Porcentaje de la línea de crédito consumido',
+          exportValue: (a) {
+            if (a.isUnlimited) return 'N/A';
+            final pct =
+                a.creditLimit > 0 ? (a.currentDebt / a.creditLimit) : 0.0;
+            return '${(pct * 100).toStringAsFixed(0)}%';
+          },
           cellBuilder: (context, account) {
             final isDark = AppColors.isDark(context);
             if (account.isUnlimited) {

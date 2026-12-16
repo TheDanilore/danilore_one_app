@@ -66,6 +66,11 @@ class _InventoryEntriesTableViewState extends State<InventoryEntriesTableView> {
       onRowTap: widget.onSelectEntry,
       minTableWidth: 1000.0,
       margin: EdgeInsets.zero,
+      exportConfig: const AdminTableExportConfig<InventoryEntryEntity>(
+        title: 'Entradas de Inventario',
+        fileNamePrefix: 'entradas_inventario',
+        sheetName: 'Entradas',
+      ),
       bulkActions: [
         AdminBulkAction<InventoryEntryEntity>(
           label: 'Copiar Códigos',
@@ -109,6 +114,17 @@ class _InventoryEntriesTableViewState extends State<InventoryEntriesTableView> {
           fixedWidth: 125,
           isSortable: true,
           tooltip: 'Código interno y número de comprobante',
+          exportValue: (entry) {
+            final shortId = InventoryEntryFormatters.formatShortId(entry.id);
+            final doc =
+                (entry.documentNumber != null &&
+                        entry.documentNumber!.isNotEmpty)
+                    ? '${entry.documentType}: ${entry.documentNumber}'
+                    : entry.documentType;
+            return doc.isNotEmpty && doc.toUpperCase() != 'NINGUNO'
+                ? '$shortId ($doc)'
+                : shortId;
+          },
           cellBuilder: (context, entry) {
             final shortId = InventoryEntryFormatters.formatShortId(entry.id);
             final docInfo =
@@ -174,6 +190,13 @@ class _InventoryEntriesTableViewState extends State<InventoryEntriesTableView> {
           fixedWidth: 135,
           isSortable: true,
           tooltip: 'Fecha de recepción en almacén',
+          exportValue:
+              (entry) =>
+                  entry.createdAt != null
+                      ? InventoryEntryFormatters.formatLocalDateTime(
+                        entry.createdAt,
+                      )
+                      : InventoryEntryFormatters.formatDate(entry.documentDate),
           cellBuilder: (context, entry) {
             final formattedDate =
                 entry.createdAt != null
@@ -197,6 +220,7 @@ class _InventoryEntriesTableViewState extends State<InventoryEntriesTableView> {
           flex: 3,
           isSortable: true,
           tooltip: 'Proveedor que despachó la mercadería',
+          exportValue: (entry) => entry.supplierName ?? 'Sin proveedor',
           cellBuilder: (context, entry) {
             return Row(
               children: [
@@ -239,6 +263,7 @@ class _InventoryEntriesTableViewState extends State<InventoryEntriesTableView> {
           flex: 2,
           isSortable: true,
           tooltip: 'Almacén donde ingresó el stock',
+          exportValue: (entry) => entry.warehouseName ?? 'Almacén general',
           cellBuilder: (context, entry) {
             return Row(
               mainAxisSize: MainAxisSize.min,
@@ -271,6 +296,14 @@ class _InventoryEntriesTableViewState extends State<InventoryEntriesTableView> {
           fixedWidth: 120,
           isSortable: false,
           tooltip: 'Orden de compra vinculada',
+          exportValue:
+              (entry) =>
+                  (entry.purchaseOrderId != null &&
+                          entry.purchaseOrderId!.isNotEmpty)
+                      ? InventoryEntryFormatters.formatShortId(
+                        entry.purchaseOrderId!,
+                      )
+                      : '-',
           cellBuilder: (context, entry) {
             if (entry.purchaseOrderId != null &&
                 entry.purchaseOrderId!.isNotEmpty) {
@@ -322,6 +355,7 @@ class _InventoryEntriesTableViewState extends State<InventoryEntriesTableView> {
           fixedWidth: 112,
           isSortable: false,
           tooltip: 'Condición de pago o origen de la entrada',
+          exportValue: (entry) => entry.paymentMode,
           cellBuilder: (context, entry) {
             return Align(
               alignment: Alignment.centerLeft,
@@ -336,6 +370,7 @@ class _InventoryEntriesTableViewState extends State<InventoryEntriesTableView> {
           alignment: Alignment.centerRight,
           isSortable: true,
           tooltip: 'Valor total monetario de la entrada',
+          exportValue: (entry) => entry.totalAmount.toStringAsFixed(2),
           cellBuilder: (context, entry) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.end,

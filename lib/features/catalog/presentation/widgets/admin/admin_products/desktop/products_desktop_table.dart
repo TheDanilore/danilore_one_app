@@ -143,6 +143,11 @@ class ProductsDesktopTable extends StatelessWidget {
       paginationConfig: paginationConfig,
       isLoading: isLoading,
       onRowTap: onRowTap,
+      exportConfig: const AdminTableExportConfig<ProductEntity>(
+        title: 'Catálogo de Productos',
+        fileNamePrefix: 'productos_catalogo',
+        sheetName: 'Productos',
+      ),
       bulkActions: [
         AdminBulkAction<ProductEntity>(
           label: 'Copiar Nombres',
@@ -184,6 +189,7 @@ class ProductsDesktopTable extends StatelessWidget {
           label: 'PRODUCTO',
           flex: 4,
           isSortable: true,
+          exportValue: (p) => p.name,
           cellBuilder:
               (context, product) => ProductNameCell(
                 product: product,
@@ -197,6 +203,7 @@ class ProductsDesktopTable extends StatelessWidget {
           label: 'CATEGORÍA',
           flex: 2,
           isSortable: false,
+          exportValue: (p) => p.categoryName ?? 'Sin categoría',
           cellBuilder:
               (context, product) => Text(
                 product.categoryName ?? 'Sin categoría',
@@ -218,6 +225,7 @@ class ProductsDesktopTable extends StatelessWidget {
           id: 'type',
           label: 'TIPO',
           fixedWidth: 120,
+          exportValue: (p) => p.productType,
           cellBuilder:
               (context, product) => ProductTypeBadge(type: product.productType),
         ),
@@ -229,6 +237,13 @@ class ProductsDesktopTable extends StatelessWidget {
             label: 'P. COMPRA',
             fixedWidth: 122,
             isSortable: true,
+            exportValue:
+                (p) =>
+                    CatalogFormatters.formatCostPrice(
+                      p,
+                      symbol: currencySymbol,
+                    ) ??
+                    '-',
             cellBuilder: (context, product) {
               final range = CatalogFormatters.costRange(product);
               final costLabel = CatalogFormatters.formatCostPrice(
@@ -270,6 +285,13 @@ class ProductsDesktopTable extends StatelessWidget {
           label: 'PRECIO VENTA',
           fixedWidth: 128,
           isSortable: true,
+          exportValue:
+              (p) =>
+                  CatalogFormatters.formatSalePrice(
+                    p,
+                    symbol: currencySymbol,
+                  ) ??
+                  '-',
           cellBuilder: (context, product) {
             final label = CatalogFormatters.formatSalePrice(
               product,
@@ -306,6 +328,7 @@ class ProductsDesktopTable extends StatelessWidget {
           label: 'STOCK TOTAL',
           fixedWidth: 158,
           isSortable: true,
+          exportValue: (p) => '${p.totalStock}',
           cellBuilder:
               (context, product) =>
                   ProductStockBadge(stock: product.totalStock),
@@ -317,6 +340,7 @@ class ProductsDesktopTable extends StatelessWidget {
           label: 'ESTADO',
           fixedWidth: 124,
           isSortable: true,
+          exportValue: (p) => p.isActive ? 'Activo' : 'Inactivo',
           cellBuilder:
               (context, product) => ProductStatusPill(
                 isActive: product.isActive,

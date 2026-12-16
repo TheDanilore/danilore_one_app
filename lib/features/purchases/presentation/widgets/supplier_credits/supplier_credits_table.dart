@@ -136,6 +136,11 @@ class _SupplierCreditsTableState extends State<SupplierCreditsTable> {
       onRowTap: widget.onSelectAccount,
       minTableWidth: 1020.0,
       margin: EdgeInsets.zero,
+      exportConfig: const AdminTableExportConfig<SupplierCreditEntity>(
+        title: 'Cuentas por Pagar (Proveedores)',
+        fileNamePrefix: 'creditos_proveedores',
+        sheetName: 'Créditos Proveedores',
+      ),
       bulkActions: [
         AdminBulkAction<SupplierCreditEntity>(
           label: 'Copiar Resumen Deudas',
@@ -161,6 +166,11 @@ class _SupplierCreditsTableState extends State<SupplierCreditsTable> {
           label: 'Proveedor',
           flex: 4,
           isSortable: true,
+          exportValue:
+              (a) =>
+                  a.supplierTaxId != null && a.supplierTaxId!.isNotEmpty
+                      ? '${a.supplierName} (RUC ${a.supplierTaxId})'
+                      : a.supplierName,
           cellBuilder: (context, account) {
             return Row(
               children: [
@@ -255,6 +265,11 @@ class _SupplierCreditsTableState extends State<SupplierCreditsTable> {
           fixedWidth: 140,
           alignment: Alignment.centerRight,
           isSortable: true,
+          exportValue:
+              (a) =>
+                  a.isUnlimited
+                      ? 'Sin límite'
+                      : a.creditLimit.toStringAsFixed(2),
           cellBuilder: (context, account) {
             if (account.isUnlimited) {
               return Align(
@@ -310,6 +325,7 @@ class _SupplierCreditsTableState extends State<SupplierCreditsTable> {
           fixedWidth: 140,
           alignment: Alignment.centerRight,
           isSortable: true,
+          exportValue: (a) => a.currentDebt.toStringAsFixed(2),
           cellBuilder: (context, account) {
             final pct = account.usagePercent.clamp(0.0, 1.0);
             final debtColor = _getDebtColor(
@@ -335,6 +351,11 @@ class _SupplierCreditsTableState extends State<SupplierCreditsTable> {
           fixedWidth: 140,
           alignment: Alignment.centerRight,
           isSortable: true,
+          exportValue:
+              (a) =>
+                  a.isUnlimited
+                      ? 'Ilimitado'
+                      : a.availableCredit.toStringAsFixed(2),
           cellBuilder: (context, account) {
             if (account.isUnlimited) {
               return Text(
@@ -368,6 +389,11 @@ class _SupplierCreditsTableState extends State<SupplierCreditsTable> {
           label: 'Uso de Línea',
           fixedWidth: 160,
           isSortable: true,
+          exportValue:
+              (a) =>
+                  a.isUnlimited
+                      ? 'Sin límite'
+                      : '${(a.usagePercent * 100).toStringAsFixed(0)}%',
           cellBuilder: (context, account) {
             final isUnlimited = account.isUnlimited;
             final pct =
@@ -410,6 +436,7 @@ class _SupplierCreditsTableState extends State<SupplierCreditsTable> {
           label: 'Estado',
           fixedWidth: 105,
           isSortable: true,
+          exportValue: (a) => a.isActive ? 'Activa' : 'Suspendida',
           cellBuilder: (context, account) {
             return Align(
               alignment: Alignment.centerLeft,

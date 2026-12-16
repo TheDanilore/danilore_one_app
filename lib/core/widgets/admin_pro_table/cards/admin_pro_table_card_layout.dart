@@ -127,9 +127,7 @@ class AdminProTableCardLayout<T> extends StatelessWidget {
             sliver: SliverMainAxisGroup(
               slivers: [
                 if (isMultiSelectEnabled)
-                  SliverToBoxAdapter(
-                    child: _buildSelectAllHeader(allSelected),
-                  ),
+                  SliverToBoxAdapter(child: _buildSelectAllHeader(allSelected)),
                 if (isMobile)
                   SliverList.separated(
                     itemCount: items.length,

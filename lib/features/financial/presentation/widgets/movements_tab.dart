@@ -53,6 +53,7 @@ class _MovementsTabState extends State<MovementsTab>
   final ValueNotifier<bool> _isFabExtended = ValueNotifier<bool>(true);
   late final TextEditingController _searchCtrl;
   bool _isTableView = true;
+  final Set<Object> _selectedIds = {};
 
   int _lastCurrentPage = 0;
   int _lastTotalPages = 1;
@@ -160,6 +161,7 @@ class _MovementsTabState extends State<MovementsTab>
         id: 'date',
         label: 'FECHA Y HORA',
         fixedWidth: 148,
+        exportValue: (m) => _dateFormat.format(m.createdAt.toLocal()),
         cellBuilder: (ctx, m) {
           return Row(
             children: [
@@ -190,6 +192,7 @@ class _MovementsTabState extends State<MovementsTab>
         id: 'description',
         label: 'DESCRIPCIÓN / MOTIVO',
         flex: 3,
+        exportValue: (m) => m.description,
         cellBuilder: (ctx, m) {
           return Text(
             m.description,
@@ -207,6 +210,7 @@ class _MovementsTabState extends State<MovementsTab>
         id: 'account',
         label: 'CUENTA',
         flex: 2,
+        exportValue: (m) => m.accountName ?? 'Sin cuenta',
         cellBuilder: (ctx, m) {
           final accName = m.accountName ?? 'Sin cuenta';
           final brand = FinancialBrandHelper.getBrand(
@@ -244,6 +248,11 @@ class _MovementsTabState extends State<MovementsTab>
         id: 'type',
         label: 'TIPO',
         fixedWidth: 108,
+        exportValue: (m) {
+          if (m.movementType == 'INCOME') return 'Ingreso';
+          if (m.movementType == 'EXPENSE') return 'Egreso';
+          return 'Transferencia';
+        },
         cellBuilder: (ctx, m) {
           final isIncome = m.movementType == 'INCOME';
           final isExpense = m.movementType == 'EXPENSE';
@@ -286,6 +295,7 @@ class _MovementsTabState extends State<MovementsTab>
         id: 'user',
         label: 'USUARIO',
         fixedWidth: 112,
+        exportValue: (m) => m.createdByName ?? 'Sistema',
         cellBuilder: (ctx, m) {
           return Text(
             m.createdByName?.split(' ').first ?? 'Sistema',
@@ -304,6 +314,15 @@ class _MovementsTabState extends State<MovementsTab>
         label: 'MONTO',
         fixedWidth: 138,
         alignment: Alignment.centerRight,
+        exportValue: (m) {
+          final isIncome = m.movementType == 'INCOME';
+          final symbol = FinancialCurrencyUtils.formatSymbol(m.currencyCode);
+          final formatted = FinancialCurrencyUtils.formatPlainNumber(
+            m.amount.abs(),
+          );
+          if (m.amount == 0.0) return '$symbol 0.00';
+          return '${isIncome ? '+' : '-'} $symbol $formatted';
+        },
         cellBuilder: (ctx, m) {
           final isIncome = m.movementType == 'INCOME';
           final isZero = m.amount == 0.0;
@@ -804,7 +823,19 @@ class _MovementsTabState extends State<MovementsTab>
                       items: movements,
                       columns: _buildColumns(context),
                       itemId: (m) => m.id,
-                      enableMultiSelect: false,
+                      selectedIds: _selectedIds,
+                      onSelectionChanged:
+                          (newSet) => setState(() {
+                            _selectedIds
+                              ..clear()
+                              ..addAll(newSet);
+                          }),
+                      exportConfig:
+                          const AdminTableExportConfig<AccountMovementEntity>(
+                            title: 'Movimientos Financieros',
+                            fileNamePrefix: 'movimientos_financieros',
+                            sheetName: 'Movimientos',
+                          ),
                       isLoading: isLoading,
                       verticalScroll: true,
                       scrollController: _scrollController,

@@ -66,6 +66,11 @@ class _InventoryExitsTableViewState extends State<InventoryExitsTableView> {
       onRowTap: widget.onSelectExit,
       minTableWidth: 960.0,
       margin: EdgeInsets.zero,
+      exportConfig: const AdminTableExportConfig<InventoryExitEntity>(
+        title: 'Salidas de Inventario',
+        fileNamePrefix: 'salidas_inventario',
+        sheetName: 'Salidas',
+      ),
       bulkActions: [
         AdminBulkAction<InventoryExitEntity>(
           label: 'Copiar Códigos',
@@ -106,6 +111,7 @@ class _InventoryExitsTableViewState extends State<InventoryExitsTableView> {
           fixedWidth: 105,
           isSortable: false,
           tooltip: 'Identificador interno de la salida',
+          exportValue: (exit) => InventoryExitFormatters.formatShortId(exit.id),
           cellBuilder: (context, exit) {
             final shortId = InventoryExitFormatters.formatShortId(exit.id);
 
@@ -151,6 +157,9 @@ class _InventoryExitsTableViewState extends State<InventoryExitsTableView> {
           fixedWidth: 135,
           isSortable: true,
           tooltip: 'Fecha de despacho o registro',
+          exportValue:
+              (exit) =>
+                  InventoryExitFormatters.formatLocalDateTime(exit.createdAt),
           cellBuilder: (context, exit) {
             return Text(
               InventoryExitFormatters.formatLocalDateTime(exit.createdAt),
@@ -168,6 +177,7 @@ class _InventoryExitsTableViewState extends State<InventoryExitsTableView> {
           fixedWidth: 165,
           isSortable: true,
           tooltip: 'Causa o destino de la salida',
+          exportValue: (exit) => exit.reason ?? 'Ajuste',
           cellBuilder: (context, exit) {
             return Align(
               alignment: Alignment.centerLeft,
@@ -181,6 +191,7 @@ class _InventoryExitsTableViewState extends State<InventoryExitsTableView> {
           flex: 3,
           isSortable: true,
           tooltip: 'Almacén de donde se descontó el stock',
+          exportValue: (exit) => exit.warehouseName ?? 'Almacén general',
           cellBuilder: (context, exit) {
             return Row(
               mainAxisSize: MainAxisSize.min,
@@ -213,6 +224,13 @@ class _InventoryExitsTableViewState extends State<InventoryExitsTableView> {
           fixedWidth: 120,
           isSortable: false,
           tooltip: 'Cantidad de líneas y unidades descontadas',
+          exportValue: (exit) {
+            final unitsLabel =
+                exit.totalUnits > 0
+                    ? ' (${InventoryExitFormatters.formatQuantity(exit.totalUnits)} uds.)'
+                    : '';
+            return '${exit.itemCount} prod.$unitsLabel';
+          },
           cellBuilder: (context, exit) {
             final unitsLabel =
                 exit.totalUnits > 0
@@ -237,6 +255,7 @@ class _InventoryExitsTableViewState extends State<InventoryExitsTableView> {
           alignment: Alignment.centerRight,
           isSortable: true,
           tooltip: 'Valorización del stock retirado',
+          exportValue: (exit) => exit.totalCost.toStringAsFixed(2),
           cellBuilder: (context, exit) {
             return RichText(
               textAlign: TextAlign.end,

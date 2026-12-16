@@ -79,65 +79,67 @@ class _AdminProTableRowState<T> extends State<AdminProTableRow<T>> {
               horizontal: kAdminTableRowHPad,
               vertical: widget.rowVerticalPadding,
             ),
-          decoration: BoxDecoration(
-            color: rowColor,
-            border:
-                widget.isSelected
-                    ? Border(
-                      left: BorderSide(
+            decoration: BoxDecoration(
+              color: rowColor,
+              border:
+                  widget.isSelected
+                      ? Border(
+                        left: BorderSide(
+                          color:
+                              isDark
+                                  ? const Color(0xFF3B82F6)
+                                  : AppColors.primary,
+                          width: 3.5,
+                        ),
+                      )
+                      : widget.isFocused && !widget.isSelected
+                      ? Border(
+                        left: BorderSide(
+                          color:
+                              isDark
+                                  ? AppColors.darkTextSecondary
+                                  : const Color(0xFF94A3B8),
+                          width: 2,
+                        ),
+                      )
+                      : null,
+            ),
+            child: Row(
+              children: [
+                // Checkbox de Fila
+                if (widget.isMultiSelectEnabled) ...[
+                  SizedBox(
+                    width: 32,
+                    child: Checkbox(
+                      value: widget.isSelected,
+                      activeColor:
+                          isDark ? const Color(0xFF3B82F6) : AppColors.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      side: BorderSide(
                         color:
                             isDark
-                                ? const Color(0xFF3B82F6)
-                                : AppColors.primary,
-                        width: 3.5,
+                                ? AppColors.darkBorderSubtle
+                                : const Color(0xFFCBD5E1),
+                        width: 1.5,
                       ),
-                    )
-                    : widget.isFocused && !widget.isSelected
-                    ? Border(
-                      left: BorderSide(
-                        color:
-                            isDark
-                                ? AppColors.darkTextSecondary
-                                : const Color(0xFF94A3B8),
-                        width: 2,
-                      ),
-                    )
-                    : null,
-          ),
-          child: Row(
-            children: [
-              // Checkbox de Fila
-              if (widget.isMultiSelectEnabled) ...[
-                SizedBox(
-                  width: 32,
-                  child: Checkbox(
-                    value: widget.isSelected,
-                    activeColor:
-                        isDark ? const Color(0xFF3B82F6) : AppColors.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4),
+                      onChanged:
+                          (val) => widget.onToggleSelect(
+                            widget.itemId,
+                            val ?? false,
+                          ),
                     ),
-                    side: BorderSide(
-                      color:
-                          isDark
-                              ? AppColors.darkBorderSubtle
-                              : const Color(0xFFCBD5E1),
-                      width: 1.5,
-                    ),
-                    onChanged:
-                        (val) =>
-                            widget.onToggleSelect(widget.itemId, val ?? false),
                   ),
-                ),
-                const SizedBox(width: 8),
-              ],
+                  const SizedBox(width: 8),
+                ],
 
-              // Celdas de Datos
-              for (final col in widget.columns)
-                _buildDataCell(context, col, widget.item),
-            ],
+                // Celdas de Datos
+                for (final col in widget.columns)
+                  _buildDataCell(context, col, widget.item),
+              ],
+            ),
           ),
-        ),
         ),
       ),
     );

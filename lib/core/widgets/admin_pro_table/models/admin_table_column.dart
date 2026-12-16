@@ -13,6 +13,12 @@ class AdminTableColumn<T> {
   final Widget? headerWidget;
   final String? tooltip;
 
+  /// Extractor opcional de texto plano para exportación automática a Excel y PDF.
+  final String? Function(T item)? exportValue;
+
+  /// Excluye explícitamente esta columna al exportar registros seleccionados.
+  final bool excludeFromExport;
+
   const AdminTableColumn({
     required this.id,
     required this.label,
@@ -24,5 +30,7 @@ class AdminTableColumn<T> {
     required this.cellBuilder,
     this.headerWidget,
     this.tooltip,
+    this.exportValue,
+    this.excludeFromExport = false,
   });
 }
