@@ -15,6 +15,7 @@ import 'package:danilore_one_app/features/customers/data/datasources/customer_cr
 import 'package:danilore_one_app/features/customers/domain/entities/credit_movement_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_list_result_entity.dart';
+import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_report_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/repositories/customer_credits_repository.dart';
 
@@ -326,6 +327,30 @@ class CustomerCreditsRepositoryImpl implements CustomerCreditsRepository {
     } catch (e, st) {
       return Left(
         _mapFailure(e, st, 'Error en getCreditMovementsTotals para $creditId'),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, CustomerCreditReportEntity>> getDetailedCreditReport({
+    required String creditId,
+    String? customerId,
+    String? dateFilter,
+  }) async {
+    try {
+      final report = await _remoteDataSource.getDetailedCreditReport(
+        creditId: creditId,
+        customerId: customerId,
+        dateFilter: dateFilter,
+      );
+      return Right(report);
+    } catch (e, st) {
+      return Left(
+        _mapFailure(
+          e,
+          st,
+          'Error en getDetailedCreditReport para crédito $creditId',
+        ),
       );
     }
   }

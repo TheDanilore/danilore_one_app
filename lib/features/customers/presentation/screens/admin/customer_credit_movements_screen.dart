@@ -5,7 +5,6 @@ import 'package:danilore_one_app/core/di/injection_container.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/utils/browser_url_sync.dart';
 import 'package:danilore_one_app/core/utils/focus_utils.dart';
-import 'package:danilore_one_app/core/widgets/account_statement_export_sheet.dart';
 import 'package:danilore_one_app/core/widgets/adaptive_detail_sheet.dart';
 import 'package:danilore_one_app/core/widgets/app_empty_state.dart';
 import 'package:danilore_one_app/core/widgets/app_snackbar.dart';
@@ -13,6 +12,7 @@ import 'package:danilore_one_app/core/widgets/hover_shortcut_tooltip.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_entity.dart';
 import 'package:danilore_one_app/features/customers/presentation/bloc/credit_movements/customer_credit_movements_cubit.dart';
 import 'package:danilore_one_app/features/customers/presentation/bloc/credit_movements/customer_credit_movements_state.dart';
+import 'package:danilore_one_app/features/customers/presentation/utils/customer_credit_report_launcher.dart';
 import 'package:danilore_one_app/features/customers/presentation/widgets/credit_movements/customer_movements_responsive_views.dart';
 import 'package:danilore_one_app/features/customers/presentation/widgets/credit_movements/movements_filter_toolbar.dart';
 import 'package:danilore_one_app/features/customers/presentation/widgets/credit_movements/movements_ledger_data_table.dart';
@@ -158,14 +158,17 @@ class _CustomerCreditMovementsScreenContentState
             : (widget.customerName.trim().isNotEmpty
                 ? widget.customerName
                 : 'Cliente');
-    AccountStatementExportSheet.show(
+    final resolvedCustomerId =
+        state.customerId.isNotEmpty ? state.customerId : widget.customerId;
+    CustomerCreditReportLauncher.show(
       context,
-      titularName: resolvedName,
-      isSupplier: false,
-      currentBalance: state.currentDebt,
+      creditId: widget.creditId,
+      customerId: resolvedCustomerId,
+      customerName: resolvedName,
+      currentDebt: state.currentDebt,
       totalCharged: state.totalCharged,
       totalPaid: state.totalPaid,
-      items: state.movements.map((m) => StatementItem.fromCustomer(m)).toList(),
+      initialMovements: state.movements,
     );
   }
 
@@ -388,6 +391,7 @@ class _CustomerCreditMovementsScreenContentState
                           state: state,
                           cubit: cubit,
                           onOpenPaymentModal: _openPaymentModal,
+                          onExportToPdf: _exportToPdf,
                           onOpenOrderDetails: _openOrderDetails,
                         );
                       }

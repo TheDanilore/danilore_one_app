@@ -3,6 +3,7 @@ import 'package:danilore_one_app/core/errors/failure.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/credit_movement_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_list_result_entity.dart';
+import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_report_entity.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_entity.dart';
 
 abstract class CustomerCreditsRepository {
@@ -83,6 +84,12 @@ abstract class CustomerCreditsRepository {
     >
   >
   getCreditMovementsTotals({required String creditId, String? dateFilter});
+
+  Future<Either<Failure, CustomerCreditReportEntity>> getDetailedCreditReport({
+    required String creditId,
+    String? customerId,
+    String? dateFilter,
+  });
 
   Future<Either<Failure, void>> registerPayment({
     required String customerId,

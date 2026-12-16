@@ -13,6 +13,7 @@ class CreditsTabletMasterDetail extends StatelessWidget {
   final ValueChanged<CustomerCreditEntity> onSelectAccount;
   final ValueChanged<CustomerCreditEntity> onPayTap;
   final ValueChanged<CustomerCreditEntity> onHistoryTap;
+  final ValueChanged<CustomerCreditEntity>? onReportTap;
   final ValueChanged<CustomerCreditEntity> onEditTap;
   final ValueChanged<CustomerCreditEntity> onToggleStatusTap;
 
@@ -23,6 +24,7 @@ class CreditsTabletMasterDetail extends StatelessWidget {
     required this.onSelectAccount,
     required this.onPayTap,
     required this.onHistoryTap,
+    this.onReportTap,
     required this.onEditTap,
     required this.onToggleStatusTap,
   });
@@ -149,6 +151,10 @@ class CreditsTabletMasterDetail extends StatelessWidget {
                 initials: _getInitials(activeAccount.customerName),
                 onPayTap: () => onPayTap(activeAccount),
                 onHistoryTap: () => onHistoryTap(activeAccount),
+                onReportTap:
+                    onReportTap != null
+                        ? () => onReportTap!(activeAccount)
+                        : null,
                 onEditTap: () => onEditTap(activeAccount),
                 onToggleStatusTap: () => onToggleStatusTap(activeAccount),
               ),
@@ -340,6 +346,7 @@ class _TabletCreditDetailPane extends StatelessWidget {
   final String initials;
   final VoidCallback onPayTap;
   final VoidCallback onHistoryTap;
+  final VoidCallback? onReportTap;
   final VoidCallback onEditTap;
   final VoidCallback onToggleStatusTap;
 
@@ -349,6 +356,7 @@ class _TabletCreditDetailPane extends StatelessWidget {
     required this.initials,
     required this.onPayTap,
     required this.onHistoryTap,
+    this.onReportTap,
     required this.onEditTap,
     required this.onToggleStatusTap,
   });
@@ -577,6 +585,25 @@ class _TabletCreditDetailPane extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
+          if (onReportTap != null) ...[
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: onReportTap,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(44),
+                  foregroundColor: AppColors.txtPrimary(context),
+                  side: BorderSide(color: AppColors.brd(context)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: const Icon(Icons.picture_as_pdf_rounded, size: 17),
+                label: const Text('Generar Reporte Detallado'),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           Row(
             children: [
               Expanded(

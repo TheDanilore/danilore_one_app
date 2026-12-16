@@ -156,6 +156,11 @@ class _CustomersTableViewState extends State<CustomersTableView> {
           minTableWidth: 960,
           margin: EdgeInsets.zero,
           onRowTap: widget.onRowTap ?? widget.onOpenDetail,
+          exportConfig: const AdminTableExportConfig<CustomerEntity>(
+            title: 'Directorio de Clientes',
+            fileNamePrefix: 'clientes',
+            sheetName: 'Clientes',
+          ),
           bulkActions: [
             AdminBulkAction<CustomerEntity>(
               label: 'Copiar Nombres',
@@ -165,11 +170,6 @@ class _CustomersTableViewState extends State<CustomersTableView> {
                 _copyToClipboard(context, names, '${selected.length} clientes');
               },
             ),
-            AdminBulkAction<CustomerEntity>(
-              label: 'Limpiar Selección',
-              icon: Icons.close_rounded,
-              onPressed: (_) => setState(() => _selectedIds.clear()),
-            ),
           ],
           columns: [
             // 1. Cliente (Avatar + Nombre + Medalla VIP)
@@ -178,6 +178,7 @@ class _CustomersTableViewState extends State<CustomersTableView> {
               label: 'CLIENTE',
               flex: 4,
               isSortable: true,
+              exportValue: (c) => c.fullName,
               cellBuilder: (context, c) {
                 final vipRank = _vipRankById[c.id];
                 return Row(
@@ -280,6 +281,12 @@ class _CustomersTableViewState extends State<CustomersTableView> {
               label: 'DOCUMENTO',
               flex: 2,
               isSortable: true,
+              exportValue:
+                  (c) =>
+                      (c.documentNumber != null &&
+                              c.documentNumber!.trim().isNotEmpty)
+                          ? '${c.documentType ?? 'DOC'}: ${c.documentNumber!.trim()}'
+                          : '-',
               cellBuilder: (context, c) {
                 if (c.documentNumber != null && c.documentNumber!.isNotEmpty) {
                   final docType = c.documentType ?? 'DOC';
@@ -315,6 +322,11 @@ class _CustomersTableViewState extends State<CustomersTableView> {
               id: 'phone',
               label: 'TELÉFONO',
               flex: 2,
+              exportValue:
+                  (c) =>
+                      c.phone?.trim().isNotEmpty == true
+                          ? c.phone!.trim()
+                          : '-',
               cellBuilder: (context, c) {
                 if (c.phone != null && c.phone!.isNotEmpty) {
                   return AdminTableActionPill(
@@ -343,6 +355,11 @@ class _CustomersTableViewState extends State<CustomersTableView> {
               label: 'ESTADO',
               flex: 2,
               isSortable: true,
+              exportValue:
+                  (c) =>
+                      c.currentDebt > 0
+                          ? 'Con deuda'
+                          : (c.isActive ? 'Activo' : 'Inactivo'),
               cellBuilder: (context, c) => _buildStatusBadge(c, isDark: isDark),
             ),
 
@@ -352,6 +369,7 @@ class _CustomersTableViewState extends State<CustomersTableView> {
               label: 'COMPRAS',
               flex: 2,
               isSortable: true,
+              exportValue: (c) => '${c.orderCount}',
               cellBuilder: (context, c) {
                 if (c.orderCount > 0) {
                   return Container(
@@ -400,6 +418,7 @@ class _CustomersTableViewState extends State<CustomersTableView> {
               label: 'DEUDA',
               flex: 2,
               isSortable: true,
+              exportValue: (c) => c.currentDebt.toStringAsFixed(2),
               cellBuilder: (context, c) {
                 if (c.currentDebt > 0) {
                   return Container(
@@ -442,6 +461,7 @@ class _CustomersTableViewState extends State<CustomersTableView> {
               label: 'FACTURADO',
               flex: 2,
               isSortable: true,
+              exportValue: (c) => c.totalRevenue.toStringAsFixed(2),
               cellBuilder: (context, c) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

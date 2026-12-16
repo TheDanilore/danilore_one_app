@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_entity.dart';
 import 'package:danilore_one_app/features/customers/presentation/bloc/customer_credit/customer_credits_cubit.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
+import 'package:danilore_one_app/features/customers/presentation/utils/customer_credit_report_launcher.dart';
 import 'package:danilore_one_app/features/customers/presentation/widgets/customer_detail/customer_section_card.dart';
 
 class CustomerCreditSection extends StatelessWidget {
@@ -290,6 +291,47 @@ class CustomerCreditSection extends StatelessWidget {
                           _showRegisterPayment(context);
                         }
                         : null,
+              ),
+            ),
+          ],
+
+          if (creditId.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 42,
+              child: OutlinedButton.icon(
+                icon: Icon(
+                  Icons.picture_as_pdf_rounded,
+                  size: 18,
+                  color: dangerTone,
+                ),
+                label: Text(
+                  'Generar Reporte Detallado',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    color: AppColors.txtPrimary(context),
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: AppColors.brd(context)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  HapticFeedback.selectionClick();
+                  CustomerCreditReportLauncher.show(
+                    context,
+                    creditId: creditId,
+                    customerId: customer.id,
+                    customerName: customer.fullName,
+                    currentDebt: debt,
+                    phone: customer.phone,
+                    initialMovements: movements,
+                  );
+                },
               ),
             ),
           ],

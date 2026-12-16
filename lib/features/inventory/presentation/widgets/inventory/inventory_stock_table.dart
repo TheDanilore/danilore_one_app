@@ -178,6 +178,11 @@ class _InventoryStockTableState extends State<InventoryStockTable> {
       isLoading: widget.isLoading,
       minTableWidth: 960.0,
       margin: EdgeInsets.zero,
+      exportConfig: const AdminTableExportConfig<InventoryStockItem>(
+        title: 'Inventario y Stock Actual',
+        fileNamePrefix: 'stock_inventario',
+        sheetName: 'Stock',
+      ),
       bulkActions: [
         AdminBulkAction<InventoryStockItem>(
           label: 'Copiar SKUs',
@@ -214,6 +219,15 @@ class _InventoryStockTableState extends State<InventoryStockTable> {
           flex: 5,
           isSortable: true,
           tooltip: 'Nombre del producto y variante de inventario',
+          exportValue: (item) {
+            final attr = item.attrsText.trim();
+            if (attr.isNotEmpty &&
+                attr != 'Única' &&
+                attr.toLowerCase() != 'variante estándar') {
+              return '${item.productName} ($attr)';
+            }
+            return item.productName;
+          },
           cellBuilder: (context, item) {
             return Row(
               children: [
@@ -263,6 +277,9 @@ class _InventoryStockTableState extends State<InventoryStockTable> {
           fixedWidth: 185,
           isSortable: true,
           tooltip: 'Código SKU, código de barras y categoría asignada',
+          exportValue:
+              (item) =>
+                  '${item.sku?.isNotEmpty == true ? item.sku! : 'Sin SKU'} · ${item.category}',
           cellBuilder: (context, item) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -392,6 +409,9 @@ class _InventoryStockTableState extends State<InventoryStockTable> {
           fixedWidth: 160,
           isSortable: true,
           tooltip: 'Costo unitario y precio de venta al público',
+          exportValue:
+              (item) =>
+                  'Costo: S/ ${item.unitCost.toStringAsFixed(2)} | Venta: S/ ${item.salePrice.toStringAsFixed(2)}',
           cellBuilder: (context, item) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -427,6 +447,7 @@ class _InventoryStockTableState extends State<InventoryStockTable> {
           fixedWidth: 150,
           isSortable: true,
           tooltip: 'Unidades físicas disponibles en almacén',
+          exportValue: (item) => '${item.stock} uds.',
           cellBuilder: (context, item) {
             final isOut = item.stock <= 0;
             final isLow = item.isLowStock;
@@ -662,7 +683,9 @@ class _InventoryStockTableState extends State<InventoryStockTable> {
                               fontSize: 12.5,
                               fontWeight: FontWeight.w800,
                               color: InventoryPalette.of(context).textPrimary,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ],

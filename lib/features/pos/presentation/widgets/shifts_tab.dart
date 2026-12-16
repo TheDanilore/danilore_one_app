@@ -50,6 +50,7 @@ class _ShiftsTabState extends State<ShiftsTab> {
   bool _isTableView = true;
   String? _closingShiftId;
   String? _pendingShiftId;
+  final Set<Object> _selectedIds = {};
 
   static final DateFormat _dateFormat = DateFormat('dd/MM/yyyy HH:mm', 'es');
 
@@ -230,6 +231,7 @@ class _ShiftsTabState extends State<ShiftsTab> {
         id: 'account',
         label: 'CAJA',
         flex: 2,
+        exportValue: (s) => s.accountName ?? 'Caja',
         cellBuilder: (ctx, shift) {
           final isOpen = shift.isOpen;
           final dotColor =
@@ -265,6 +267,7 @@ class _ShiftsTabState extends State<ShiftsTab> {
         id: 'openedAt',
         label: 'APERTURA',
         fixedWidth: 138,
+        exportValue: (s) => _dateFormat.format(s.openedAt.toLocal()),
         cellBuilder: (ctx, shift) {
           return Text(
             _dateFormat.format(shift.openedAt.toLocal()),
@@ -283,6 +286,11 @@ class _ShiftsTabState extends State<ShiftsTab> {
         id: 'closedAt',
         label: 'CIERRE',
         fixedWidth: 138,
+        exportValue:
+            (s) =>
+                s.closedAt != null
+                    ? _dateFormat.format(s.closedAt!.toLocal())
+                    : 'En curso',
         cellBuilder: (ctx, shift) {
           final text =
               shift.closedAt != null
@@ -309,6 +317,7 @@ class _ShiftsTabState extends State<ShiftsTab> {
         id: 'user',
         label: 'USUARIO',
         fixedWidth: 110,
+        exportValue: (s) => s.openedByName ?? 'Sistema',
         cellBuilder: (ctx, shift) {
           return Text(
             (shift.openedByName ?? 'Sistema').split(' ').first,
@@ -326,6 +335,7 @@ class _ShiftsTabState extends State<ShiftsTab> {
         id: 'status',
         label: 'ESTADO',
         fixedWidth: 96,
+        exportValue: (s) => s.isOpen ? 'ABIERTO' : 'CERRADO',
         cellBuilder: (ctx, shift) {
           final isOpen = shift.isOpen;
           final fg =
@@ -356,6 +366,7 @@ class _ShiftsTabState extends State<ShiftsTab> {
         label: 'INICIAL',
         fixedWidth: 112,
         alignment: Alignment.centerRight,
+        exportValue: (s) => s.openingAmount.toStringAsFixed(2),
         cellBuilder: (ctx, shift) {
           return Text(
             FinancialCurrencyUtils.formatAmount(
@@ -377,6 +388,8 @@ class _ShiftsTabState extends State<ShiftsTab> {
         label: 'CIERRE REAL',
         fixedWidth: 116,
         alignment: Alignment.centerRight,
+        exportValue:
+            (s) => s.isOpen ? '-' : (s.actualAmount ?? 0.0).toStringAsFixed(2),
         cellBuilder: (ctx, shift) {
           final text =
               shift.isOpen
@@ -405,6 +418,9 @@ class _ShiftsTabState extends State<ShiftsTab> {
         label: 'DIFERENCIA',
         fixedWidth: 114,
         alignment: Alignment.centerRight,
+        exportValue:
+            (s) =>
+                s.isOpen ? '-' : (s.differenceAmount ?? 0.0).toStringAsFixed(2),
         cellBuilder: (ctx, shift) {
           if (shift.isOpen) {
             return Text(
@@ -439,6 +455,7 @@ class _ShiftsTabState extends State<ShiftsTab> {
         label: 'ACCIÓN',
         fixedWidth: 98,
         alignment: Alignment.centerRight,
+        excludeFromExport: true,
         cellBuilder: (ctx, shift) {
           final user = _tryReadUser(ctx, watch: true);
           if (!shift.isOpen || !_canCloseShift(user, shift)) {
@@ -790,7 +807,19 @@ class _ShiftsTabState extends State<ShiftsTab> {
                               items: shifts,
                               columns: _buildColumns(context, cubit),
                               itemId: (s) => s.id,
-                              enableMultiSelect: false,
+                              selectedIds: _selectedIds,
+                              onSelectionChanged:
+                                  (newSet) => setState(() {
+                                    _selectedIds
+                                      ..clear()
+                                      ..addAll(newSet);
+                                  }),
+                              exportConfig:
+                                  const AdminTableExportConfig<CashShiftEntity>(
+                                    title: 'Turnos de Caja',
+                                    fileNamePrefix: 'turnos_caja',
+                                    sheetName: 'Turnos Caja',
+                                  ),
                               isLoading: isLoading,
                               verticalScroll: true,
                               scrollController: _scrollController,

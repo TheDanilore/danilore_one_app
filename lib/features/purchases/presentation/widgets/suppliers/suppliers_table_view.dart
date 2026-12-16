@@ -137,6 +137,11 @@ class _SuppliersTableViewState extends State<SuppliersTableView> {
       onRowTap: widget.onEdit,
       minTableWidth: 920.0,
       margin: EdgeInsets.zero,
+      exportConfig: const AdminTableExportConfig<SupplierEntity>(
+        title: 'Directorio de Proveedores',
+        fileNamePrefix: 'proveedores',
+        sheetName: 'Proveedores',
+      ),
       bulkActions: [
         AdminBulkAction<SupplierEntity>(
           label: 'Copiar Datos',
@@ -173,6 +178,11 @@ class _SuppliersTableViewState extends State<SuppliersTableView> {
           label: 'Proveedor / Razón Social',
           flex: 5,
           isSortable: true,
+          exportValue:
+              (s) =>
+                  s.taxId != null && s.taxId!.isNotEmpty
+                      ? '${s.name} (RUC ${s.taxId})'
+                      : s.name,
           cellBuilder: (context, supplier) {
             return Row(
               children: [
@@ -264,6 +274,11 @@ class _SuppliersTableViewState extends State<SuppliersTableView> {
           label: 'Contacto Comercial',
           flex: 3,
           isSortable: true,
+          exportValue:
+              (s) =>
+                  s.contactName != null && s.contactName!.isNotEmpty
+                      ? s.contactName!
+                      : '-',
           cellBuilder: (context, supplier) {
             if (supplier.contactName != null &&
                 supplier.contactName!.isNotEmpty) {
@@ -305,6 +320,13 @@ class _SuppliersTableViewState extends State<SuppliersTableView> {
           label: 'Canales Directos',
           fixedWidth: 135,
           isSortable: false,
+          exportValue: (s) {
+            final parts = <String>[
+              if (s.phone != null && s.phone!.isNotEmpty) 'Tel: ${s.phone}',
+              if (s.email != null && s.email!.isNotEmpty) s.email!,
+            ];
+            return parts.isEmpty ? '-' : parts.join(' | ');
+          },
           cellBuilder: (context, supplier) {
             return Row(
               children: [
@@ -354,6 +376,9 @@ class _SuppliersTableViewState extends State<SuppliersTableView> {
           label: 'Dirección',
           flex: 4,
           isSortable: true,
+          exportValue:
+              (s) =>
+                  s.address != null && s.address!.isNotEmpty ? s.address! : '-',
           cellBuilder: (context, supplier) {
             final hasAddress =
                 supplier.address != null && supplier.address!.isNotEmpty;
@@ -375,6 +400,7 @@ class _SuppliersTableViewState extends State<SuppliersTableView> {
           label: 'Estado',
           fixedWidth: 110,
           isSortable: true,
+          exportValue: (s) => s.isActive ? 'Activo' : 'Inactivo',
           cellBuilder: (context, supplier) {
             return Align(
               alignment: Alignment.centerLeft,

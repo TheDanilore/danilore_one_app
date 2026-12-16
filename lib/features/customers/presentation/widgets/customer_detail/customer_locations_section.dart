@@ -158,7 +158,10 @@ class CustomerLocationsSection extends StatelessWidget {
     }
   }
 
-  Future<void> _openMap(BuildContext context, CustomerLocationEntity loc) async {
+  Future<void> _openMap(
+    BuildContext context,
+    CustomerLocationEntity loc,
+  ) async {
     await location_map.loadLibrary();
     if (!context.mounted) return;
     Navigator.of(context, rootNavigator: true).push(

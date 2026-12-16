@@ -21,6 +21,7 @@ class CustomerMovementsTabletView extends StatelessWidget {
   final CustomerCreditMovementsState state;
   final CustomerCreditMovementsCubit cubit;
   final VoidCallback onOpenPaymentModal;
+  final VoidCallback? onExportToPdf;
   final ValueChanged<String> onOpenOrderDetails;
 
   const CustomerMovementsTabletView({
@@ -28,6 +29,7 @@ class CustomerMovementsTabletView extends StatelessWidget {
     required this.state,
     required this.cubit,
     required this.onOpenPaymentModal,
+    this.onExportToPdf,
     required this.onOpenOrderDetails,
   });
 
@@ -81,6 +83,28 @@ class CustomerMovementsTabletView extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
+                if (onExportToPdf != null) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      onExportToPdf!();
+                    },
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(44),
+                      foregroundColor: AppColors.txtPrimary(context),
+                      side: BorderSide(color: AppColors.brd(context)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                    ),
+                    icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
+                    label: const Text(
+                      'Exportar Estado de Cuenta',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

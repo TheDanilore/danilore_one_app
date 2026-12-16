@@ -20,6 +20,7 @@ class CustomerAccountOptionsSheet {
     required CustomerCreditEntity account,
     required VoidCallback onPay,
     required VoidCallback onHistory,
+    VoidCallback? onReport,
     required VoidCallback onEditLimit,
     required VoidCallback onToggleStatus,
   }) {
@@ -177,6 +178,44 @@ class CustomerAccountOptionsSheet {
                   onHistory();
                 },
               ),
+              if (onReport != null)
+                ListTile(
+                  minVerticalPadding: 10,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: errorTone.withValues(alpha: isDark ? 0.16 : 0.1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.picture_as_pdf_rounded,
+                      color: errorTone,
+                      size: 20,
+                    ),
+                  ),
+                  title: Text(
+                    'Generar Reporte Detallado',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.txtPrimary(ctx),
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Pedidos, boletas, productos y movimientos',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.txtMuted(ctx),
+                    ),
+                  ),
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    Navigator.pop(ctx);
+                    onReport();
+                  },
+                ),
               ListTile(
                 minVerticalPadding: 10,
                 shape: RoundedRectangleBorder(

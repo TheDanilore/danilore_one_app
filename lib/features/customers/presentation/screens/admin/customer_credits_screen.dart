@@ -10,6 +10,7 @@ import 'package:danilore_one_app/core/widgets/admin_page_header.dart';
 import 'package:danilore_one_app/core/widgets/app_snackbar.dart';
 import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_entity.dart';
 import 'package:danilore_one_app/features/customers/presentation/bloc/customer_credit/customer_credit_list_cubit.dart';
+import 'package:danilore_one_app/features/customers/presentation/utils/customer_credit_report_launcher.dart';
 import 'package:danilore_one_app/features/customers/presentation/widgets/customer_credits/credit_account_sheet.dart';
 import 'package:danilore_one_app/features/customers/presentation/widgets/customer_credits/customer_credit_payment_sheet.dart';
 import 'package:danilore_one_app/features/customers/presentation/widgets/customer_credits/sections/customer_account_options_sheet.dart';
@@ -186,6 +187,18 @@ class _CustomerCreditsScreenContentState
         });
   }
 
+  void _openDetailedReport(CustomerCreditEntity account) {
+    HapticFeedback.selectionClick();
+    CustomerCreditReportLauncher.show(
+      context,
+      creditId: account.id,
+      customerId: account.effectiveCustomerId,
+      customerName: account.customerName ?? 'Cliente',
+      currentDebt: account.currentDebt,
+      phone: account.customerPhone,
+    );
+  }
+
   Future<void> _toggleAccountStatus(CustomerCreditEntity account) async {
     final cubit = context.read<CustomerCreditListCubit>();
     final result = await cubit.toggleAccountStatus(
@@ -342,41 +355,36 @@ class _CustomerCreditsScreenContentState
                                 boxShadow: AppColors.cardShadow(opacity: 0.14),
                               ),
                               child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        Icons.add_rounded,
-                                        color: Colors.white,
-                                        size: 22,
-                                      ),
-                                      AnimatedSize(
-                                        duration: const Duration(
-                                          milliseconds: 220,
-                                        ),
-                                        curve: Curves.easeOutCubic,
-                                        child:
-                                            collapsed
-                                                ? const SizedBox.shrink()
-                                                : const Padding(
-                                                  padding: EdgeInsets.only(
-                                                    left: 8,
-                                                  ),
-                                                  child: Text(
-                                                    'Nueva Línea',
-                                                    style: TextStyle(
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                      color: Colors.white,
-                                                      fontSize: 14,
-                                                    ),
-                                                  ),
-                                                ),
-                                      ),
-                                    ],
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.add_rounded,
+                                    color: Colors.white,
+                                    size: 22,
                                   ),
-                                ),
+                                  AnimatedSize(
+                                    duration: const Duration(milliseconds: 220),
+                                    curve: Curves.easeOutCubic,
+                                    child:
+                                        collapsed
+                                            ? const SizedBox.shrink()
+                                            : const Padding(
+                                              padding: EdgeInsets.only(left: 8),
+                                              child: Text(
+                                                'Nueva Línea',
+                                                style: TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                  color: Colors.white,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ),
+                                  ),
+                                ],
                               ),
-                            );
+                            ),
+                          ),
+                        );
                       },
                     )
                     : null,
@@ -435,6 +443,7 @@ class _CustomerCreditsScreenContentState
                     isTableViewNotifier: _isTableViewNotifier,
                     onPayTap: _openPaymentModal,
                     onHistoryTap: _openMovementsScreen,
+                    onReportTap: _openDetailedReport,
                     onEditTap:
                         (acc) => _openCreateAccountModal(accountToEdit: acc),
                     onToggleStatusTap: _toggleAccountStatus,
@@ -444,6 +453,7 @@ class _CustomerCreditsScreenContentState
                           account: acc,
                           onPay: () => _openPaymentModal(acc),
                           onHistory: () => _openMovementsScreen(acc),
+                          onReport: () => _openDetailedReport(acc),
                           onEditLimit:
                               () => _openCreateAccountModal(accountToEdit: acc),
                           onToggleStatus: () => _toggleAccountStatus(acc),

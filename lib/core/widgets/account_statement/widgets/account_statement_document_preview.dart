@@ -2,15 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/account_statement/statement_item_model.dart';
+import 'package:danilore_one_app/features/customers/domain/entities/customer_credit_report_entity.dart';
 
-/// Previsualización gráfica en pantalla del comprobante de Estado de Cuenta
-class AccountStatementDocumentPreview extends StatelessWidget {
+part 'account_statement_detailed_sections.dart';
+
+enum _PreviewSectionFilter { all, orders, products, movements }
+
+/// Previsualización gráfica en pantalla del Estado de Cuenta / Reporte Detallado.
+class AccountStatementDocumentPreview extends StatefulWidget {
   final String titularName;
   final String currencySymbol;
   final double currentBalance;
   final double totalCharged;
   final double totalPaid;
   final List<StatementItem> items;
+  final CustomerCreditReportEntity? customerReport;
 
   const AccountStatementDocumentPreview({
     super.key,
@@ -20,10 +26,23 @@ class AccountStatementDocumentPreview extends StatelessWidget {
     required this.totalCharged,
     required this.totalPaid,
     required this.items,
+    this.customerReport,
   });
 
   @override
+  State<AccountStatementDocumentPreview> createState() =>
+      _AccountStatementDocumentPreviewState();
+}
+
+class _AccountStatementDocumentPreviewState
+    extends State<AccountStatementDocumentPreview> {
+  _PreviewSectionFilter _sectionFilter = _PreviewSectionFilter.all;
+
+  @override
   Widget build(BuildContext context) {
+    final report = widget.customerReport;
+    final account = report?.account;
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -32,12 +51,12 @@ class AccountStatementDocumentPreview extends StatelessWidget {
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
-            blurRadius: 10,
-            offset: Offset(0, 4),
+            blurRadius: 8,
+            offset: Offset(0, 3),
           ),
         ],
       ),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -50,23 +69,45 @@ class AccountStatementDocumentPreview extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'ESTADO DE CUENTA',
-                      style: TextStyle(
-                        fontSize: 15,
+                    Text(
+                      report != null
+                          ? 'REPORTE DETALLADO DE CRÉDITO'
+                          : 'ESTADO DE CUENTA',
+                      style: const TextStyle(
+                        fontSize: 14.5,
                         fontWeight: FontWeight.w900,
                         color: Color(0xFF0F172A),
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      titularName,
+                      widget.titularName,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                         color: Color(0xFF334155),
                       ),
                     ),
+                    if (account != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        [
+                          if (account.customerDocument != null &&
+                              account.customerDocument!.trim().isNotEmpty)
+                            'Doc: ${account.customerDocument!.trim()}',
+                          if (account.customerPhone != null &&
+                              account.customerPhone!.trim().isNotEmpty)
+                            'Tel: ${account.customerPhone!.trim()}',
+                          account.isUnlimited
+                              ? 'Límite: Sin límite'
+                              : 'Límite: ${widget.currencySymbol} ${account.creditLimit.toStringAsFixed(2)}',
+                        ].join(' · '),
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: Color(0xFF64748B),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -81,7 +122,7 @@ class AccountStatementDocumentPreview extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
           // Resumen de Saldos
           Container(
@@ -96,212 +137,108 @@ class AccountStatementDocumentPreview extends StatelessWidget {
               children: [
                 _kpiCol(
                   'Saldo Actual',
-                  '$currencySymbol ${currentBalance.toStringAsFixed(2)}',
-                  isDebt: currentBalance > 0,
+                  '${widget.currencySymbol} ${widget.currentBalance.toStringAsFixed(2)}',
+                  isDebt: widget.currentBalance > 0,
                 ),
                 Container(width: 1, height: 32, color: const Color(0xFFCBD5E1)),
                 _kpiCol(
                   'Cargos',
-                  '$currencySymbol ${totalCharged.toStringAsFixed(2)}',
+                  '${widget.currencySymbol} ${widget.totalCharged.toStringAsFixed(2)}',
                 ),
                 Container(width: 1, height: 32, color: const Color(0xFFCBD5E1)),
                 _kpiCol(
                   'Abonos',
-                  '$currencySymbol ${totalPaid.toStringAsFixed(2)}',
+                  '${widget.currencySymbol} ${widget.totalPaid.toStringAsFixed(2)}',
                 ),
+                if (report != null) ...[
+                  Container(
+                    width: 1,
+                    height: 32,
+                    color: const Color(0xFFCBD5E1),
+                  ),
+                  _kpiCol('Pedidos', '${report.orders.length}'),
+                ],
               ],
             ),
           ),
 
-          const SizedBox(height: 16),
-
-          // Movimientos
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'MOVIMIENTOS REGISTRADOS',
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF64748B),
-                  letterSpacing: 0.5,
-                ),
-              ),
-              Text(
-                '${items.length} total',
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  color: Color(0xFF94A3B8),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-
-          Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                Container(
-                  color: const Color(0xFF1E293B),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
+          if (report != null) ...[
+            const SizedBox(height: 12),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _SectionPill(
+                    label: 'Todo',
+                    selected: _sectionFilter == _PreviewSectionFilter.all,
+                    onTap:
+                        () => setState(
+                          () => _sectionFilter = _PreviewSectionFilter.all,
+                        ),
                   ),
-                  child: const Row(
-                    children: [
-                      SizedBox(
-                        width: 70,
-                        child: Text(
-                          'FECHA',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 8.5,
-                            fontWeight: FontWeight.bold,
-                          ),
+                  const SizedBox(width: 6),
+                  _SectionPill(
+                    label: 'Boletas/Pedidos (${report.orders.length})',
+                    selected: _sectionFilter == _PreviewSectionFilter.orders,
+                    onTap:
+                        () => setState(
+                          () => _sectionFilter = _PreviewSectionFilter.orders,
                         ),
-                      ),
-                      SizedBox(
-                        width: 55,
-                        child: Text(
-                          'TIPO',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 8.5,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          'MÉTODO / NOTA',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 8.5,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        'MONTO',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 8.5,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
                   ),
-                ),
-                if (items.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text(
-                      'No hay movimientos para mostrar.',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  )
-                else
-                  ...items.take(15).map((it) {
-                    final dateStr =
-                        it.date != null
-                            ? DateFormat('dd/MM/yy', 'es').format(it.date!)
-                            : '-';
-                    return Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: const BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: Color(0xFFF1F5F9)),
+                  const SizedBox(width: 6),
+                  _SectionPill(
+                    label: 'Productos (${report.productSummary.length})',
+                    selected: _sectionFilter == _PreviewSectionFilter.products,
+                    onTap:
+                        () => setState(
+                          () => _sectionFilter = _PreviewSectionFilter.products,
                         ),
-                      ),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 70,
-                            child: Text(
-                              dateStr,
-                              style: const TextStyle(
-                                fontSize: 9,
-                                color: Color(0xFF64748B),
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 55,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 1.5,
-                              ),
-                              decoration: BoxDecoration(
-                                color:
-                                    it.isCharge
-                                        ? const Color(0xFFFEF2F2)
-                                        : const Color(0xFFF0FDF4),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                it.isCharge ? 'CARGO' : 'ABONO',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 8,
-                                  fontWeight: FontWeight.w800,
-                                  color:
-                                      it.isCharge
-                                          ? const Color(0xFFDC2626)
-                                          : const Color(0xFF16A34A),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                              ),
-                              child: Text(
-                                it.notes?.isNotEmpty == true
-                                    ? it.notes!
-                                    : (it.method ?? '-'),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 9,
-                                  color: Color(0xFF334155),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '$currencySymbol ${it.amount.toStringAsFixed(2)}',
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w800,
-                              color:
-                                  it.isCharge
-                                      ? const Color(0xFFDC2626)
-                                      : const Color(0xFF16A34A),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-              ],
+                  ),
+                  const SizedBox(width: 6),
+                  _SectionPill(
+                    label: 'Movimientos (${widget.items.length})',
+                    selected: _sectionFilter == _PreviewSectionFilter.movements,
+                    onTap:
+                        () => setState(
+                          () =>
+                              _sectionFilter = _PreviewSectionFilter.movements,
+                        ),
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
+
+          if (report != null &&
+              (_sectionFilter == _PreviewSectionFilter.all ||
+                  _sectionFilter == _PreviewSectionFilter.orders)) ...[
+            const SizedBox(height: 14),
+            _DetailedOrdersSection(
+              orders: report.orders,
+              currencySymbol: widget.currencySymbol,
+            ),
+          ],
+
+          if (report != null &&
+              report.productSummary.isNotEmpty &&
+              (_sectionFilter == _PreviewSectionFilter.all ||
+                  _sectionFilter == _PreviewSectionFilter.products)) ...[
+            const SizedBox(height: 14),
+            _ConsolidatedProductsSection(
+              products: report.productSummary,
+              currencySymbol: widget.currencySymbol,
+            ),
+          ],
+
+          if (report == null ||
+              _sectionFilter == _PreviewSectionFilter.all ||
+              _sectionFilter == _PreviewSectionFilter.movements) ...[
+            const SizedBox(height: 16),
+            _MovementsLedgerPreviewSection(
+              items: widget.items,
+              currencySymbol: widget.currencySymbol,
+            ),
+          ],
         ],
       ),
     );
@@ -322,12 +259,50 @@ class AccountStatementDocumentPreview extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-            fontSize: 12.5,
+            fontSize: 12,
             fontWeight: FontWeight.w900,
             color: isDebt ? const Color(0xFFDC2626) : const Color(0xFF0F172A),
           ),
         ),
       ],
+    );
+  }
+}
+
+class _SectionPill extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _SectionPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: selected ? const Color(0xFF0F172A) : const Color(0xFFCBD5E1),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+            color: selected ? Colors.white : const Color(0xFF334155),
+          ),
+        ),
+      ),
     );
   }
 }

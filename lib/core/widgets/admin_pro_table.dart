@@ -1,21 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:danilore_one_app/core/services/file_export_service.dart';
 import 'package:danilore_one_app/core/theme/app_colors.dart';
 import 'package:danilore_one_app/core/widgets/admin_pro_table/cards/admin_pro_table_card_layout.dart';
+import 'package:danilore_one_app/core/widgets/admin_pro_table/export/admin_table_export_service.dart'
+    deferred as table_export;
 import 'package:danilore_one_app/core/widgets/admin_pro_table/footer/admin_pro_table_footer.dart';
 import 'package:danilore_one_app/core/widgets/admin_pro_table/models/admin_bulk_action.dart';
 import 'package:danilore_one_app/core/widgets/admin_pro_table/models/admin_table_column.dart';
+import 'package:danilore_one_app/core/widgets/admin_pro_table/models/admin_table_export_config.dart';
 import 'package:danilore_one_app/core/widgets/admin_pro_table/models/admin_table_pagination_config.dart';
 import 'package:danilore_one_app/core/widgets/admin_pro_table/overlay/admin_pro_floating_bulk_bar.dart';
 import 'package:danilore_one_app/core/widgets/admin_pro_table/table/admin_pro_horizontal_scroll.dart';
 import 'package:danilore_one_app/core/widgets/admin_pro_table/table/admin_pro_table_header.dart';
 import 'package:danilore_one_app/core/widgets/admin_pro_table/table/admin_pro_table_row.dart';
 import 'package:danilore_one_app/core/widgets/app_empty_state.dart';
+import 'package:danilore_one_app/core/widgets/app_snackbar.dart';
 import 'package:danilore_one_app/core/widgets/app_table_shimmer.dart';
+import 'package:danilore_one_app/features/app_config/presentation/bloc/app_config_cubit.dart';
 
 // Re-exportar contratos públicos para garantizar 100% de compatibilidad retroactiva
 export 'package:danilore_one_app/core/widgets/admin_pro_table/models/admin_bulk_action.dart';
 export 'package:danilore_one_app/core/widgets/admin_pro_table/models/admin_table_column.dart';
+export 'package:danilore_one_app/core/widgets/admin_pro_table/models/admin_table_export_config.dart';
 export 'package:danilore_one_app/core/widgets/admin_pro_table/models/admin_table_pagination_config.dart';
 export 'package:danilore_one_app/core/widgets/admin_pro_table/table/admin_pro_table_header.dart'
     show kAdminTableCellGutter, kAdminTableRowHPad;
@@ -85,6 +93,12 @@ class AdminProTable<T> extends StatefulWidget {
   /// (estilo Salidas de Inventario) en vez de dentro del mismo contenedor.
   final bool detachedFooter;
 
+  /// Configuración declarativa de exportación en lote (Excel / PDF).
+  final AdminTableExportConfig<T>? exportConfig;
+
+  /// Habilita botones integrados de exportación Excel / PDF al seleccionar filas.
+  final bool enableSelectionExport;
+
   const AdminProTable({
     super.key,
     required this.items,
@@ -110,6 +124,8 @@ class AdminProTable<T> extends StatefulWidget {
     this.verticalScroll = false,
     this.scrollController,
     this.detachedFooter = false,
+    this.exportConfig,
+    this.enableSelectionExport = true,
   });
 
   @override
@@ -124,6 +140,7 @@ class _AdminProTableState<T> extends State<AdminProTable<T>> {
   // Keyboard focus navigation
   late final FocusNode _tableFocusNode;
   int _focusedRowIndex = -1;
+  String? _exportingFormat;
 
   @override
   void initState() {
@@ -523,6 +540,95 @@ class _AdminProTableState<T> extends State<AdminProTable<T>> {
     );
   }
 
+  // ── EXPORTACIÓN GENÉRICA DE FILAS SELECCIONADAS (DEFERRED) ─────────────────
+  bool get _canExportAnyColumn {
+    if (!widget.enableSelectionExport) return false;
+    final custom = widget.exportConfig?.customColumns;
+    if (custom != null) return custom.isNotEmpty;
+    const defaultExcluded = {'actions', 'acciones', 'action', 'ver', 'options'};
+    return widget.columns.any((c) {
+      if (c.excludeFromExport) return false;
+      final idLow = c.id.trim().toLowerCase();
+      final labelLow = c.label.trim().toLowerCase();
+      if (c.exportValue == null &&
+          (defaultExcluded.contains(idLow) ||
+              defaultExcluded.contains(labelLow))) {
+        return false;
+      }
+      return c.label.trim().isNotEmpty || c.exportValue != null;
+    });
+  }
+
+  Future<void> _exportSelection(
+    List<T> selected, {
+    required bool isExcel,
+  }) async {
+    if (_exportingFormat != null || selected.isEmpty || !mounted) return;
+    final format = isExcel ? 'excel' : 'pdf';
+    setState(() => _exportingFormat = format);
+
+    String businessName = '';
+    String businessTaxId = '';
+    try {
+      final cfg = context.read<AppConfigCubit>();
+      businessName = cfg.businessName;
+      businessTaxId = cfg.businessTaxId;
+    } catch (_) {
+      // Tablas montadas sin AppConfigCubit en el árbol (p. ej. pruebas aisladas)
+    }
+
+    try {
+      await table_export.loadLibrary();
+      if (!mounted) return;
+
+      final FileExportResult result =
+          isExcel
+              ? await table_export.AdminTableExportService.exportToExcel<T>(
+                context: context,
+                selectedItems: selected,
+                tableColumns: widget.columns,
+                config: widget.exportConfig,
+              )
+              : await table_export.AdminTableExportService.exportToPdf<T>(
+                context: context,
+                selectedItems: selected,
+                tableColumns: widget.columns,
+                config: widget.exportConfig,
+                businessName: businessName,
+                businessTaxId: businessTaxId,
+              );
+
+      if (!mounted) return;
+      final label = isExcel ? 'Excel (.xlsx)' : 'PDF (.pdf)';
+      if (result.isSaved) {
+        AppSnackbar.show(
+          context,
+          message:
+              '${selected.length} ${selected.length == 1 ? 'registro exportado' : 'registros exportados'} en $label',
+          type: SnackbarType.success,
+        );
+      } else if (result.isFailed) {
+        AppSnackbar.show(
+          context,
+          message: result.error ?? 'No se pudo exportar el archivo $label',
+          type: SnackbarType.error,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        AppSnackbar.show(
+          context,
+          message: 'Error al exportar: $e',
+          type: SnackbarType.error,
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _exportingFormat = null);
+      }
+    }
+  }
+
   // ── BARRA FLOTANTE DE ACCIONES EN LOTE (OVERLAY) ───────────────────────────
   Widget _buildBulkBarOverlay(BuildContext context) {
     final visible = _isMultiSelectEnabled && widget.selectedIds.isNotEmpty;
@@ -535,12 +641,21 @@ class _AdminProTableState<T> extends State<AdminProTable<T>> {
         widget.items.every(
           (e) => widget.selectedIds.contains(widget.itemId(e)),
         );
+    final allowExcel =
+        _canExportAnyColumn &&
+        (widget.exportConfig?.enableExcel ?? true) &&
+        selected.isNotEmpty;
+    final allowPdf =
+        _canExportAnyColumn &&
+        (widget.exportConfig?.enablePdf ?? true) &&
+        selected.isNotEmpty;
 
     return AdminProFloatingBulkBar(
       visible: visible,
       count: widget.selectedIds.length,
       pageCount: widget.items.length,
       anchorKey: _anchorKey,
+      exportingFormat: _exportingFormat,
       actions: [
         for (final a in widget.bulkActions)
           AdminBulkBarActionItem(
@@ -551,6 +666,10 @@ class _AdminProTableState<T> extends State<AdminProTable<T>> {
             onTap: () => a.onPressed(selected),
           ),
       ],
+      onExportExcel:
+          allowExcel ? () => _exportSelection(selected, isExcel: true) : null,
+      onExportPdf:
+          allowPdf ? () => _exportSelection(selected, isExcel: false) : null,
       onClear: _clearSelection,
       onSelectPage:
           (pageFullySelected || widget.items.isEmpty)

@@ -10,6 +10,7 @@ class CustomerCreditsTable extends StatefulWidget {
   final List<CustomerCreditEntity> accounts;
   final ValueChanged<CustomerCreditEntity> onPayTap;
   final ValueChanged<CustomerCreditEntity> onHistoryTap;
+  final ValueChanged<CustomerCreditEntity>? onReportTap;
   final ValueChanged<CustomerCreditEntity> onEditTap;
   final ValueChanged<CustomerCreditEntity> onToggleStatusTap;
   final void Function(String text, String label) onCopy;
@@ -20,6 +21,7 @@ class CustomerCreditsTable extends StatefulWidget {
     required this.accounts,
     required this.onPayTap,
     required this.onHistoryTap,
+    this.onReportTap,
     required this.onEditTap,
     required this.onToggleStatusTap,
     required this.onCopy,
@@ -200,8 +202,13 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
       },
       paginationConfig: widget.paginationConfig,
       onRowTap: widget.onHistoryTap,
-      minTableWidth: 960.0,
+      minTableWidth: 1060.0,
       margin: EdgeInsets.zero,
+      exportConfig: const AdminTableExportConfig<CustomerCreditEntity>(
+        title: 'Cuentas por Cobrar (Clientes)',
+        fileNamePrefix: 'creditos_clientes',
+        sheetName: 'Créditos Clientes',
+      ),
       bulkActions: [
         AdminBulkAction<CustomerCreditEntity>(
           label: 'Copiar Resumen Deudas',
@@ -245,6 +252,12 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
           flex: 3,
           isSortable: true,
           tooltip: 'Nombre del cliente y datos de contacto',
+          exportValue: (account) {
+            final name = account.customerName ?? 'Cliente Desconocido';
+            final doc = account.customerDocument?.trim();
+            if (doc != null && doc.isNotEmpty) return '$name (Doc: $doc)';
+            return name;
+          },
           cellBuilder: (context, account) {
             final brand = AppColors.brandPrimary(context);
             return Row(
@@ -313,6 +326,18 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
           fixedWidth: 145,
           isSortable: true,
           tooltip: 'Estado de la línea de crédito',
+          exportValue: (account) {
+            final pct =
+                account.creditLimit > 0
+                    ? (account.currentDebt / account.creditLimit)
+                    : 0.0;
+            final isRisk =
+                pct >= 0.8 && !account.isMaxedOut && !account.isUnlimited;
+            if (!account.isActive) return 'Suspendida';
+            if (account.isMaxedOut) return 'Al Límite';
+            if (isRisk) return 'Riesgo Alto';
+            return account.currentDebt > 0 ? 'Con Saldo' : 'Al Día';
+          },
           cellBuilder: (context, account) {
             final double pct =
                 account.creditLimit > 0
@@ -335,6 +360,7 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
           alignment: Alignment.centerRight,
           isSortable: true,
           tooltip: 'Saldo deudor acumulado',
+          exportValue: (a) => a.currentDebt.toStringAsFixed(2),
           cellBuilder: (context, account) {
             final double pct =
                 account.creditLimit > 0
@@ -387,6 +413,11 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
           alignment: Alignment.centerRight,
           isSortable: true,
           tooltip: 'Límite autorizado para crédito',
+          exportValue:
+              (a) =>
+                  a.isUnlimited
+                      ? 'Sin límite'
+                      : a.creditLimit.toStringAsFixed(2),
           cellBuilder: (context, account) {
             final isDark = AppColors.isDark(context);
             if (account.isUnlimited) {
@@ -401,24 +432,27 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
                     color: successColor.withValues(alpha: 0.28),
                   ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.all_inclusive_rounded,
-                      size: 13,
-                      color: successColor,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Sin límite',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.all_inclusive_rounded,
+                        size: 13,
                         color: successColor,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Text(
+                        'Sin límite',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: successColor,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             }
@@ -457,6 +491,11 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
           alignment: Alignment.centerRight,
           isSortable: true,
           tooltip: 'Saldo de crédito disponible para compras',
+          exportValue:
+              (a) =>
+                  a.isUnlimited
+                      ? 'Ilimitado'
+                      : a.availableCredit.toStringAsFixed(2),
           cellBuilder: (context, account) {
             final isDark = AppColors.isDark(context);
             final availColor =
@@ -508,6 +547,12 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
           flex: 2,
           isSortable: true,
           tooltip: 'Porcentaje de la línea de crédito consumido',
+          exportValue: (a) {
+            if (a.isUnlimited) return 'N/A';
+            final pct =
+                a.creditLimit > 0 ? (a.currentDebt / a.creditLimit) : 0.0;
+            return '${(pct * 100).toStringAsFixed(0)}%';
+          },
           cellBuilder: (context, account) {
             final isDark = AppColors.isDark(context);
             if (account.isUnlimited) {
@@ -583,162 +628,209 @@ class _CustomerCreditsTableState extends State<CustomerCreditsTable> {
                 isDark ? AppColors.darkSuccessText : AppColors.successDark;
             final txtSecondary = AppColors.txtSecondary(context);
             final txtMuted = AppColors.txtMuted(context);
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (account.isActive && account.currentDebt > 0) ...[
-                  HoverShortcutTooltip(
-                    message: 'Registrar pago o abono',
-                    child: FilledButton.tonalIcon(
-                      onPressed: () => widget.onPayTap(account),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: successTone.withValues(
-                          alpha: isDark ? 0.16 : 0.1,
-                        ),
-                        foregroundColor: successTone,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        visualDensity: VisualDensity.compact,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          side: BorderSide(
-                            color: successTone.withValues(alpha: 0.3),
+            final compactIconStyle = IconButton.styleFrom(
+              minimumSize: const Size(32, 32),
+              padding: const EdgeInsets.all(5),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            );
+            return FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (account.isActive && account.currentDebt > 0) ...[
+                    HoverShortcutTooltip(
+                      message: 'Registrar pago o abono',
+                      child: FilledButton.tonalIcon(
+                        onPressed: () => widget.onPayTap(account),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: successTone.withValues(
+                            alpha: isDark ? 0.16 : 0.1,
+                          ),
+                          foregroundColor: successTone,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 5,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            side: BorderSide(
+                              color: successTone.withValues(alpha: 0.3),
+                            ),
                           ),
                         ),
-                      ),
-                      icon: const Icon(Icons.payments_rounded, size: 14),
-                      label: const Text(
-                        'Abonar',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
+                        icon: const Icon(Icons.payments_rounded, size: 14),
+                        label: const Text(
+                          'Abonar',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
+                    const SizedBox(width: 4),
+                  ],
+                  if (widget.onReportTap != null)
+                    HoverShortcutTooltip(
+                      message:
+                          'Reporte detallado (pedidos, boletas y productos)',
+                      child: IconButton(
+                        icon: const Icon(
+                          Icons.picture_as_pdf_rounded,
+                          size: 17,
+                        ),
+                        style: compactIconStyle,
+                        splashRadius: 16,
+                        color: txtSecondary,
+                        onPressed: () => widget.onReportTap!(account),
+                      ),
+                    ),
+                  HoverShortcutTooltip(
+                    message: 'Ver historial de movimientos',
+                    child: IconButton(
+                      icon: const Icon(Icons.history_rounded, size: 18),
+                      style: compactIconStyle,
+                      splashRadius: 16,
+                      color: txtSecondary,
+                      onPressed: () => widget.onHistoryTap(account),
+                    ),
                   ),
-                  const SizedBox(width: 6),
-                ],
-                HoverShortcutTooltip(
-                  message: 'Ver historial de movimientos',
-                  child: IconButton(
-                    icon: const Icon(Icons.history_rounded, size: 18),
-                    splashRadius: 16,
-                    color: txtSecondary,
-                    onPressed: () => widget.onHistoryTap(account),
+                  HoverShortcutTooltip(
+                    message: 'Editar límite de crédito',
+                    child: IconButton(
+                      icon: const Icon(Icons.edit_rounded, size: 17),
+                      style: compactIconStyle,
+                      splashRadius: 16,
+                      color: txtSecondary,
+                      onPressed: () => widget.onEditTap(account),
+                    ),
                   ),
-                ),
-                HoverShortcutTooltip(
-                  message: 'Editar límite de crédito',
-                  child: IconButton(
-                    icon: const Icon(Icons.edit_rounded, size: 17),
-                    splashRadius: 16,
-                    color: txtSecondary,
-                    onPressed: () => widget.onEditTap(account),
-                  ),
-                ),
-                PopupMenuButton<String>(
-                  icon: Icon(
-                    Icons.more_vert_rounded,
-                    size: 18,
-                    color: txtMuted,
-                  ),
-                  tooltip: 'Más opciones',
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  onSelected: (val) {
-                    switch (val) {
-                      case 'pay':
-                        widget.onPayTap(account);
-                        break;
-                      case 'history':
-                        widget.onHistoryTap(account);
-                        break;
-                      case 'edit':
-                        widget.onEditTap(account);
-                        break;
-                      case 'toggle_status':
-                        widget.onToggleStatusTap(account);
-                        break;
-                    }
-                  },
-                  itemBuilder:
-                      (ctx) => [
-                        if (account.isActive && account.currentDebt > 0)
+                  PopupMenuButton<String>(
+                    padding: const EdgeInsets.all(5),
+                    icon: Icon(
+                      Icons.more_vert_rounded,
+                      size: 18,
+                      color: txtMuted,
+                    ),
+                    tooltip: 'Más opciones',
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    onSelected: (val) {
+                      switch (val) {
+                        case 'pay':
+                          widget.onPayTap(account);
+                          break;
+                        case 'history':
+                          widget.onHistoryTap(account);
+                          break;
+                        case 'report':
+                          widget.onReportTap?.call(account);
+                          break;
+                        case 'edit':
+                          widget.onEditTap(account);
+                          break;
+                        case 'toggle_status':
+                          widget.onToggleStatusTap(account);
+                          break;
+                      }
+                    },
+                    itemBuilder:
+                        (ctx) => [
+                          if (account.isActive && account.currentDebt > 0)
+                            PopupMenuItem(
+                              value: 'pay',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.payments_rounded,
+                                    size: 16,
+                                    color: successTone,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  const Text('Abonar a cuenta'),
+                                ],
+                              ),
+                            ),
                           PopupMenuItem(
-                            value: 'pay',
+                            value: 'history',
                             child: Row(
                               children: [
                                 Icon(
-                                  Icons.payments_rounded,
+                                  Icons.history_rounded,
                                   size: 16,
-                                  color: successTone,
+                                  color: txtSecondary,
                                 ),
                                 const SizedBox(width: 10),
-                                const Text('Abonar a cuenta'),
+                                const Text('Ver historial'),
                               ],
                             ),
                           ),
-                        PopupMenuItem(
-                          value: 'history',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.history_rounded,
-                                size: 16,
-                                color: txtSecondary,
+                          if (widget.onReportTap != null)
+                            PopupMenuItem(
+                              value: 'report',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.picture_as_pdf_rounded,
+                                    size: 16,
+                                    color: txtSecondary,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  const Text('Reporte detallado'),
+                                ],
                               ),
-                              const SizedBox(width: 10),
-                              const Text('Ver historial'),
-                            ],
+                            ),
+                          PopupMenuItem(
+                            value: 'edit',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.edit_rounded,
+                                  size: 16,
+                                  color: txtSecondary,
+                                ),
+                                const SizedBox(width: 10),
+                                const Text('Editar límite'),
+                              ],
+                            ),
                           ),
-                        ),
-                        PopupMenuItem(
-                          value: 'edit',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.edit_rounded,
-                                size: 16,
-                                color: txtSecondary,
-                              ),
-                              const SizedBox(width: 10),
-                              const Text('Editar límite'),
-                            ],
-                          ),
-                        ),
-                        PopupMenuItem(
-                          value: 'toggle_status',
-                          child: Row(
-                            children: [
-                              Icon(
-                                account.isActive
-                                    ? Icons.block_rounded
-                                    : Icons.check_circle_rounded,
-                                size: 16,
-                                color:
-                                    account.isActive
-                                        ? AppColors.danger
-                                        : successTone,
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                account.isActive ? 'Suspender' : 'Reactivar',
-                                style: TextStyle(
+                          PopupMenuItem(
+                            value: 'toggle_status',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  account.isActive
+                                      ? Icons.block_rounded
+                                      : Icons.check_circle_rounded,
+                                  size: 16,
                                   color:
                                       account.isActive
                                           ? AppColors.danger
                                           : successTone,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 10),
+                                Text(
+                                  account.isActive ? 'Suspender' : 'Reactivar',
+                                  style: TextStyle(
+                                    color:
+                                        account.isActive
+                                            ? AppColors.danger
+                                            : successTone,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                ),
-              ],
+                        ],
+                  ),
+                ],
+              ),
             );
           },
         ),

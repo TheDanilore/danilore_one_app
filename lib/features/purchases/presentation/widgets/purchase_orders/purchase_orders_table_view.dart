@@ -278,6 +278,11 @@ class _PurchaseOrdersTableViewState extends State<PurchaseOrdersTableView> {
       onRowTap: widget.onSelectOrder,
       minTableWidth: 920.0,
       margin: EdgeInsets.zero,
+      exportConfig: const AdminTableExportConfig<PurchaseOrderModel>(
+        title: 'Órdenes de Compra',
+        fileNamePrefix: 'ordenes_compra',
+        sheetName: 'Órdenes Compra',
+      ),
       bulkActions: [
         AdminBulkAction<PurchaseOrderModel>(
           label: 'Copiar IDs',
@@ -317,6 +322,7 @@ class _PurchaseOrdersTableViewState extends State<PurchaseOrdersTableView> {
           fixedWidth: 105,
           isSortable: false,
           tooltip: 'Identificador de la orden de compra',
+          exportValue: (po) => PurchaseOrderFormatters.formatShortId(po.id),
           cellBuilder: (context, po) {
             final shortId = PurchaseOrderFormatters.formatShortId(po.id);
             return Row(
@@ -361,6 +367,8 @@ class _PurchaseOrdersTableViewState extends State<PurchaseOrdersTableView> {
           fixedWidth: 135,
           isSortable: true,
           tooltip: 'Fecha de emisión',
+          exportValue:
+              (po) => PurchaseOrderFormatters.formatTableDateTime(po.createdAt),
           cellBuilder: (context, po) {
             return Text(
               PurchaseOrderFormatters.formatTableDateTime(po.createdAt),
@@ -378,6 +386,19 @@ class _PurchaseOrdersTableViewState extends State<PurchaseOrdersTableView> {
           flex: 2,
           isSortable: true,
           tooltip: 'Proveedor y comprobante asociado',
+          exportValue: (po) {
+            final name =
+                po.supplierName.isNotEmpty ? po.supplierName : 'Sin Proveedor';
+            final hasDoc =
+                po.documentType.isNotEmpty &&
+                po.documentType.toUpperCase() != 'NINGUNO' &&
+                po.documentType.toUpperCase() != 'SIN DOCUMENTO';
+            if (hasDoc) {
+              return '$name (${po.documentType} ${po.documentNumber ?? ""})'
+                  .trim();
+            }
+            return name;
+          },
           cellBuilder: (context, po) {
             final hasDocument =
                 po.documentType.isNotEmpty &&
@@ -425,6 +446,7 @@ class _PurchaseOrdersTableViewState extends State<PurchaseOrdersTableView> {
           flex: 2,
           isSortable: true,
           tooltip: 'Estado logístico de la orden',
+          exportValue: (po) => po.status,
           cellBuilder: (context, po) {
             return Align(
               alignment: Alignment.centerLeft,
@@ -438,6 +460,9 @@ class _PurchaseOrdersTableViewState extends State<PurchaseOrdersTableView> {
           flex: 2,
           isSortable: false,
           tooltip: 'Estado financiero de la compra',
+          exportValue:
+              (po) =>
+                  '${po.paymentMethod} (${po.paymentStatus}, Pagado: ${po.amountPaid.toStringAsFixed(2)})',
           cellBuilder: (context, po) => _buildPaymentBadge(po),
         ),
         AdminTableColumn<PurchaseOrderModel>(
@@ -447,6 +472,7 @@ class _PurchaseOrdersTableViewState extends State<PurchaseOrdersTableView> {
           alignment: Alignment.centerRight,
           isSortable: true,
           tooltip: 'Monto total de la compra',
+          exportValue: (po) => po.totalAmount.toStringAsFixed(2),
           cellBuilder: (context, po) {
             return RichText(
               textAlign: TextAlign.end,

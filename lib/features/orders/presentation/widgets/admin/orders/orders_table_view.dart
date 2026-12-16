@@ -182,6 +182,11 @@ class _OrdersTableViewState extends State<OrdersTableView> {
       onRowTap: widget.onSelectOrder,
       minTableWidth: 920.0,
       margin: EdgeInsets.zero,
+      exportConfig: const AdminTableExportConfig<OrderEntity>(
+        title: 'Reporte de Pedidos y Ventas',
+        fileNamePrefix: 'pedidos_ventas',
+        sheetName: 'Pedidos',
+      ),
       bulkActions: [
         AdminBulkAction<OrderEntity>(
           label: 'Imprimir Tickets',
@@ -233,6 +238,11 @@ class _OrdersTableViewState extends State<OrdersTableView> {
           fixedWidth: 135,
           isSortable: true,
           tooltip: 'Identificador del pedido y comprobante',
+          exportValue: (o) {
+            final shortId = '#${orderShortId(o.id)}';
+            final doc = o.documentNumber?.trim() ?? '';
+            return doc.isNotEmpty ? '$doc ($shortId)' : shortId;
+          },
           cellBuilder: (context, order) {
             final shortId = orderShortId(order.id);
             final hasDoc =
@@ -293,6 +303,13 @@ class _OrdersTableViewState extends State<OrdersTableView> {
           fixedWidth: 135,
           isSortable: true,
           tooltip: 'Fecha y hora de registro',
+          exportValue: (o) {
+            final date = o.createdAt ?? DateTime.now();
+            return AppDateFormats.formatShortDateTime(
+              date,
+              currentYear: currentYear,
+            );
+          },
           cellBuilder: (context, order) {
             final date = order.createdAt ?? DateTime.now();
             return Text(
@@ -319,6 +336,13 @@ class _OrdersTableViewState extends State<OrdersTableView> {
           flex: 2,
           isSortable: true,
           tooltip: 'Cliente asociado o venta rápida',
+          exportValue: (o) {
+            final wh =
+                (o.warehouseName != null && o.warehouseName!.isNotEmpty)
+                    ? o.warehouseName!
+                    : 'Tienda Principal';
+            return '${o.displayCustomerName} ($wh)';
+          },
           cellBuilder: (context, order) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -366,6 +390,18 @@ class _OrdersTableViewState extends State<OrdersTableView> {
           flex: 2,
           isSortable: true,
           tooltip: 'Estado actual del pedido',
+          exportValue: (o) {
+            switch (o.status.toUpperCase()) {
+              case 'COMPLETED':
+                return 'Completado';
+              case 'PENDING':
+                return 'Borrador / Pend.';
+              case 'CANCELLED':
+                return 'Anulado';
+              default:
+                return o.status;
+            }
+          },
           cellBuilder: (context, order) {
             return Align(
               alignment: Alignment.centerLeft,
@@ -381,6 +417,7 @@ class _OrdersTableViewState extends State<OrdersTableView> {
           flex: 2,
           isSortable: false,
           tooltip: 'Estado de pago y método',
+          exportValue: (o) => '${o.paymentMethod} (${o.paymentStatus})',
           cellBuilder: (context, order) => _buildPaymentCell(order, isDark),
         ),
 
@@ -392,6 +429,7 @@ class _OrdersTableViewState extends State<OrdersTableView> {
           alignment: Alignment.centerRight,
           isSortable: true,
           tooltip: 'Monto total del pedido',
+          exportValue: (o) => o.totalAmount.toStringAsFixed(2),
           cellBuilder: (context, order) {
             return RichText(
               textAlign: TextAlign.end,

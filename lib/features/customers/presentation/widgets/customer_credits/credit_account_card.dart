@@ -12,6 +12,7 @@ class CreditAccountCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onPayTap;
   final VoidCallback? onHistoryTap;
+  final VoidCallback? onReportTap;
 
   const CreditAccountCard({
     super.key,
@@ -19,6 +20,7 @@ class CreditAccountCard extends StatelessWidget {
     required this.onTap,
     this.onPayTap,
     this.onHistoryTap,
+    this.onReportTap,
   });
 
   bool get _isTouch =>
@@ -242,72 +244,105 @@ class CreditAccountCard extends StatelessWidget {
               ),
             ],
           ),
-          if (onPayTap != null || onHistoryTap != null) ...[
+          if (onPayTap != null ||
+              onHistoryTap != null ||
+              onReportTap != null) ...[
             const SizedBox(height: 12),
             Divider(height: 1, color: AppColors.rowDivider(context)),
             const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (onHistoryTap != null)
-                  SizedBox(
-                    height: 38,
-                    child: TextButton.icon(
-                      onPressed: () {
-                        if (_isTouch) HapticFeedback.selectionClick();
-                        onHistoryTap!();
-                      },
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      icon: Icon(
-                        Icons.history_rounded,
-                        size: 16,
-                        color: AppColors.txtSecondary(context),
-                      ),
-                      label: Text(
-                        'Historial',
-                        style: TextStyle(
-                          fontSize: 12,
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 6,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (onReportTap != null)
+                    SizedBox(
+                      height: 38,
+                      child: TextButton.icon(
+                        onPressed: () {
+                          if (_isTouch) HapticFeedback.selectionClick();
+                          onReportTap!();
+                        },
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        icon: Icon(
+                          Icons.picture_as_pdf_rounded,
+                          size: 15,
                           color: AppColors.txtSecondary(context),
-                          fontWeight: FontWeight.w600,
+                        ),
+                        label: Text(
+                          'Reporte',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.txtSecondary(context),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                if (onPayTap != null &&
-                    account.isActive &&
-                    account.currentDebt > 0) ...[
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    height: 38,
-                    child: FilledButton.tonalIcon(
-                      onPressed: () {
-                        if (_isTouch) HapticFeedback.lightImpact();
-                        onPayTap!();
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.successBg(context),
-                        foregroundColor: AppColors.successText(context),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        visualDensity: VisualDensity.compact,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                  if (onHistoryTap != null)
+                    SizedBox(
+                      height: 38,
+                      child: TextButton.icon(
+                        onPressed: () {
+                          if (_isTouch) HapticFeedback.selectionClick();
+                          onHistoryTap!();
+                        },
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          visualDensity: VisualDensity.compact,
                         ),
-                      ),
-                      icon: const Icon(Icons.payments_rounded, size: 15),
-                      label: const Text(
-                        'Abonar',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
+                        icon: Icon(
+                          Icons.history_rounded,
+                          size: 16,
+                          color: AppColors.txtSecondary(context),
+                        ),
+                        label: Text(
+                          'Historial',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.txtSecondary(context),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  if (onPayTap != null &&
+                      account.isActive &&
+                      account.currentDebt > 0)
+                    SizedBox(
+                      height: 38,
+                      child: FilledButton.tonalIcon(
+                        onPressed: () {
+                          if (_isTouch) HapticFeedback.lightImpact();
+                          onPayTap!();
+                        },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.successBg(context),
+                          foregroundColor: AppColors.successText(context),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          visualDensity: VisualDensity.compact,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        icon: const Icon(Icons.payments_rounded, size: 15),
+                        label: const Text(
+                          'Abonar',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
-              ],
+              ),
             ),
           ],
         ],
